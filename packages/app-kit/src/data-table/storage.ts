@@ -1,6 +1,6 @@
 import type { ColumnFiltersState, SortingState, VisibilityState } from '@tanstack/react-table'
 
-import type { Density, PageSizeMode, TableStorage } from './types'
+import type { PageSizeMode, TableStorage } from './types'
 
 export type PersistedTableState = {
   sorting: SortingState
@@ -8,7 +8,6 @@ export type PersistedTableState = {
   globalFilter: string
   columnFilters: ColumnFiltersState
   pageSizeMode: PageSizeMode
-  density: Density
 }
 
 export const defaultTableState: PersistedTableState = {
@@ -17,7 +16,6 @@ export const defaultTableState: PersistedTableState = {
   globalFilter: '',
   columnFilters: [],
   pageSizeMode: 'dynamic',
-  density: 'comfortable',
 }
 
 export function tableStorageKey(tableId: string) {

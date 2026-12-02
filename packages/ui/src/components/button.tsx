@@ -16,12 +16,13 @@ const buttonVariants = cva(
         outline: 'border-border bg-background hover:bg-muted',
       },
       size: {
-        sm: 'h-control-sm gap-1.5 px-2.5 text-caption [&_svg:not([class*=\'size-\'])]:size-icon-sm',
-        md: 'h-control-md px-4 [&_svg:not([class*=\'size-\'])]:size-icon-md',
-        lg: 'h-control-lg px-5 [&_svg:not([class*=\'size-\'])]:size-icon-md',
-        icon: 'size-control-md [&_svg:not([class*=\'size-\'])]:size-icon-md',
-        'icon-sm': 'size-control-sm [&_svg:not([class*=\'size-\'])]:size-icon-sm',
-        'icon-xs': 'size-control-xs [&_svg:not([class*=\'size-\'])]:size-icon-xs',
+        // !size-* vence width/height=24 do Lucide (comum com asChild + Link)
+        sm: 'h-control-sm gap-1.5 px-2.5 text-caption [&_svg]:size-icon-sm!',
+        md: 'h-control-md px-4 [&_svg]:size-icon-md!',
+        lg: 'h-control-lg px-5 [&_svg]:size-icon-md!',
+        icon: 'size-control-md [&_svg]:size-icon-md!',
+        'icon-sm': 'size-control-sm [&_svg]:size-icon-sm!',
+        'icon-xs': 'size-control-xs [&_svg]:size-icon-xs!',
       },
     },
     defaultVariants: {

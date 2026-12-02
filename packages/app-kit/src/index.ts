@@ -2,8 +2,9 @@ export { DataTable } from './data-table/data-table'
 export { browserStorage, memoryStorage } from './data-table/storage'
 export type {
   ColumnConfig,
+  DataSource,
+  DataSourceKind,
   DataTableProps,
-  Density,
   PageSizeMode,
   RowAction,
   TableStorage,
@@ -11,8 +12,18 @@ export type {
   ToolbarDependency,
   ToolbarIcon,
 } from './data-table/types'
+export { setLastUpdate, useLastUpdate } from './last-update/store'
 
 export { closeFormModal, FormModalLayout, openFormModal } from './form/form-modal'
+
+export { FormPageShell } from './interfaces/form-page-shell'
+export type { FormPageShellProps } from './interfaces/form-page-shell'
+export { ListPageShell } from './interfaces/list-page-shell'
+export type { ListPageShellProps } from './interfaces/list-page-shell'
+export { ResourceRoutes } from './interfaces/resource-routes'
+export type { ResourceRoutesProps } from './interfaces/resource-routes'
+export { RouteOverlayGate } from './interfaces/route-overlay'
+export type { RouteOverlayGateProps } from './interfaces/route-overlay'
 
 export { AppShell, PageContainer } from './layout/app-shell'
 export { PreferencesPanel } from './preferences/preferences-panel'
@@ -31,3 +42,11 @@ export type {
   ShellNotification,
   ShellUserMenuItem,
 } from './navigation/types'
+
+export { GenerateSubRoutes } from './routing/generate-sub-routes'
+export { createResourcePaths } from './routing/resource-paths'
+export type {
+  GenerateSubRoutesOptions,
+  ResourcePaths,
+  SubRouteConfig,
+} from './routing/types'

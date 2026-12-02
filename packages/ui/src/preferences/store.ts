@@ -13,9 +13,14 @@ export const toastPositions = [
 ] as const
 export type ToastPosition = (typeof toastPositions)[number]
 
+export const tableDensities = ['comfortable', 'compact'] as const
+export type TableDensity = (typeof tableDensities)[number]
+
 export type Preferences = {
   mode: PreferencesMode
   toastPosition: ToastPosition
+  /** Densidade de todas as DataTables. */
+  tableDensity: TableDensity
   /** Linhas verticais entre colunas na DataTable. */
   tableGridVertical: boolean
   /** Linhas horizontais entre linhas na DataTable. */
@@ -29,6 +34,7 @@ const STORAGE_KEY = 'ilumea:preferences:v1'
 export const defaultPreferences: Preferences = {
   mode: 'system',
   toastPosition: 'top-center',
+  tableDensity: 'comfortable',
   tableGridVertical: true,
   tableGridHorizontal: false,
 }
@@ -77,6 +83,9 @@ function readStored(): Preferences {
       toastPosition: toastPositions.includes(parsed.toastPosition as ToastPosition)
         ? (parsed.toastPosition as ToastPosition)
         : defaultPreferences.toastPosition,
+      tableDensity: tableDensities.includes(parsed.tableDensity as TableDensity)
+        ? (parsed.tableDensity as TableDensity)
+        : defaultPreferences.tableDensity,
       ...resolveGrid(parsed),
     }
   } catch {

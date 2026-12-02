@@ -8,19 +8,16 @@ export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>)
 
 export function TableHeader({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
   return (
-    <thead
-      className={cn('bg-muted/50 [&_tr]:border-b [&_tr]:border-border', className)}
-      {...props}
-    />
+    <thead className={cn('bg-muted/50', className)} {...props} />
   )
 }
 
 export function TableBody({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
-  return <tbody className={cn('[&_tr:last-child]:border-0', className)} {...props} />
+  return <tbody className={className} {...props} />
 }
 
 export function TableRow({ className, ...props }: HTMLAttributes<HTMLTableRowElement>) {
-  return <tr className={cn('border-b border-border', className)} {...props} />
+  return <tr className={className} {...props} />
 }
 
 export function TableHead({ className, ...props }: ThHTMLAttributes<HTMLTableCellElement>) {

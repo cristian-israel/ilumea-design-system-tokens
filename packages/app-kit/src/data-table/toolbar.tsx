@@ -5,16 +5,18 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  iconClassName,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@ilumea/ui'
 import { Link2 } from 'lucide-react'
+import { Link } from 'react-router'
 
 import type { ToolbarAction, ToolbarDependency } from './types'
 
 /** Glifo único do chrome da DataTable (toolbar + header). */
-export const dataTableIconClassName = 'size-icon-sm'
+export const dataTableIconClassName = iconClassName.sm
 
 function ToolbarActionButton({ action }: { action: ToolbarAction }) {
   const Icon = action.icon
@@ -34,7 +36,7 @@ function ToolbarActionButton({ action }: { action: ToolbarAction }) {
         size={iconOnly ? 'icon-sm' : 'sm'}
         disabled={action.disabled}
       >
-        <a href={action.href}>{content}</a>
+        <Link to={action.href}>{content}</Link>
       </Button>
     )
     if (!iconOnly) return link

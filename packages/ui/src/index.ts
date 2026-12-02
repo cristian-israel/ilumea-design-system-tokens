@@ -1,5 +1,7 @@
 export { Badge } from './components/badge'
 export { Button, buttonVariants } from './components/button'
+export { iconClassName } from './lib/icon'
+export type { IconSize } from './lib/icon'
 export { Card, CardContent, CardHeader, CardTitle } from './components/card'
 export { Checkbox } from './components/checkbox'
 export {
@@ -48,7 +50,14 @@ export type { OverlaySize, SheetSize } from './overlay/size'
 export {
   defaultPreferences,
   preferencesModes,
+  tableDensities,
   toastPositions,
   usePreferencesStore,
 } from './preferences/store'
-export type { Preferences, PreferencesMode, ResolvedMode, ToastPosition } from './preferences/store'
+export type {
+  Preferences,
+  PreferencesMode,
+  ResolvedMode,
+  TableDensity,
+  ToastPosition,
+} from './preferences/store'

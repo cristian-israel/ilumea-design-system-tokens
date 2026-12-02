@@ -8,6 +8,7 @@ import {
   toastPositions,
   usePreferencesStore,
   type PreferencesMode,
+  type TableDensity,
   type ToastPosition,
 } from '@ilumea/ui'
 
@@ -15,6 +16,11 @@ const modeOptions: { id: PreferencesMode; label: string; hint: string }[] = [
   { id: 'system', label: 'Sistema', hint: 'Segue o sistema operacional' },
   { id: 'light', label: 'Claro', hint: 'Fundo claro' },
   { id: 'dark', label: 'Escuro', hint: 'Fundo escuro' },
+]
+
+const densityOptions: { id: TableDensity; label: string }[] = [
+  { id: 'comfortable', label: 'Confortável' },
+  { id: 'compact', label: 'Compacta' },
 ]
 
 const toastLabels: Record<ToastPosition, string> = {
@@ -97,31 +103,47 @@ export function PreferencesPanel() {
         <CardHeader>
           <CardTitle>Tabelas</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant={preferences.tableGridVertical ? 'default' : 'outline'}
-            aria-pressed={preferences.tableGridVertical}
-            onClick={() =>
-              setPreferences({ tableGridVertical: !preferences.tableGridVertical })
-            }
-          >
-            Linhas verticais
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={preferences.tableGridHorizontal ? 'default' : 'outline'}
-            aria-pressed={preferences.tableGridHorizontal}
-            onClick={() =>
-              setPreferences({ tableGridHorizontal: !preferences.tableGridHorizontal })
-            }
-          >
-            Linhas horizontais
-          </Button>
-          <p className="w-full text-caption text-muted-foreground">
-            Padrão: só verticais. Os dois desligados = sem grades.
+        <CardContent className="flex flex-col gap-3">
+          <div className="flex flex-wrap gap-2">
+            {densityOptions.map((option) => (
+              <Button
+                key={option.id}
+                type="button"
+                size="sm"
+                variant={preferences.tableDensity === option.id ? 'default' : 'outline'}
+                aria-pressed={preferences.tableDensity === option.id}
+                onClick={() => setPreferences({ tableDensity: option.id })}
+              >
+                {option.label}
+              </Button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant={preferences.tableGridVertical ? 'default' : 'outline'}
+              aria-pressed={preferences.tableGridVertical}
+              onClick={() =>
+                setPreferences({ tableGridVertical: !preferences.tableGridVertical })
+              }
+            >
+              Linhas verticais
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={preferences.tableGridHorizontal ? 'default' : 'outline'}
+              aria-pressed={preferences.tableGridHorizontal}
+              onClick={() =>
+                setPreferences({ tableGridHorizontal: !preferences.tableGridHorizontal })
+              }
+            >
+              Linhas horizontais
+            </Button>
+          </div>
+          <p className="text-caption text-muted-foreground">
+            Densidade e grade valem para todas as tabelas. Padrão: confortável, só linhas verticais.
           </p>
         </CardContent>
       </Card>

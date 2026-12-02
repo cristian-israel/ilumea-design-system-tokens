@@ -16,6 +16,7 @@ export default defineConfig({
         'react',
         'react-dom',
         'react/jsx-runtime',
+        'react-router',
         '@ilumea/ui',
         '@tanstack/react-table',
         'lucide-react',

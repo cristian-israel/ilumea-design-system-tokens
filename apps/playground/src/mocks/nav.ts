@@ -18,7 +18,7 @@ export const navSimples: NavGroup[] = [
       { id: 'inicio', label: 'Início', href: '/', icon: Home },
       { id: 'componentes', label: 'Componentes', href: '/componentes', icon: Wrench },
       { id: 'tabela', label: 'Tabela', href: '/tabela', icon: ClipboardList },
-      { id: 'clientes', label: 'Clientes', href: '/clientes', icon: Users, permission: 'clientes:ver' },
+      { id: 'clientes', label: 'Clientes', href: '/clientes', icon: Users },
       { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
       { id: 'config', label: 'Configurações', href: '/config', icon: Settings },
     ],
@@ -34,6 +34,7 @@ export const navGrupos: NavGroup[] = [
       { id: 'inicio', label: 'Início', href: '/', icon: Home },
       { id: 'componentes', label: 'Componentes', href: '/componentes', icon: Wrench },
       { id: 'tabela', label: 'Tabela', href: '/tabela', icon: ClipboardList },
+      { id: 'clientes', label: 'Clientes', href: '/clientes', icon: Users },
     ],
   },
   {

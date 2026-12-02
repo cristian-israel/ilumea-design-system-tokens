@@ -16,7 +16,6 @@ export type ColumnConfig<T> = {
 }
 
 export type PageSizeMode = 'dynamic' | 10 | 25 | 50 | 100
-export type Density = 'comfortable' | 'compact'
 
 export type TableStorage = {
   getItem: (key: string) => string | null
@@ -43,6 +42,20 @@ export type ToolbarDependency = {
   disabled?: boolean
 }
 
+/** Como a tela trouxe as linhas. A tabela não busca nem abre socket. */
+export type DataSourceKind = 'socket' | 'request' | 'other'
+
+export type DataSource = {
+  kind: DataSourceKind
+  /**
+   * Chave que o projeto grava com `setLastUpdate` quando a carga termina.
+   * Socket não usa a data no texto do rodapé.
+   */
+  lastUpdatedKey?: string
+  /** Texto do rodapé quando `kind` é `other`. */
+  label?: string
+}
+
 export type DataTableProps<T extends object> = {
   tableId: string
   columns: ColumnConfig<T>[]
@@ -56,4 +69,6 @@ export type DataTableProps<T extends object> = {
   storage?: TableStorage
   toolbarActions?: ToolbarAction[]
   dependencies?: ToolbarDependency[]
+  /** Origem das linhas. Sem isso, o rodapé não fala de atualização. */
+  dataSource?: DataSource
 }

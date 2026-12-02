@@ -1,6 +1,7 @@
 import { UIProvider } from '@ilumea/ui'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 
+import { ClientesPage } from './pages/clientes-page'
 import { ComponentesPage } from './pages/componentes-page'
 import { HomePage, PlaceholderPage } from './pages/home-page'
 import { PreferenciasPage } from './pages/preferencias-page'
@@ -16,7 +17,8 @@ export function App() {
             <Route index element={<HomePage />} />
             <Route path="componentes" element={<ComponentesPage />} />
             <Route path="tabela" element={<TabelaPage />} />
-            <Route path="clientes" element={<PlaceholderPage title="Clientes" />} />
+            {/* Splat: lista + sub-rotas (novo, novo-pagina) */}
+            <Route path="clientes/*" element={<ClientesPage />} />
             <Route path="preferencias" element={<PreferenciasPage />} />
             <Route path="config" element={<PlaceholderPage title="Configurações" />} />
             <Route path="ordens/abertas" element={<PlaceholderPage title="Ordens abertas" />} />

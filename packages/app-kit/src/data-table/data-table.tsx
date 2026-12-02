@@ -31,17 +31,19 @@ import {
   TableHeader,
   TableRow,
   usePreferencesStore,
+  type TableDensity,
 } from '@ilumea/ui'
 import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Filter, MoreHorizontal } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { cn } from '../lib/cn'
+import { DataSourceNote } from './data-source'
 import { browserStorage, readTableState, writeTableState } from './storage'
 import { dataTableIconClassName, DataTableToolbarActions } from './toolbar'
-import type { ColumnConfig, DataTableProps, Density, PageSizeMode } from './types'
+import type { DataTableProps, PageSizeMode } from './types'
 
 const pageSizes: PageSizeMode[] = ['dynamic', 10, 25, 50, 100]
-const rowHeight: Record<Density, number> = { comfortable: 44, compact: 32 }
+const rowHeight: Record<TableDensity, number> = { comfortable: 44, compact: 32 }
 
 function cellText(value: unknown) {
   if (value == null) return ''
@@ -62,6 +64,7 @@ export function DataTable<T extends object>({
   storage,
   toolbarActions,
   dependencies,
+  dataSource,
 }: DataTableProps<T>) {
   const store = useMemo(() => storage ?? browserStorage(), [storage])
   const saved = useMemo(() => readTableState(store, tableId), [store, tableId])
@@ -70,11 +73,11 @@ export function DataTable<T extends object>({
   const [globalFilter, setGlobalFilter] = useState(saved.globalFilter)
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(saved.columnFilters)
   const [pageSizeMode, setPageSizeMode] = useState<PageSizeMode>(saved.pageSizeMode)
-  const [density, setDensity] = useState<Density>(saved.density)
   const [pageIndex, setPageIndex] = useState(0)
   const [pageSize, setPageSize] = useState<number>(pageSizeMode === 'dynamic' ? 10 : pageSizeMode)
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
   const scrollRef = useRef<HTMLDivElement>(null)
+  const density = usePreferencesStore((state) => state.preferences.tableDensity)
   const tableGridVertical = usePreferencesStore((state) => state.preferences.tableGridVertical)
   const tableGridHorizontal = usePreferencesStore(
     (state) => state.preferences.tableGridHorizontal,
@@ -87,9 +90,8 @@ export function DataTable<T extends object>({
       globalFilter,
       columnFilters,
       pageSizeMode,
-      density,
     })
-  }, [store, tableId, sorting, columnVisibility, globalFilter, columnFilters, pageSizeMode, density])
+  }, [store, tableId, sorting, columnVisibility, globalFilter, columnFilters, pageSizeMode])
 
   useLayoutEffect(() => {
     // Dinâmico só com altura travada. Sem preencherAltura o miolo cresce com as
@@ -250,13 +252,6 @@ export function DataTable<T extends object>({
               ))}
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setDensity((current) => (current === 'comfortable' ? 'compact' : 'comfortable'))}
-        >
-          {density === 'comfortable' ? 'Compacta' : 'Confortável'}
-        </Button>
         <DataTableToolbarActions actions={toolbarActions} dependencies={dependencies} />
       </div>
 
@@ -268,14 +263,7 @@ export function DataTable<T extends object>({
             : 'overflow-x-auto rounded-lg border border-border'
         }
       >
-        <Table
-          className={cn(
-            'border-separate border-spacing-0',
-            tableGridVertical || tableGridHorizontal
-              ? '[&_tr]:border-0'
-              : '[&_tr]:border-transparent [&_th]:border-0 [&_td]:border-0',
-          )}
-        >
+        <Table className="border-separate border-spacing-0">
           <TableHeader className="sticky top-0 z-10">
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id}>
@@ -396,6 +384,7 @@ export function DataTable<T extends object>({
           {table.getFilteredRowModel().rows.length} linhas
           {enableSelection ? ` · ${Object.keys(rowSelection).length} selecionadas` : ''}
         </span>
+        {dataSource ? <DataSourceNote source={dataSource} /> : null}
         <div className="flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

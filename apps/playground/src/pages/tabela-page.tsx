@@ -3,6 +3,8 @@ import {
   DataTable,
   FormModalLayout,
   openFormModal,
+  setLastUpdate,
+  type DataSourceKind,
   type ToolbarAction,
   type ToolbarDependency,
 } from '@ilumea/app-kit'
@@ -83,6 +85,55 @@ function NovoClienteForm({ onDone }: { onDone: () => void }) {
   )
 }
 
+const ORIGEM_KEY = 'pg-origem'
+
+function OrigemSection() {
+  const [kind, setKind] = useState<DataSourceKind>('request')
+
+  return (
+    <Section
+      title="Origem dos dados"
+      description="O rodapé lê a chave. A tabela não busca nem abre socket."
+    >
+      <div className="mb-3 flex flex-wrap gap-2">
+        {(
+          [
+            ['socket', 'Socket'],
+            ['request', 'Requisição'],
+            ['other', 'Outro'],
+          ] as const
+        ).map(([id, label]) => (
+          <Button
+            key={id}
+            size="sm"
+            variant={kind === id ? 'default' : 'outline'}
+            onClick={() => setKind(id)}
+          >
+            {label}
+          </Button>
+        ))}
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => setLastUpdate(ORIGEM_KEY, new Date())}
+        >
+          Registrar carga
+        </Button>
+      </div>
+      <DataTable
+        tableId="pg-origem"
+        columns={clienteColumns}
+        data={clientes}
+        dataSource={
+          kind === 'other'
+            ? { kind, lastUpdatedKey: ORIGEM_KEY, label: 'Carga manual' }
+            : { kind, lastUpdatedKey: ORIGEM_KEY }
+        }
+      />
+    </Section>
+  )
+}
+
 function openNovoCliente() {
   const id = 'novo-cliente'
   openFormModal({
@@ -133,6 +184,8 @@ export function TabelaPage() {
           Variações padronizadas da DataTable. A tabela não busca dado; os botões só disparam callbacks.
         </p>
       </div>
+
+      <OrigemSection />
 
       <Section title="Básica" description="Colunas, filtro, ordenação e ações de linha.">
         <DataTable tableId="pg-basica" columns={clienteColumns} data={clientes} />
@@ -211,16 +264,13 @@ export function TabelaPage() {
         />
       </Section>
 
-      <Section title="Compacta + seleção" description="Checkbox de linha e densidade compacta persistida no tableId.">
+      <Section title="Seleção" description="Checkbox de linha. Densidade e grade vêm de Preferências.">
         <DataTable
           tableId="pg-selecao"
           columns={clienteColumns}
           data={clientes}
           enableSelection
         />
-        <p className="mt-2 text-caption text-muted-foreground">
-          Use o botão Compacta/Confortável na toolbar da própria tabela.
-        </p>
       </Section>
 
       <Section title="Empty e Loading soltos" description="Peças reutilizáveis fora da DataTable.">

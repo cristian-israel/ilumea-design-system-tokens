@@ -586,6 +586,10 @@ Tabela completa, pronta pra plugar. Evita redefinir filtro, ordenação e persis
 - Estados prontos: **carregando** (skeleton), **vazio** e **erro**.
 - Densidade: confortável e compacta.
 - Seleção de linhas (opcional).
+- Origem do dado, no rodapé, por prop `dataSource`. A tabela não busca nem abre socket. O projeto grava o instante com `setLastUpdate(lastUpdatedKey, data)`.
+  - `socket`: “Atualizado em tempo real”.
+  - `request`: “Atualizado em: DD/MM/AAAA HH:MM:SS”, lido da chave. Sem data gravada, a frase some.
+  - `other`: o texto vem de `label`. Sem label, usa a mesma frase da requisição se houver data.
 - Exportar CSV (opcional, fase posterior).
 - Acessível por teclado, com cabeçalho fixo em listas longas.
 - Atalhos próprios registrados no escopo `tabela` (buscar, próxima página, etc.).
@@ -598,7 +602,8 @@ Estado salvo por uma **chave única** (`tableId`), em `localStorage`:
 - Colunas visíveis e ordem.
 - Ordenação.
 - Filtros.
-- Tamanho de página e densidade.
+- Tamanho de página.
+- Densidade e grade ficam nas preferências do usuário, não em cada `tableId`.
 
 Detalhes:
 - Chave no formato `ds:table:{tableId}:v1`. O sufixo de versão permite **invalidar** estados antigos quando as colunas mudarem.
@@ -620,6 +625,7 @@ Detalhes:
   data={clientes}
   isLoading={carregando}
   emptyState={<span>Nenhum cliente encontrado</span>}
+  dataSource={{ kind: 'request', lastUpdatedKey: 'clientes' }}
 />
 
 // Modo servidor
