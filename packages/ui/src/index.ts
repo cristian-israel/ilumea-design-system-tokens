@@ -5,6 +5,17 @@ export type { IconSize } from './lib/icon'
 export { Card, CardContent, CardHeader, CardTitle } from './components/card'
 export { Checkbox } from './components/checkbox'
 export {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+} from './components/command'
+export {
   Dialog,
   DialogContent,
   DialogDescription,

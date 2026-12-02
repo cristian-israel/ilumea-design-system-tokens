@@ -673,7 +673,7 @@ Filtros tipados da DataTable: pendente em [`docs/data-table/filtros-pendente.md`
 6. AppShell (Sidebar com as duas formas, header, footer, Topbar com notificações, PageContainer) — em curso no playground
 7. **DataTable** (persistência + chrome) — MVP no playground; filtros tipados pendentes
 8. **Interfaces** (ResourceRoutes, RouteOverlayGate, List/Form shells) — ver §12.6
-9. Registro de atalhos e paleta de comandos — pendente
+9. Registro de atalhos e paleta de comandos — ver [`docs/shell/atalhos.md`](./shell/atalhos.md)
 
 **Depois, conforme a dor aparecer no uso real:** Select, DatePicker, Tabs, gráficos para dashboards, navegação inferior (mobile first). Overlays base (Dialog/Sheet/Drawer/Empty/Skeleton) já entraram na base.
 

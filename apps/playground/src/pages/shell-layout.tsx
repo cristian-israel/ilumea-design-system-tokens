@@ -3,6 +3,7 @@ import { toast } from '@ilumea/ui'
 import { useMemo, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 
+import { usePlaygroundShortcuts } from '../hooks/use-playground-shortcuts'
 import { canDemo, navGrupos, navSimples } from '../mocks/nav'
 
 export type NavMode = 'simples' | 'grupos'
@@ -16,6 +17,7 @@ export function ShellLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   const [mode, setMode] = useState<NavMode>('grupos')
+  usePlaygroundShortcuts()
 
   const nav = mode === 'simples' ? navSimples : navGrupos
   const breadcrumbs = useMemo(() => {

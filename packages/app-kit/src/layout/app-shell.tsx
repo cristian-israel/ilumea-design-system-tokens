@@ -9,6 +9,7 @@ import { useMemo, useState } from 'react'
 import { cn } from '../lib/cn'
 import { filterNavGroups } from '../navigation/filter-nav'
 import type { AppShellProps } from '../navigation/types'
+import { ShortcutsProvider } from '../shortcuts/shortcuts-provider'
 import { PageContainer } from './page-container'
 import { SidebarBrand, SidebarUserFooter } from './sidebar-chrome'
 import { SidebarNav } from './sidebar-nav'
@@ -90,74 +91,79 @@ export function AppShell({
   }
 
   return (
-    <div className="fixed inset-0 flex overflow-hidden overscroll-none bg-background text-foreground">
-      {!hideSidebar ? (
-        <aside
-          className={cn(
-            'hidden h-full min-h-0 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width,opacity] duration-[var(--duration-base)] ease-[var(--ease-out)] md:flex',
-            sidebarOpen
-              ? 'w-[var(--sidebar-width)] opacity-100'
-              : 'pointer-events-none w-0 overflow-hidden border-0 opacity-0',
-          )}
-          aria-hidden={!sidebarOpen}
-        >
-          {sidebarOpen ? (
-            <SidebarPanel
-              brandName={brandName}
-              brandLogo={brandLogo}
-              headerMenu={headerMenu}
-              groups={groups}
-              currentPath={currentPath}
-              onNavigate={navigate}
-              user={user}
-              userMenu={userMenu}
-              onLogout={onLogout}
-              logoutPlacement={logoutPlacement}
-            />
-          ) : null}
-        </aside>
-      ) : null}
+    <ShortcutsProvider
+      can={can}
+      onToggleSidebar={hideSidebar ? undefined : () => setSidebarOpen((value) => !value)}
+    >
+      <div className="fixed inset-0 flex overflow-hidden overscroll-none bg-background text-foreground">
+        {!hideSidebar ? (
+          <aside
+            className={cn(
+              'hidden h-full min-h-0 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width,opacity] duration-[var(--duration-base)] ease-[var(--ease-out)] md:flex',
+              sidebarOpen
+                ? 'w-[var(--sidebar-width)] opacity-100'
+                : 'pointer-events-none w-0 overflow-hidden border-0 opacity-0',
+            )}
+            aria-hidden={!sidebarOpen}
+          >
+            {sidebarOpen ? (
+              <SidebarPanel
+                brandName={brandName}
+                brandLogo={brandLogo}
+                headerMenu={headerMenu}
+                groups={groups}
+                currentPath={currentPath}
+                onNavigate={navigate}
+                user={user}
+                userMenu={userMenu}
+                onLogout={onLogout}
+                logoutPlacement={logoutPlacement}
+              />
+            ) : null}
+          </aside>
+        ) : null}
 
-      {!hideSidebar ? (
-        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetContent side="left" size="sm" className="flex flex-col bg-sidebar p-0 text-sidebar-foreground">
-            <SheetHeader className="sr-only">
-              <SheetTitle>Menu</SheetTitle>
-            </SheetHeader>
-            <SidebarPanel
-              brandName={brandName}
-              brandLogo={brandLogo}
-              headerMenu={headerMenu}
-              groups={groups}
-              currentPath={currentPath}
-              onNavigate={navigate}
-              user={user}
-              userMenu={userMenu}
-              onLogout={onLogout}
-              logoutPlacement={logoutPlacement}
-            />
-          </SheetContent>
-        </Sheet>
-      ) : null}
+        {!hideSidebar ? (
+          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+            <SheetContent side="left" size="sm" className="flex flex-col bg-sidebar p-0 text-sidebar-foreground">
+              <SheetHeader className="sr-only">
+                <SheetTitle>Menu</SheetTitle>
+              </SheetHeader>
+              <SidebarPanel
+                brandName={brandName}
+                brandLogo={brandLogo}
+                headerMenu={headerMenu}
+                groups={groups}
+                currentPath={currentPath}
+                onNavigate={navigate}
+                user={user}
+                userMenu={userMenu}
+                onLogout={onLogout}
+                logoutPlacement={logoutPlacement}
+              />
+            </SheetContent>
+          </Sheet>
+        ) : null}
 
-      {/* Mesa operacional */}
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <ShellTopbar
-          title={title}
-          breadcrumbs={breadcrumbs}
-          topbarActions={topbarActions}
-          notifications={notifications}
-          inbox={inbox}
-          onNavigate={navigate}
-          onOpenMobile={() => setMobileOpen(true)}
-          onToggleSidebar={() => setSidebarOpen((value) => !value)}
-          showSidebarControls={!hideSidebar}
-          sidebarOpen={sidebarOpen}
-        />
-        {/* Conteúdo — overscroll-contain evita encadear scroll no body/shell */}
-        <main className="min-h-0 flex-1 overflow-auto overscroll-contain">{children}</main>
+        {/* Mesa operacional */}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <ShellTopbar
+            title={title}
+            breadcrumbs={breadcrumbs}
+            topbarActions={topbarActions}
+            notifications={notifications}
+            inbox={inbox}
+            onNavigate={navigate}
+            onOpenMobile={() => setMobileOpen(true)}
+            onToggleSidebar={() => setSidebarOpen((value) => !value)}
+            showSidebarControls={!hideSidebar}
+            sidebarOpen={sidebarOpen}
+          />
+          {/* Conteúdo — overscroll-contain evita encadear scroll no body/shell */}
+          <main className="min-h-0 flex-1 overflow-auto overscroll-contain">{children}</main>
+        </div>
       </div>
-    </div>
+    </ShortcutsProvider>
   )
 }
 

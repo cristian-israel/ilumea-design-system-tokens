@@ -15,6 +15,14 @@ export function HomePage() {
           Itens com permissão que o usuário não tem (`financeiro:ver`, `admin:ver`) somem. `clientes:ver`
           permanece.
         </p>
+        <p>
+          Atalhos: <kbd className="rounded border border-border bg-muted px-1">⌘/Ctrl+K</kbd> paleta,{' '}
+          <kbd className="rounded border border-border bg-muted px-1">⌘/Ctrl+B</kbd> sidebar,{' '}
+          <kbd className="rounded border border-border bg-muted px-1">⇧?</kbd> ajuda,{' '}
+          <kbd className="rounded border border-border bg-muted px-1">g h</kbd> /{' '}
+          <kbd className="rounded border border-border bg-muted px-1">g c</kbd> /{' '}
+          <kbd className="rounded border border-border bg-muted px-1">g t</kbd> navegação.
+        </p>
       </CardContent>
     </Card>
   )

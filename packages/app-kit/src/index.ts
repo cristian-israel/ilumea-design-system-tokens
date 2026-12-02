@@ -64,6 +64,13 @@ export type {
   ShellUserMenuItem,
 } from './navigation/types'
 
+export { ShortcutsProvider } from './shortcuts/shortcuts-provider'
+export type { ShortcutsProviderProps } from './shortcuts/shortcuts-provider'
+export { useShortcutStore } from './shortcuts/store'
+export { useRegisterShortcuts } from './shortcuts/use-register-shortcuts'
+export { formatShortcutKeys } from './shortcuts/parse-keys'
+export type { Shortcut } from './shortcuts/types'
+
 export { GenerateSubRoutes } from './routing/generate-sub-routes'
 export { createResourcePaths } from './routing/resource-paths'
 export type {
