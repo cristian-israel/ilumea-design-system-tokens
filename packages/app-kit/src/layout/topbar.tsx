@@ -183,7 +183,7 @@ function InboxSheetButton({ list }: { list: ShellTopbarList }) {
 
 /**
  * Header da mesa operacional (tudo que não é a sidebar).
- * Conteúdo = área abaixo deste header.
+ * Flat — sem pílula nem encapsulamento.
  */
 export function ShellTopbar({
   title,
@@ -196,7 +196,6 @@ export function ShellTopbar({
   onToggleSidebar,
   showSidebarControls,
   sidebarOpen,
-  shellSurface = false,
 }: {
   title?: ReactNode
   breadcrumbs?: ShellBreadcrumb[]
@@ -208,18 +207,9 @@ export function ShellTopbar({
   onToggleSidebar: () => void
   showSidebarControls: boolean
   sidebarOpen: boolean
-  /** Fundo do shell no header da mesa (quando elevation = shell) — pílula flutuante. */
-  shellSurface?: boolean
 }) {
-  const bar = (
-    <header
-      className={cn(
-        'flex h-[var(--topbar-height)] w-full items-center gap-2 px-3',
-        shellSurface
-          ? 'rounded-xl border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-sm'
-          : 'shrink-0',
-      )}
-    >
+  return (
+    <header className="flex h-[var(--topbar-height)] w-full shrink-0 items-center gap-2 px-3">
       {showSidebarControls ? (
         <>
           <Button
@@ -279,9 +269,4 @@ export function ShellTopbar({
       {notifications ? <NotificationsPopover list={notifications} /> : null}
     </header>
   )
-
-  if (!shellSurface) return bar
-
-  /* Padding do encapsulamento fica no pai da mesa; aqui só a pílula. */
-  return <div className="shrink-0">{bar}</div>
 }

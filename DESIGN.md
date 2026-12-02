@@ -26,3 +26,7 @@ Semânticos: `background`, `foreground`, `card`, `muted`, `border`, `primary`, `
 ## Components (base)
 
 Button (`sm`/`md`/`lg`/`icon*`, default `md`), Input + Label + FieldError, Card, Badge (status), Toast (Sonner tematizado). Overlays e form avançado seguem os mesmos tokens.
+
+## App shell
+
+Shell **na frente**: sidebar flutuante (`rounded-xl` + borda + sombra). Mesa flat — header e conteúdo sem encapsulamento. Não é preferência do usuário — identidade fixa do produto.

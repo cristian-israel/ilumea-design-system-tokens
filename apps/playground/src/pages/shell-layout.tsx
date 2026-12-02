@@ -1,4 +1,4 @@
-import { AppShell, PageContainer, type ShellElevation } from '@ilumea/app-kit'
+import { AppShell, PageContainer } from '@ilumea/app-kit'
 import { toast } from '@ilumea/ui'
 import { useMemo, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
@@ -11,15 +11,12 @@ export type NavMode = 'simples' | 'grupos'
 export type ShellNavContext = {
   mode: NavMode
   setMode: (mode: NavMode) => void
-  elevation: ShellElevation
-  setElevation: (elevation: ShellElevation) => void
 }
 
 export function ShellLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   const [mode, setMode] = useState<NavMode>('grupos')
-  const [elevation, setElevation] = useState<ShellElevation>('shell')
   usePlaygroundShortcuts()
 
   const nav = mode === 'simples' ? navSimples : navGrupos
@@ -43,7 +40,6 @@ export function ShellLayout() {
       currentPath={location.pathname}
       onNavigate={(href) => navigate(href)}
       breadcrumbs={breadcrumbs}
-      elevation={elevation}
       headerMenu={[
         { id: 'empresa-a', label: 'Empresa A', onSelect: () => toast.info('Empresa A') },
         { id: 'empresa-b', label: 'Empresa B', onSelect: () => toast.info('Empresa B') },
@@ -111,9 +107,7 @@ export function ShellLayout() {
       }}
     >
       <PageContainer size="full" className="min-h-0">
-        <Outlet
-          context={{ mode, setMode, elevation, setElevation } satisfies ShellNavContext}
-        />
+        <Outlet context={{ mode, setMode } satisfies ShellNavContext} />
       </PageContainer>
     </AppShell>
   )

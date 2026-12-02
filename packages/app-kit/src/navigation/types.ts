@@ -60,9 +60,6 @@ export type ShellTopbarList = {
 
 export type LogoutPlacement = 'menu' | 'footer'
 
-/** Quem “fica na frente” no layout: shell flutuante ou mesa inset. */
-export type ShellElevation = 'shell' | 'mesa'
-
 export type AppShellProps = {
   nav: NavGroup[]
   can: (permission: string) => boolean
@@ -91,12 +88,6 @@ export type AppShellProps = {
   notifications?: ShellTopbarList
   /** Opcional. Sem prop, a caixa de entrada some. */
   inbox?: ShellTopbarList
-
-  /**
-   * `shell` — sidebar flutua; mesa colada no fundo; header da mesa usa fundo do shell.
-   * `mesa` — mesa flutua sobre o fundo do shell (inset).
-   */
-  elevation?: ShellElevation
 
   /** Sidebar aberta no desktop. Fechada some por completo. */
   defaultSidebarOpen?: boolean
