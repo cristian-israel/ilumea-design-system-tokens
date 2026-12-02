@@ -517,7 +517,7 @@ O que o projeto faz: define a lista, define a função `can`, liga ao roteador.
 
 - Título ou breadcrumbs, busca e slots de **notificações** (sino → popover) e **caixa de entrada** (inbox → sheet).
 - Cada botão recebe **contador e lista por props**. A shell nunca busca nem abre socket.
-- Quando usar cada canal (e o híbrido): `docs/inbox-vs-notificacoes.md`.
+- Quando usar cada canal (e o híbrido): [`docs/shell/inbox-vs-notificacoes.md`](./shell/inbox-vs-notificacoes.md).
 - Outros slots livres pro projeto (ações da página, filtro global, etc.).
 
 ### 10.4 Atalhos de teclado
@@ -648,7 +648,7 @@ Detalhes:
 
 ### 12.6 Interfaces de tela (rotas + overlays)
 
-Cascas e roteamento local da resource estão no `app-kit` (`src/interfaces/`, `src/routing/`). Contrato detalhado: [`docs/interfaces-rotas-overlays.md`](./interfaces-rotas-overlays.md). Feedback (ActionDialog / Confirm / toast / File Viewer): [`docs/feedback-overlays.md`](./feedback-overlays.md).
+Cascas e roteamento local da resource estão no `app-kit` (`src/interfaces/`, `src/routing/`). Contrato detalhado: [`docs/interfaces/rotas-overlays.md`](./interfaces/rotas-overlays.md). Feedback (ActionDialog / Confirm / toast / File Viewer): [`docs/feedback/overlays.md`](./feedback/overlays.md).
 
 - Dialecto de path: **giga-tools** (`novo`, `:id/editar`, `:id`).
 - **Padrão de create/edit curto:** rota → modal (`RouteOverlayGate`), lista permanece montada.
@@ -656,7 +656,7 @@ Cascas e roteamento local da resource estão no `app-kit` (`src/interfaces/`, `s
 - **Sem deep link:** `openModal` / `openFormModal` (manager).
 - Folha no host com splat (`clientes/*`); create/edit **fora** do menu. Toolbar com `href` usa `Link` (SPA).
 
-Filtros tipados da DataTable: pendente em [`docs/data-table-filtros-pendente.md`](./data-table-filtros-pendente.md).
+Filtros tipados da DataTable: pendente em [`docs/data-table/filtros-pendente.md`](./data-table/filtros-pendente.md).
 
 ---
 

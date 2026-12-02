@@ -65,7 +65,7 @@ No piloto: se quase tudo for “lista atualizou / OS nova / job terminou”, com
 
 - Colocar falha de exportação / job na caixa como se fosse mensagem.
 - Duplicar o mesmo evento nos dois badges.
-- Usar toast de sucesso de mutação no lugar do sino (mutação de negócio → `useActionDialog`; ver `docs/feedback-overlays.md`).
+- Usar toast de sucesso de mutação no lugar do sino (mutação de negócio → `useActionDialog`; ver [`docs/feedback/overlays.md`](../feedback/overlays.md)).
 - Fazer a shell buscar inbox ou notificações. O projeto alimenta as props.
 
 ---
