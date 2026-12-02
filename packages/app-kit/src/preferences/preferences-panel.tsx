@@ -156,9 +156,21 @@ export function PreferencesPanel() {
               />
               <Label htmlFor="pref-grid-horizontal">Linhas horizontais</Label>
             </div>
+            <div className="flex items-center gap-3">
+              <Switch
+                id="pref-column-layout"
+                checked={preferences.tableColumnLayout === 'stable'}
+                onCheckedChange={(checked) =>
+                  setPreferences({ tableColumnLayout: checked ? 'stable' : 'auto' })
+                }
+              />
+              <Label htmlFor="pref-column-layout">Larguras estáveis ao paginar</Label>
+            </div>
           </div>
           <p className="text-caption text-muted-foreground">
-            Densidade e grade valem para todas as tabelas. Padrão: confortável, só linhas verticais.
+            Densidade, grade e larguras valem para todas as tabelas. Larguras estáveis evitam salto ao
+            paginar; com muitas colunas a tabela rola na horizontal. Padrão: confortável, só linhas
+            verticais, larguras estáveis desligadas.
           </p>
         </CardContent>
       </Card>

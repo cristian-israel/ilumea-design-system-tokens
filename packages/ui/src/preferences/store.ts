@@ -16,6 +16,9 @@ export type ToastPosition = (typeof toastPositions)[number]
 export const tableDensities = ['comfortable', 'compact'] as const
 export type TableDensity = (typeof tableDensities)[number]
 
+export const tableColumnLayouts = ['auto', 'stable'] as const
+export type TableColumnLayout = (typeof tableColumnLayouts)[number]
+
 export type Preferences = {
   mode: PreferencesMode
   toastPosition: ToastPosition
@@ -25,6 +28,11 @@ export type Preferences = {
   tableGridVertical: boolean
   /** Linhas horizontais entre linhas na DataTable. */
   tableGridHorizontal: boolean
+  /**
+   * `stable` = table-layout fixed (larguras não saltam ao paginar).
+   * `auto` = browser recalcula pelo conteúdo da página.
+   */
+  tableColumnLayout: TableColumnLayout
   /** Se true, rascunho de formulário zera no submit. */
   clearDraftOnSubmit: boolean
 }
@@ -39,6 +47,7 @@ export const defaultPreferences: Preferences = {
   tableDensity: 'comfortable',
   tableGridVertical: true,
   tableGridHorizontal: false,
+  tableColumnLayout: 'auto',
   clearDraftOnSubmit: true,
 }
 
@@ -89,6 +98,9 @@ function readStored(): Preferences {
       tableDensity: tableDensities.includes(parsed.tableDensity as TableDensity)
         ? (parsed.tableDensity as TableDensity)
         : defaultPreferences.tableDensity,
+      tableColumnLayout: tableColumnLayouts.includes(parsed.tableColumnLayout as TableColumnLayout)
+        ? (parsed.tableColumnLayout as TableColumnLayout)
+        : defaultPreferences.tableColumnLayout,
       clearDraftOnSubmit:
         typeof parsed.clearDraftOnSubmit === 'boolean'
           ? parsed.clearDraftOnSubmit

@@ -3,6 +3,9 @@ import { useState } from 'react'
 import {
   Badge,
   Button,
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
@@ -54,6 +57,25 @@ export function BaseSections() {
           </TooltipTrigger>
           <TooltipContent>Ação disponível</TooltipContent>
         </Tooltip>
+      </ComponentSection>
+
+      <ComponentSection
+        title="HoverCard"
+        description="Conteúdo ao pairar — útil quando o texto truncado precisa do valor completo."
+      >
+        <div className="max-w-28">
+          <HoverCard>
+            <HoverCardTrigger asChild>
+              <button
+                type="button"
+                className="block w-full truncate text-left text-body text-foreground underline-offset-2 hover:underline"
+              >
+                12/03/2026 14:30:00
+              </button>
+            </HoverCardTrigger>
+            <HoverCardContent>12/03/2026 14:30:00</HoverCardContent>
+          </HoverCard>
+        </div>
       </ComponentSection>
 
       <ComponentSection title="Toggle" description="Botão com estado ligado/desligado.">

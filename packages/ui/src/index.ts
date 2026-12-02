@@ -79,6 +79,7 @@ export type {
 } from './components/select-options'
 export { SelectOptionsTruncatedHint } from './components/select-options-truncated-hint'
 export { Popover, PopoverContent, PopoverTrigger } from './components/popover'
+export { HoverCard, HoverCardContent, HoverCardTrigger } from './components/hover-card'
 export {
   Sheet,
   SheetContent,
@@ -102,6 +103,7 @@ export type { OverlaySize, SheetSize } from './overlay/size'
 export {
   defaultPreferences,
   preferencesModes,
+  tableColumnLayouts,
   tableDensities,
   toastPositions,
   usePreferencesStore,
@@ -110,6 +112,7 @@ export type {
   Preferences,
   PreferencesMode,
   ResolvedMode,
+  TableColumnLayout,
   TableDensity,
   ToastPosition,
 } from './preferences/store'

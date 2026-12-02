@@ -3,6 +3,7 @@ import { Badge } from '@ilumea/ui'
 import { CollapsibleArray } from './collapsible-array'
 import { CollapsibleText } from './collapsible-text'
 import { formatCellValue } from './format-cell'
+import { TruncatedHoverValue } from './truncated-hover-value'
 import type { ColumnDataType } from './types'
 
 const arrayTypes = new Set<ColumnDataType>(['arrayString', 'arrayNumber', 'multiSelect'])
@@ -35,7 +36,7 @@ export function DefaultCell({ value, type }: { value: unknown; type: ColumnDataT
   const text = formatCellValue(value, type)
   if (!text) return <span className="text-muted-foreground">-</span>
   if (plainTypes.has(type)) {
-    return <span className="tabular-nums whitespace-nowrap">{text}</span>
+    return <TruncatedHoverValue text={text} className="tabular-nums" />
   }
   return <CollapsibleText text={text} />
 }

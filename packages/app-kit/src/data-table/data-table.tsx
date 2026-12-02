@@ -47,13 +47,34 @@ import { OrigemNote } from './data-source'
 import { type ExportColumn, downloadTable } from './export-rows'
 import { browserStorage, readTableState, writeTableState } from './storage'
 import { dataTableIconClassName, DataTableToolbarActions } from './toolbar'
-import type { DataTableProps, ExportFormat, PageSizeMode } from './types'
+import type { ColumnDataType, DataTableProps, ExportFormat, PageSizeMode } from './types'
 import { DefaultCell } from './default-cell'
 import { formatCellValue } from './format-cell'
 import { exportFormats } from './types'
 
 const pageSizes: PageSizeMode[] = ['dynamic', 10, 25, 50, 100]
 const rowHeight: Record<TableDensity, number> = { comfortable: 44, compact: 32 }
+
+/** Largura mínima legível por coluna no modo stable (px). A tabela pode passar de 100% e rolar no eixo X. */
+function columnMinWidthPx(columnId: string, type?: ColumnDataType): number {
+  if (columnId === '_selecao') return 52
+  switch (type) {
+    case 'action':
+      return 56
+    case 'boolean':
+      return 80
+    case 'number':
+    case 'currency':
+      return 104
+    case 'date':
+      return 112
+    case 'dateTime':
+    case 'dateTimeSecond':
+      return 148
+    default:
+      return 140
+  }
+}
 
 export function DataTable<T extends object>({
   tableId,
@@ -97,6 +118,7 @@ export function DataTable<T extends object>({
   const tableGridHorizontal = usePreferencesStore(
     (state) => state.preferences.tableGridHorizontal,
   )
+  const tableColumnLayout = usePreferencesStore((state) => state.preferences.tableColumnLayout)
 
   useEffect(() => {
     writeTableState(store, tableId, {
@@ -266,7 +288,16 @@ export function DataTable<T extends object>({
 
   const rows = table.getRowModel().rows
   const pad = density === 'compact' ? 'py-1' : 'py-2.5'
-  const colCount = table.getVisibleLeafColumns().length
+  const visibleLeafColumns = table.getVisibleLeafColumns()
+  const colCount = visibleLeafColumns.length
+  const stableColumnWidths =
+    tableColumnLayout === 'stable'
+      ? visibleLeafColumns.map((column) => {
+          const config = columns.find((item) => item.accessorKey === column.id)
+          return columnMinWidthPx(column.id, config?.type)
+        })
+      : null
+  const stableTableMinWidth = stableColumnWidths?.reduce((sum, width) => sum + width, 0) ?? 0
   const gridCell =
     tableGridVertical || tableGridHorizontal
       ? cn(
@@ -389,16 +420,32 @@ export function DataTable<T extends object>({
             : 'overflow-x-auto rounded-lg border border-border'
         }
       >
-        <Table className="border-separate border-spacing-0">
+        <Table
+          className={cn(
+            'border-separate border-spacing-0',
+            tableColumnLayout === 'stable' && 'table-fixed min-w-full',
+          )}
+          style={
+            tableColumnLayout === 'stable' && stableTableMinWidth > 0
+              ? { width: `max(100%, ${stableTableMinWidth}px)` }
+              : undefined
+          }
+        >
           <TableHeader className="sticky top-0 z-10">
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id}>
-                {group.headers.map((header) => {
+                {group.headers.map((header, headerIndex) => {
                   const column = columns.find((item) => item.accessorKey === header.column.id)
+                  const stableWidth = stableColumnWidths?.[headerIndex]
                   return (
                     <TableHead
                       key={header.id}
-                      className={cn('bg-muted/50 backdrop-blur-sm', gridCell)}
+                      className={cn('min-w-0 bg-muted/50 backdrop-blur-sm', gridCell)}
+                      style={
+                        stableWidth != null
+                          ? { width: stableWidth, minWidth: stableWidth }
+                          : undefined
+                      }
                     >
                       {header.isPlaceholder ? null : (
                         <div className="flex min-h-control-xs items-center gap-0.5">
@@ -490,7 +537,7 @@ export function DataTable<T extends object>({
               rows.map((row) => (
                 <TableRow key={row.id} data-state={row.getIsSelected() ? 'selected' : undefined}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className={cn(pad, gridCell)}>
+                    <TableCell key={cell.id} className={cn('min-w-0 overflow-hidden', pad, gridCell)}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
