@@ -16,8 +16,10 @@ export type ToastPosition = (typeof toastPositions)[number]
 export type Preferences = {
   mode: PreferencesMode
   toastPosition: ToastPosition
-  /** Grades (linhas horizontais e verticais) nas DataTables. */
-  tableGridLines: boolean
+  /** Linhas verticais entre colunas na DataTable. */
+  tableGridVertical: boolean
+  /** Linhas horizontais entre linhas na DataTable. */
+  tableGridHorizontal: boolean
 }
 
 export type ResolvedMode = 'light' | 'dark'
@@ -27,14 +29,47 @@ const STORAGE_KEY = 'ilumea:preferences:v1'
 export const defaultPreferences: Preferences = {
   mode: 'system',
   toastPosition: 'top-center',
-  tableGridLines: true,
+  tableGridVertical: true,
+  tableGridHorizontal: false,
+}
+
+type StoredPreferences = Partial<Preferences> & {
+  /** Legado: true = as duas; false = nenhuma. */
+  tableGridLines?: boolean
+}
+
+function resolveGrid(parsed: StoredPreferences): Pick<Preferences, 'tableGridVertical' | 'tableGridHorizontal'> {
+  const hasNew =
+    typeof parsed.tableGridVertical === 'boolean' || typeof parsed.tableGridHorizontal === 'boolean'
+  if (hasNew) {
+    return {
+      tableGridVertical:
+        typeof parsed.tableGridVertical === 'boolean'
+          ? parsed.tableGridVertical
+          : defaultPreferences.tableGridVertical,
+      tableGridHorizontal:
+        typeof parsed.tableGridHorizontal === 'boolean'
+          ? parsed.tableGridHorizontal
+          : defaultPreferences.tableGridHorizontal,
+    }
+  }
+  if (typeof parsed.tableGridLines === 'boolean') {
+    return {
+      tableGridVertical: parsed.tableGridLines,
+      tableGridHorizontal: parsed.tableGridLines,
+    }
+  }
+  return {
+    tableGridVertical: defaultPreferences.tableGridVertical,
+    tableGridHorizontal: defaultPreferences.tableGridHorizontal,
+  }
 }
 
 function readStored(): Preferences {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return defaultPreferences
-    const parsed = JSON.parse(raw) as Partial<Preferences>
+    const parsed = JSON.parse(raw) as StoredPreferences
     return {
       mode: preferencesModes.includes(parsed.mode as PreferencesMode)
         ? (parsed.mode as PreferencesMode)
@@ -42,10 +77,7 @@ function readStored(): Preferences {
       toastPosition: toastPositions.includes(parsed.toastPosition as ToastPosition)
         ? (parsed.toastPosition as ToastPosition)
         : defaultPreferences.toastPosition,
-      tableGridLines:
-        typeof parsed.tableGridLines === 'boolean'
-          ? parsed.tableGridLines
-          : defaultPreferences.tableGridLines,
+      ...resolveGrid(parsed),
     }
   } catch {
     return defaultPreferences

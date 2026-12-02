@@ -101,23 +101,27 @@ export function PreferencesPanel() {
           <Button
             type="button"
             size="sm"
-            variant={preferences.tableGridLines ? 'default' : 'outline'}
-            aria-pressed={preferences.tableGridLines}
-            onClick={() => setPreferences({ tableGridLines: true })}
+            variant={preferences.tableGridVertical ? 'default' : 'outline'}
+            aria-pressed={preferences.tableGridVertical}
+            onClick={() =>
+              setPreferences({ tableGridVertical: !preferences.tableGridVertical })
+            }
           >
-            Com grades
+            Linhas verticais
           </Button>
           <Button
             type="button"
             size="sm"
-            variant={!preferences.tableGridLines ? 'default' : 'outline'}
-            aria-pressed={!preferences.tableGridLines}
-            onClick={() => setPreferences({ tableGridLines: false })}
+            variant={preferences.tableGridHorizontal ? 'default' : 'outline'}
+            aria-pressed={preferences.tableGridHorizontal}
+            onClick={() =>
+              setPreferences({ tableGridHorizontal: !preferences.tableGridHorizontal })
+            }
           >
-            Sem grades
+            Linhas horizontais
           </Button>
           <p className="w-full text-caption text-muted-foreground">
-            Linhas horizontais e verticais nas DataTables deste navegador.
+            Padrão: só verticais. Os dois desligados = sem grades.
           </p>
         </CardContent>
       </Card>

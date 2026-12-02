@@ -75,7 +75,10 @@ export function DataTable<T extends object>({
   const [pageSize, setPageSize] = useState<number>(pageSizeMode === 'dynamic' ? 10 : pageSizeMode)
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
   const scrollRef = useRef<HTMLDivElement>(null)
-  const tableGridLines = usePreferencesStore((state) => state.preferences.tableGridLines)
+  const tableGridVertical = usePreferencesStore((state) => state.preferences.tableGridVertical)
+  const tableGridHorizontal = usePreferencesStore(
+    (state) => state.preferences.tableGridHorizontal,
+  )
 
   useEffect(() => {
     writeTableState(store, tableId, {
@@ -205,6 +208,13 @@ export function DataTable<T extends object>({
   const rows = table.getRowModel().rows
   const pad = density === 'compact' ? 'py-1' : 'py-2.5'
   const colCount = table.getVisibleLeafColumns().length
+  const gridCell =
+    tableGridVertical || tableGridHorizontal
+      ? cn(
+          tableGridVertical && 'border-r border-border',
+          tableGridHorizontal && 'border-b border-border',
+        )
+      : undefined
 
   return (
     <div className={preencherAltura ? 'flex h-full min-h-0 flex-col gap-3' : 'flex flex-col gap-3'}>
@@ -260,18 +270,22 @@ export function DataTable<T extends object>({
       >
         <Table
           className={cn(
-            tableGridLines
-              ? '[&_tr]:border-0 [&_th]:border [&_td]:border [&_th]:border-border [&_td]:border-border'
+            'border-separate border-spacing-0',
+            tableGridVertical || tableGridHorizontal
+              ? '[&_tr]:border-0'
               : '[&_tr]:border-transparent [&_th]:border-0 [&_td]:border-0',
           )}
         >
-          <TableHeader className="sticky top-0 z-10 bg-muted/50 backdrop-blur-sm">
+          <TableHeader className="sticky top-0 z-10">
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id}>
                 {group.headers.map((header) => {
                   const column = columns.find((item) => item.accessorKey === header.column.id)
                   return (
-                    <TableHead key={header.id}>
+                    <TableHead
+                      key={header.id}
+                      className={cn('bg-muted/50 backdrop-blur-sm', gridCell)}
+                    >
                       {header.isPlaceholder ? null : (
                         <div className="flex min-h-control-xs items-center gap-0.5">
                           {header.column.getCanSort() ? (
@@ -337,7 +351,7 @@ export function DataTable<T extends object>({
               Array.from({ length: 6 }, (_, index) => (
                 <TableRow key={index}>
                   {table.getVisibleLeafColumns().map((column) => (
-                    <TableCell key={column.id}>
+                    <TableCell key={column.id} className={gridCell}>
                       <Skeleton className="h-4 w-full" />
                     </TableCell>
                   ))}
@@ -345,13 +359,13 @@ export function DataTable<T extends object>({
               ))
             ) : error ? (
               <TableRow>
-                <TableCell colSpan={colCount}>
+                <TableCell colSpan={colCount} className={gridCell}>
                   <EmptyState title="Não foi possível carregar" description={error} />
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={colCount}>
+                <TableCell colSpan={colCount} className={gridCell}>
                   {typeof emptyState === 'string' || emptyState == null ? (
                     <EmptyState
                       title={typeof emptyState === 'string' ? emptyState : 'Nenhum registro'}
@@ -366,7 +380,7 @@ export function DataTable<T extends object>({
               rows.map((row) => (
                 <TableRow key={row.id} data-state={row.getIsSelected() ? 'selected' : undefined}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className={pad}>
+                    <TableCell key={cell.id} className={cn(pad, gridCell)}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
