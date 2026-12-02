@@ -311,11 +311,20 @@ export function DataTable<T extends object>({
               .getAllLeafColumns()
               .filter((column) => column.getCanHide())
               .map((column) => (
-                <DropdownMenuItem key={column.id} onSelect={(event) => event.preventDefault()}>
+                <DropdownMenuItem
+                  key={column.id}
+                  className="gap-2"
+                  onSelect={(event) => {
+                    event.preventDefault()
+                    column.toggleVisibility(!column.getIsVisible())
+                  }}
+                >
                   <Switch
                     size="sm"
                     checked={column.getIsVisible()}
-                    onCheckedChange={(checked) => column.toggleVisibility(checked)}
+                    className="pointer-events-none"
+                    tabIndex={-1}
+                    aria-hidden
                   />
                   {String(column.columnDef.header)}
                 </DropdownMenuItem>
