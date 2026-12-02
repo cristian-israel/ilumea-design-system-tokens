@@ -47,13 +47,24 @@ export function createColumnFilterFn(type: ColumnDataType) {
     const cell = row.getValue(columnId)
 
     switch (type) {
-      case 'string':
-      case 'record':
       case 'select': {
+        // Sempre multiselect: célula escalar em qualquer valor selecionado (OR).
+        if (Array.isArray(filterValue)) {
+          if (filterValue.length === 0) return true
+          return filterValue.map(String).includes(String(cell ?? ''))
+        }
+        if (typeof filterValue === 'string') return String(cell ?? '') === filterValue
+        return true
+      }
+      case 'string':
+      case 'record': {
+        // string[] = multiselect (match exato OR); string = contém.
+        if (Array.isArray(filterValue)) {
+          if (filterValue.length === 0) return true
+          const text = formatCellValue(cell, type)
+          return filterValue.map(String).some((item) => text === item)
+        }
         if (typeof filterValue === 'string') {
-          if (type === 'select') {
-            return String(cell ?? '') === filterValue
-          }
           return formatCellValue(cell, type).toLowerCase().includes(filterValue.toLowerCase())
         }
         return true

@@ -26,9 +26,21 @@ const segmentoOptions = [
   { label: 'Varejo', value: 'Varejo' },
 ]
 
+const cidadeOptions = [
+  { label: 'Florianópolis', value: 'Florianópolis' },
+  { label: 'Joinville', value: 'Joinville' },
+  { label: 'Blumenau', value: 'Blumenau' },
+  { label: 'Chapecó', value: 'Chapecó' },
+]
+
 export const clienteColumns: ColumnConfig<Cliente>[] = [
   { accessorKey: 'nome', title: 'Nome', type: 'string' },
-  { accessorKey: 'cidade', title: 'Cidade', type: 'string' },
+  {
+    accessorKey: 'cidade',
+    title: 'Cidade',
+    type: 'string',
+    filterOptions: cidadeOptions,
+  },
   {
     accessorKey: 'status',
     title: 'Status',

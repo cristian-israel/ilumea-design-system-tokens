@@ -12,8 +12,8 @@ Select / DatePicker: `@ilumea/ui`
 
 | `ColumnConfig.type` | Controle | Valor |
 | --- | --- | --- |
-| `string` / `record` | Input texto | `string` |
-| `select` | Select (`filterOptions`) | `string` |
+| `string` / `record` | Contém (texto) **ou** multiselect (`filterOptions` / `a, b`) | `string` \| `string[]` |
+| `select` | **Só** `MultiSelect` (`filterOptions`) — busca + selecionar todos | `string[]` (OR) |
 | `boolean` | Select tri-estado | `boolean` |
 | `number` / `currency` | Min / máx | `{ min?, max? }` |
 | `multiSelect` / `arrayString` / `arrayNumber` | Multiselect (checkboxes) ou texto `a, b` | `string[]` (OR) |
@@ -28,7 +28,7 @@ Persistência: `columnFilters` no storage `ds:table:…:v1`. Valores antigos só
 
 ## Checklist de aceite
 
-- [x] `string` / `select` / `boolean` com controle certo
+- [x] `string` (contém ou multiselect) / `select` (só multiselect) / `boolean`
 - [x] `number` e `currency` com intervalo numérico
 - [x] `array*` / `multiSelect` com multiselect e match OR
 - [x] `date` / `dateTime*`: modo data única + período

@@ -1,0 +1,189 @@
+import { Check, ChevronsUpDown } from 'lucide-react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+
+import { cn } from '../lib/cn'
+import { iconClassName } from '../lib/icon'
+import { Button } from './button'
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from './command'
+import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import {
+  DEFAULT_MAX_DISPLAYED_SELECT_OPTIONS,
+  filterSelectOptions,
+  limitSelectOptions,
+  type SelectFilterMode,
+  type SelectFilterSearchField,
+} from './select-options'
+import { SelectOptionsTruncatedHint } from './select-options-truncated-hint'
+
+export type SingleSelectOption<V extends string | number = string> = {
+  label: string
+  value: V
+}
+
+export type SingleSelectProps<V extends string | number = string> = {
+  options: readonly SingleSelectOption<V>[]
+  value?: V | null
+  onChange?: (value: V) => void
+  placeholder?: string
+  disabled?: boolean
+  className?: string
+  size?: 'sm' | 'md'
+  /** Caixa de busca. Padrão: true. */
+  searchable?: boolean
+  sortOptions?: boolean
+  filterSearchOptions?: SelectFilterSearchField
+  filterMode?: SelectFilterMode
+  /** Limite de opções renderizadas. Padrão: 100. */
+  maxDisplayedOptions?: number
+  emptyMessage?: string
+  searchPlaceholder?: string
+}
+
+export function SingleSelect<V extends string | number = string>({
+  options,
+  value,
+  onChange,
+  placeholder = 'Selecione…',
+  disabled = false,
+  className,
+  size = 'md',
+  searchable = true,
+  sortOptions = true,
+  filterSearchOptions = 'label',
+  filterMode = 'contains',
+  maxDisplayedOptions = DEFAULT_MAX_DISPLAYED_SELECT_OPTIONS,
+  emptyMessage = 'Nenhuma opção encontrada.',
+  searchPlaceholder = 'Buscar…',
+}: SingleSelectProps<V>) {
+  const [open, setOpen] = useState(false)
+  const [search, setSearch] = useState('')
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const [popoverWidth, setPopoverWidth] = useState<number>()
+
+  useLayoutEffect(() => {
+    if (!triggerRef.current) return
+    const observer = new ResizeObserver(() => {
+      if (triggerRef.current) setPopoverWidth(triggerRef.current.offsetWidth)
+    })
+    observer.observe(triggerRef.current)
+    return () => observer.disconnect()
+  }, [])
+
+  const optionsMap = useMemo(
+    () => new Map(options.map((option) => [option.value, option])),
+    [options],
+  )
+
+  const sortedOptions = useMemo(
+    () =>
+      sortOptions
+        ? [...options].sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'))
+        : options,
+    [options, sortOptions],
+  )
+
+  const { displayedOptions, filteredCount } = useMemo(() => {
+    const filtered = searchable
+      ? filterSelectOptions(sortedOptions, search, filterSearchOptions, filterMode)
+      : sortedOptions.slice()
+    return {
+      displayedOptions: limitSelectOptions(filtered, maxDisplayedOptions),
+      filteredCount: filtered.length,
+    }
+  }, [
+    sortedOptions,
+    searchable,
+    search,
+    filterSearchOptions,
+    filterMode,
+    maxDisplayedOptions,
+  ])
+
+  const selectValue = useCallback(
+    (next: V) => {
+      onChange?.(next)
+      setOpen(false)
+      setSearch('')
+    },
+    [onChange],
+  )
+
+  const selectedLabel =
+    value != null && optionsMap.has(value) ? optionsMap.get(value)?.label : null
+
+  return (
+    <div className={cn('w-full', className)}>
+      <Popover
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next)
+          if (!next) setSearch('')
+        }}
+      >
+        <PopoverTrigger asChild>
+          <Button
+            ref={triggerRef}
+            type="button"
+            variant="outline"
+            size={size}
+            disabled={disabled}
+            role="combobox"
+            aria-expanded={open}
+            className={cn(
+              'w-full justify-between font-normal',
+              !selectedLabel && 'text-muted-foreground',
+            )}
+          >
+            <span className="truncate">{selectedLabel ?? placeholder}</span>
+            <ChevronsUpDown className={cn(iconClassName.sm, 'shrink-0 opacity-50')} aria-hidden />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-auto overflow-hidden p-0" style={{ width: popoverWidth }} align="start">
+          <Command shouldFilter={false}>
+            {searchable ? (
+              <CommandInput
+                placeholder={searchPlaceholder}
+                value={search}
+                onValueChange={setSearch}
+                className="h-control-sm"
+              />
+            ) : null}
+            <CommandList>
+              <CommandEmpty>{emptyMessage}</CommandEmpty>
+              <CommandGroup>
+                {displayedOptions.map((option) => (
+                  <CommandItem
+                    key={String(option.value)}
+                    value={String(option[filterSearchOptions])}
+                    onSelect={() => selectValue(option.value)}
+                  >
+                    <span className="truncate">{option.label}</span>
+                    <Check
+                      className={cn(
+                        iconClassName.sm,
+                        'ml-auto shrink-0',
+                        value === option.value ? 'opacity-100' : 'opacity-0',
+                      )}
+                      aria-hidden
+                    />
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+              <SelectOptionsTruncatedHint
+                displayedCount={displayedOptions.length}
+                filteredCount={filteredCount}
+              />
+            </CommandList>
+          </Command>
+        </PopoverContent>
+      </Popover>
+    </div>
+  )
+}

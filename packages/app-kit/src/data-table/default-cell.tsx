@@ -1,3 +1,5 @@
+import { Badge } from '@ilumea/ui'
+
 import { CollapsibleArray } from './collapsible-array'
 import { CollapsibleText } from './collapsible-text'
 import { formatCellValue } from './format-cell'
@@ -5,7 +7,6 @@ import type { ColumnDataType } from './types'
 
 const arrayTypes = new Set<ColumnDataType>(['arrayString', 'arrayNumber', 'multiSelect'])
 const plainTypes = new Set<ColumnDataType>([
-  'boolean',
   'number',
   'currency',
   'date',
@@ -13,9 +14,22 @@ const plainTypes = new Set<ColumnDataType>([
   'dateTimeSecond',
 ])
 
+function coerceBoolean(value: unknown): boolean | null {
+  if (typeof value === 'boolean') return value
+  if (value === 'true' || value === 1 || value === '1') return true
+  if (value === 'false' || value === 0 || value === '0') return false
+  return null
+}
+
 export function DefaultCell({ value, type }: { value: unknown; type: ColumnDataType }) {
   if (arrayTypes.has(type) || Array.isArray(value)) {
     return <CollapsibleArray values={Array.isArray(value) ? value : []} />
+  }
+
+  if (type === 'boolean') {
+    const flag = coerceBoolean(value)
+    if (flag == null) return <span className="text-muted-foreground">-</span>
+    return <Badge variant={flag ? 'info' : 'destructive'}>{flag ? 'Sim' : 'Não'}</Badge>
   }
 
   const text = formatCellValue(value, type)

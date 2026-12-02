@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router'
 
 import { ClientesPage } from './pages/clientes-page'
-import { ComponentesPage } from './pages/componentes-page'
+import { ComponentesPage } from './pages/componentes/componentes-page'
 import { HomePage, PlaceholderPage } from './pages/home-page'
 import { NavegacaoPage } from './pages/navegacao-page'
 import { PreferenciasPage } from './pages/preferencias-page'

@@ -1,0 +1,105 @@
+import { useActionDialog, useConfirmDialog, useOpenFileViewer } from '@ilumea/app-kit'
+import { Button, toast } from '@ilumea/ui'
+
+import { ComponentSection } from './section'
+
+const sampleSvg = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect fill="#1c3753" width="100%" height="100%"/><text x="50%" y="50%" fill="#dce8f2" font-size="32" text-anchor="middle" dominant-baseline="middle">Ilumea</text></svg>`,
+)}`
+
+export function FeedbackSections() {
+  const action = useActionDialog()
+  const { confirm } = useConfirmDialog()
+  const openFiles = useOpenFileViewer()
+
+  return (
+    <div className="flex flex-col gap-4">
+      <ComponentSection title="Toast" description="Só carga, clipboard e feedback leve — não mutação.">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => toast.error('Falha ao carregar lista')}>
+            Erro de carga
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => toast.info('Copiado', { description: 'Chave na área de transferência.' })}
+          >
+            Clipboard
+          </Button>
+          <Button variant="ghost" onClick={() => toast.success('Ok')}>
+            Success
+          </Button>
+        </div>
+      </ComponentSection>
+
+      <ComponentSection
+        title="ActionDialog"
+        description="Feedback de mutação (pending / success / error). Bloqueia dismiss enquanto busy."
+      >
+        <div className="flex flex-wrap gap-2">
+          <Button
+            disabled={action.busy}
+            onClick={() =>
+              void action.run({ pending: 'Salvando…', success: 'Salvo' }, async () => {
+                await new Promise((resolve) => setTimeout(resolve, 800))
+              })
+            }
+          >
+            Sucesso
+          </Button>
+          <Button
+            variant="outline"
+            disabled={action.busy}
+            onClick={() =>
+              void action.run({ pending: 'Salvando…', success: 'Salvo' }, async () => {
+                await new Promise((resolve) => setTimeout(resolve, 400))
+                throw new Error('API indisponível')
+              })
+            }
+          >
+            Erro
+          </Button>
+        </div>
+      </ComponentSection>
+
+      <ComponentSection title="ConfirmDialog" description="Confirmação sim/não antes da mutação.">
+        <Button
+          variant="destructive"
+          disabled={action.busy}
+          onClick={async () => {
+            const ok = await confirm({
+              title: 'Excluir item?',
+              description: 'Não dá para desfazer.',
+              confirmLabel: 'Excluir',
+              destructive: true,
+            })
+            if (!ok) return
+            await action.run({ pending: 'Excluindo…', success: 'Excluído' }, async () => {
+              await new Promise((resolve) => setTimeout(resolve, 700))
+            })
+          }}
+        >
+          Confirm + Action
+        </Button>
+      </ComponentSection>
+
+      <ComponentSection title="File Viewer" description="Visualizador de arquivos via store do app-kit.">
+        <Button
+          variant="secondary"
+          onClick={() =>
+            openFiles([
+              { id: '1', name: 'marca.svg', url: sampleSvg, kind: 'imagem' },
+              {
+                id: '2',
+                name: 'amostra.png',
+                url: 'https://picsum.photos/seed/ilumea/800/500',
+                kind: 'imagem',
+              },
+            ])
+          }
+        >
+          Abrir arquivos
+        </Button>
+      </ComponentSection>
+    </div>
+  )
+}

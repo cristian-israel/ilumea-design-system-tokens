@@ -1,9 +1,9 @@
 import {
   Button,
-  Checkbox,
   DatePicker,
   Input,
   Label,
+  MultiSelect,
   Select,
   SelectContent,
   SelectItem,
@@ -12,7 +12,7 @@ import {
 } from '@ilumea/ui'
 import type { Column } from '@tanstack/react-table'
 
-import type { ColumnConfig, ColumnFilterValue } from './types'
+import type { ColumnConfig, ColumnFilterOption, ColumnFilterValue } from './types'
 
 const ALL = '__all__'
 
@@ -64,7 +64,57 @@ function asDateFilter(
 }
 
 function asStringList(value: unknown): string[] {
-  return Array.isArray(value) ? value.map(String) : []
+  if (Array.isArray(value)) return value.map(String)
+  if (typeof value === 'string' && value.trim()) return [value]
+  return []
+}
+
+function parseCommaList(raw: string): string[] {
+  return raw
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)
+}
+
+function MultiselectFilter<T>({
+  options,
+  value,
+  tableColumn,
+  onFilterApplied,
+  freeformPlaceholder = 'a, b, c',
+}: {
+  options: ColumnFilterOption[]
+  value: unknown
+  tableColumn: Column<T, unknown>
+  onFilterApplied: () => void
+  freeformPlaceholder?: string
+}) {
+  const selected = asStringList(value)
+
+  if (options.length === 0) {
+    return (
+      <Input
+        value={selected.join(', ')}
+        onChange={(event) => {
+          setFilter(tableColumn, parseCommaList(event.target.value), onFilterApplied)
+        }}
+        placeholder={freeformPlaceholder}
+        className="h-control-sm text-caption"
+      />
+    )
+  }
+
+  return (
+    <MultiSelect
+      size="sm"
+      options={options}
+      value={selected}
+      onChange={(next) => setFilter(tableColumn, next, onFilterApplied)}
+      placeholder="Selecionar…"
+      searchable
+      showSelectAll
+    />
+  )
 }
 
 export function DataTableColumnFilter<T>({ column, tableColumn, onFilterApplied }: Props<T>) {
@@ -72,44 +122,64 @@ export function DataTableColumnFilter<T>({ column, tableColumn, onFilterApplied 
   const options = column.filterOptions ?? []
   const dateDefault = column.defaultDateFilterMode ?? 'exact'
 
+  // Texto: contém (string) ou multiselect (string[] / filterOptions / lista com vírgula).
   if (column.type === 'string' || column.type === 'record') {
+    if (options.length > 0 || Array.isArray(raw)) {
+      return (
+        <div className="flex flex-col gap-2">
+          {options.length > 0 ? (
+            <MultiselectFilter
+              options={options}
+              value={raw}
+              tableColumn={tableColumn}
+              onFilterApplied={onFilterApplied}
+            />
+          ) : (
+            <Input
+              value={asStringList(raw).join(', ')}
+              onChange={(event) => {
+                const next = parseCommaList(event.target.value)
+                setFilter(tableColumn, next.length <= 1 ? (next[0] ?? '') : next, onFilterApplied)
+              }}
+              placeholder="texto ou a, b, c"
+              className="h-control-sm text-caption"
+            />
+          )}
+        </div>
+      )
+    }
+
     return (
       <Input
         value={typeof raw === 'string' ? raw : ''}
-        onChange={(event) => setFilter(tableColumn, event.target.value, onFilterApplied)}
-        placeholder={column.title}
+        onChange={(event) => {
+          const text = event.target.value
+          if (text.includes(',')) {
+            setFilter(tableColumn, parseCommaList(text), onFilterApplied)
+            return
+          }
+          setFilter(tableColumn, text, onFilterApplied)
+        }}
+        placeholder={`${column.title} (ou a, b)`}
         className="h-control-sm text-caption"
       />
     )
   }
 
+  // select de célula = sempre multiselect no filtro (nunca Select único).
   if (column.type === 'select') {
-    const current = typeof raw === 'string' ? raw : ALL
     return (
-      <Select
-        value={current || ALL}
-        onValueChange={(value) =>
-          setFilter(tableColumn, value === ALL ? undefined : value, onFilterApplied)
-        }
-      >
-        <SelectTrigger size="sm">
-          <SelectValue placeholder={column.title} />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ALL}>Todos</SelectItem>
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <MultiselectFilter
+        options={options}
+        value={raw}
+        tableColumn={tableColumn}
+        onFilterApplied={onFilterApplied}
+      />
     )
   }
 
   if (column.type === 'boolean') {
-    const current =
-      typeof raw === 'boolean' ? (raw ? 'true' : 'false') : ALL
+    const current = typeof raw === 'boolean' ? (raw ? 'true' : 'false') : ALL
     return (
       <Select
         value={current}
@@ -177,43 +247,13 @@ export function DataTableColumnFilter<T>({ column, tableColumn, onFilterApplied 
     column.type === 'arrayString' ||
     column.type === 'arrayNumber'
   ) {
-    const selected = asStringList(raw)
-    if (options.length === 0) {
-      return (
-        <Input
-          value={selected.join(', ')}
-          onChange={(event) => {
-            const next = event.target.value
-              .split(',')
-              .map((part) => part.trim())
-              .filter(Boolean)
-            setFilter(tableColumn, next, onFilterApplied)
-          }}
-          placeholder="a, b, c"
-          className="h-control-sm text-caption"
-        />
-      )
-    }
     return (
-      <div className="flex max-h-48 flex-col gap-2 overflow-auto">
-        {options.map((option) => {
-          const checked = selected.includes(option.value)
-          return (
-            <label key={option.value} className="flex items-center gap-2 text-caption">
-              <Checkbox
-                checked={checked}
-                onCheckedChange={(state) => {
-                  const next = state
-                    ? [...selected, option.value]
-                    : selected.filter((item) => item !== option.value)
-                  setFilter(tableColumn, next, onFilterApplied)
-                }}
-              />
-              <span>{option.label}</span>
-            </label>
-          )
-        })}
-      </div>
+      <MultiselectFilter
+        options={options}
+        value={raw}
+        tableColumn={tableColumn}
+        onFilterApplied={onFilterApplied}
+      />
     )
   }
 
@@ -239,7 +279,9 @@ export function DataTableColumnFilter<T>({ column, tableColumn, onFilterApplied 
         {current.mode === 'exact' ? (
           <DatePicker
             value={current.date ?? ''}
-            onChange={(date) => setFilter(tableColumn, { mode: 'exact', date: date || undefined }, onFilterApplied)}
+            onChange={(date) =>
+              setFilter(tableColumn, { mode: 'exact', date: date || undefined }, onFilterApplied)
+            }
             placeholder="Data"
           />
         ) : (

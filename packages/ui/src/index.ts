@@ -54,6 +54,21 @@ export {
   SelectTrigger,
   SelectValue,
 } from './components/select'
+export { SingleSelect } from './components/single-select'
+export type { SingleSelectOption, SingleSelectProps } from './components/single-select'
+export { MultiSelect } from './components/multi-select'
+export type { MultiSelectOption, MultiSelectProps } from './components/multi-select'
+export {
+  DEFAULT_MAX_DISPLAYED_SELECT_OPTIONS,
+  filterSelectOptions,
+  limitSelectOptions,
+} from './components/select-options'
+export type {
+  SelectFilterMode,
+  SelectFilterSearchField,
+  SelectOptionLike,
+} from './components/select-options'
+export { SelectOptionsTruncatedHint } from './components/select-options-truncated-hint'
 export { Popover, PopoverContent, PopoverTrigger } from './components/popover'
 export {
   Sheet,
