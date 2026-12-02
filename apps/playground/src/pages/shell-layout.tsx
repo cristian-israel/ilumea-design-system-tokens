@@ -44,10 +44,18 @@ export function ShellLayout() {
         { id: 'empresa-a', label: 'Empresa A', onSelect: () => toast.info('Empresa A') },
         { id: 'empresa-b', label: 'Empresa B', onSelect: () => toast.info('Empresa B') },
       ]}
-      user={{ title: 'Cristian Israel', subtitle: 'Desenvolvedor', initials: 'CI' }}
+      user={{ title: 'Cristian Israel', subtitle: 'cristian@ilumea.dev', initials: 'CI' }}
       userMenu={[
-        { id: 'perfil', label: 'Perfil', onSelect: () => toast.info('Perfil') },
-        { id: 'preferencias', label: 'Preferências', onSelect: () => navigate('/preferencias') },
+        {
+          id: 'trocar-senha',
+          label: 'Trocar senha',
+          onSelect: () => toast.info('Trocar senha'),
+        },
+        {
+          id: 'preferencias',
+          label: 'Preferências',
+          onSelect: () => navigate('/preferencias'),
+        },
       ]}
       onLogout={() => toast.success('Saiu')}
       logoutPlacement="menu"

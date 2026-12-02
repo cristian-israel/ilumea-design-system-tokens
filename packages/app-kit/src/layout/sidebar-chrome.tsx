@@ -6,7 +6,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@ilumea/ui'
-import { ChevronDown, LogOut } from 'lucide-react'
+import { ChevronsUpDown, LogOut } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
@@ -23,34 +23,46 @@ export function SidebarBrand({
 }) {
   const mark =
     brandLogo ?? (
-      <span className="flex size-7 items-center justify-center rounded-md bg-primary text-caption font-semibold text-primary-foreground">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-caption font-semibold text-primary-foreground">
         {brandName.slice(0, 1).toUpperCase()}
       </span>
     )
 
   const body = (
-    <div className="flex w-full items-center gap-2">
+    <>
       {mark}
-      <span className="min-w-0 flex-1 truncate text-caption font-semibold text-sidebar-foreground">
-        {brandName}
-      </span>
-      {headerMenu?.length ? <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" /> : null}
-    </div>
+      <div className="grid min-w-0 flex-1 text-left text-caption leading-tight">
+        <span className="truncate font-semibold text-sidebar-foreground">{brandName}</span>
+      </div>
+      {headerMenu?.length ? (
+        <ChevronsUpDown className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden />
+      ) : null}
+    </>
   )
 
   if (!headerMenu?.length) {
-    return <div className="flex h-12 shrink-0 items-center px-3">{body}</div>
+    return (
+      <div className="flex h-14 shrink-0 items-center gap-2 px-3">
+        {body}
+      </div>
+    )
   }
 
   return (
-    <div className="flex h-12 shrink-0 items-center px-2">
+    <div className="flex h-14 shrink-0 items-center px-2">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="h-8 w-full px-1">
+          <button
+            type="button"
+            className={cn(
+              'flex h-12 w-full items-center gap-2 rounded-md px-2 text-left outline-none',
+              'hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+            )}
+          >
             {body}
-          </Button>
+          </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="min-w-48">
+        <DropdownMenuContent align="start" className="w-56">
           {headerMenu.map((item) => (
             <DropdownMenuItem key={item.id} onSelect={item.onSelect}>
               {item.label}
@@ -80,14 +92,14 @@ export function SidebarUserFooter({
   logoutPlacement?: LogoutPlacement
 }) {
   const avatar = photoUrl ? (
-    <img src={photoUrl} alt="" className="size-7 rounded-full object-cover" />
+    <img src={photoUrl} alt="" className="size-8 shrink-0 rounded-lg object-cover" />
   ) : (
-    <span className="flex size-7 items-center justify-center rounded-full bg-sidebar-accent text-caption font-medium text-sidebar-accent-foreground">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-accent text-caption font-medium text-sidebar-accent-foreground">
       {(initials ?? title).slice(0, 2).toUpperCase()}
     </span>
   )
 
-  const menuItems = [
+  const menuItems: ShellUserMenuItem[] = [
     ...(userMenu ?? []),
     ...(logoutPlacement === 'menu' && onLogout
       ? [{ id: 'logout', label: 'Sair', onSelect: onLogout, destructive: true as const }]
@@ -97,15 +109,19 @@ export function SidebarUserFooter({
   const trigger = (
     <button
       type="button"
-      className="flex w-full items-center gap-2 rounded-md p-1.5 text-left hover:bg-sidebar-accent"
+      className={cn(
+        'flex w-full items-center gap-2 rounded-md p-2 text-left outline-none',
+        'hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+      )}
     >
       {avatar}
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-caption font-medium text-sidebar-foreground">{title}</span>
-        {subtitle ? (
-          <span className="block truncate text-caption text-muted-foreground">{subtitle}</span>
-        ) : null}
-      </span>
+      <div className="grid min-w-0 flex-1 text-left text-caption leading-tight">
+        <span className="truncate font-medium text-sidebar-foreground">{title}</span>
+        {subtitle ? <span className="truncate text-muted-foreground">{subtitle}</span> : null}
+      </div>
+      {menuItems.length ? (
+        <ChevronsUpDown className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden />
+      ) : null}
     </button>
   )
 
@@ -114,7 +130,17 @@ export function SidebarUserFooter({
       {menuItems.length ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" className="min-w-48">
+          <DropdownMenuContent side="top" align="end" className="w-56">
+            <div className="flex items-center gap-2 px-2 py-1.5 text-caption">
+              {avatar}
+              <div className="grid min-w-0 flex-1 leading-tight">
+                <span className="truncate font-medium">{title}</span>
+                {subtitle ? (
+                  <span className="truncate text-muted-foreground">{subtitle}</span>
+                ) : null}
+              </div>
+            </div>
+            <DropdownMenuSeparator />
             {menuItems.map((item, index) => (
               <div key={item.id}>
                 {item.destructive && index > 0 ? <DropdownMenuSeparator /> : null}
@@ -133,7 +159,12 @@ export function SidebarUserFooter({
       )}
 
       {logoutPlacement === 'footer' && onLogout ? (
-        <Button variant="ghost" className="mt-1 w-full justify-start" aria-label="Sair" onClick={onLogout}>
+        <Button
+          variant="ghost"
+          className="mt-1 w-full justify-start"
+          aria-label="Sair"
+          onClick={onLogout}
+        >
           <LogOut className="size-4" />
           Sair
         </Button>
