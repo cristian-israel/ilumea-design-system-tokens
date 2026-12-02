@@ -5,12 +5,17 @@ import {
   Input,
   Label,
   MultiSelect,
+  RadioGroup,
+  RadioGroupItem,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
   SingleSelect,
+  Slider,
+  Switch,
+  Textarea,
 } from '@ilumea/ui'
 
 import { ComponentSection } from './section'
@@ -28,10 +33,13 @@ const manyCityOptions = Array.from({ length: 40 }, (_, index) => {
 
 export function FormSections() {
   const [checked, setChecked] = useState(true)
+  const [enabled, setEnabled] = useState(true)
   const [radixValue, setRadixValue] = useState('ativo')
   const [singleValue, setSingleValue] = useState('ativo')
   const [multiValue, setMultiValue] = useState<string[]>(['cidade-1', 'cidade-2'])
   const [dateValue, setDateValue] = useState('2026-03-12')
+  const [radioValue, setRadioValue] = useState('email')
+  const [sliderValue, setSliderValue] = useState([40])
 
   return (
     <div className="flex flex-col gap-4">
@@ -39,6 +47,13 @@ export function FormSections() {
         <div className="flex max-w-sm flex-col gap-1">
           <Label htmlFor="demo-input">Nome</Label>
           <Input id="demo-input" placeholder="Digite…" defaultValue="Ilumea" />
+        </div>
+      </ComponentSection>
+
+      <ComponentSection title="Textarea" description="Texto multilinha.">
+        <div className="flex max-w-sm flex-col gap-1">
+          <Label htmlFor="demo-textarea">Observações</Label>
+          <Textarea id="demo-textarea" placeholder="Escreva aqui…" defaultValue="Notas do cliente." />
         </div>
       </ComponentSection>
 
@@ -51,6 +66,37 @@ export function FormSections() {
           <Checkbox checked={checked} onCheckedChange={(value) => setChecked(value === true)} />
           <span>Aceito os termos</span>
         </label>
+      </ComponentSection>
+
+      <ComponentSection title="Switch" description="Alternância booleana.">
+        <div className="flex items-center gap-3">
+          <Switch id="demo-switch" checked={enabled} onCheckedChange={setEnabled} />
+          <Label htmlFor="demo-switch">{enabled ? 'Ativo' : 'Inativo'}</Label>
+          <Switch size="sm" checked={enabled} onCheckedChange={setEnabled} />
+        </div>
+      </ComponentSection>
+
+      <ComponentSection title="Radio Group" description="Escolha exclusiva.">
+        <RadioGroup value={radioValue} onValueChange={setRadioValue}>
+          <label className="flex items-center gap-2 text-body">
+            <RadioGroupItem value="email" id="radio-email" />
+            <span>E-mail</span>
+          </label>
+          <label className="flex items-center gap-2 text-body">
+            <RadioGroupItem value="sms" id="radio-sms" />
+            <span>SMS</span>
+          </label>
+          <label className="flex items-center gap-2 text-body">
+            <RadioGroupItem value="push" id="radio-push" />
+            <span>Push</span>
+          </label>
+        </RadioGroup>
+      </ComponentSection>
+
+      <ComponentSection title="Slider" description={`Valor: ${sliderValue[0]}`}>
+        <div className="max-w-sm">
+          <Slider value={sliderValue} onValueChange={setSliderValue} max={100} step={1} />
+        </div>
       </ComponentSection>
 
       <ComponentSection

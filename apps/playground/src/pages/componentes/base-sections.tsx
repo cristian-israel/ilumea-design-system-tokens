@@ -1,8 +1,24 @@
-import { Badge, Button } from '@ilumea/ui'
+import { AlignCenter, AlignLeft, AlignRight, Bold, Italic } from 'lucide-react'
+import { useState } from 'react'
+import {
+  Badge,
+  Button,
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+  Toggle,
+  ToggleGroup,
+  ToggleGroupItem,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@ilumea/ui'
 
 import { ComponentSection } from './section'
 
 export function BaseSections() {
+  const [bold, setBold] = useState(false)
+
   return (
     <div className="flex flex-col gap-4">
       <ComponentSection title="Button" description="Variantes e tamanhos base.">
@@ -28,6 +44,57 @@ export function BaseSections() {
           <Badge variant="outline">Outline</Badge>
           <Badge variant="info">Sim</Badge>
           <Badge variant="destructive">Não</Badge>
+        </div>
+      </ComponentSection>
+
+      <ComponentSection title="Tooltip" description="Dica ao passar o mouse.">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="outline">Passar o mouse</Button>
+          </TooltipTrigger>
+          <TooltipContent>Ação disponível</TooltipContent>
+        </Tooltip>
+      </ComponentSection>
+
+      <ComponentSection title="Toggle" description="Botão com estado ligado/desligado.">
+        <div className="flex flex-wrap gap-2">
+          <Toggle pressed={bold} onPressedChange={setBold} aria-label="Negrito">
+            <Bold />
+          </Toggle>
+          <Toggle variant="outline" aria-label="Itálico">
+            <Italic />
+          </Toggle>
+          <Toggle size="sm" variant="outline">
+            Compacto
+          </Toggle>
+        </div>
+      </ComponentSection>
+
+      <ComponentSection title="Toggle Group" description="Grupo de opções exclusivas ou múltiplas.">
+        <ToggleGroup type="single" defaultValue="left" variant="outline">
+          <ToggleGroupItem value="left" aria-label="Alinhar à esquerda">
+            <AlignLeft />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="center" aria-label="Centralizar">
+            <AlignCenter />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="right" aria-label="Alinhar à direita">
+            <AlignRight />
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </ComponentSection>
+
+      <ComponentSection title="Resizable" description="Painéis com divisória arrastável.">
+        <div className="h-40 overflow-hidden rounded-md border border-border">
+          <ResizablePanelGroup orientation="horizontal">
+            <ResizablePanel defaultSize={40} className="bg-muted/40 p-3 text-body">
+              Esquerda
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={60} className="p-3 text-body">
+              Direita
+            </ResizablePanel>
+          </ResizablePanelGroup>
         </div>
       </ComponentSection>
     </div>

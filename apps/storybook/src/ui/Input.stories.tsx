@@ -1,0 +1,28 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Input, Label } from '@ilumea/ui'
+
+const meta = {
+  title: 'UI/Input',
+  component: Input,
+} satisfies Meta<typeof Input>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Default: Story = {
+  args: { placeholder: 'Digite…', defaultValue: 'Ilumea' },
+}
+
+export const WithLabel: Story = {
+  render: () => (
+    <div className="flex max-w-sm flex-col gap-1">
+      <Label htmlFor="story-input">Nome</Label>
+      <Input id="story-input" placeholder="Digite…" />
+      <p className="text-caption text-muted-foreground">Mensagem de ajuda ou erro da tela.</p>
+    </div>
+  ),
+}
+
+export const Disabled: Story = {
+  args: { disabled: true, defaultValue: 'Somente leitura' },
+}

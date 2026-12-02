@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@import "@ilumea/tokens/tailwind";
+@import "@fontsource/public-sans/latin-400.css";
+@import "@fontsource/public-sans/latin-500.css";
+@import "@fontsource/public-sans/latin-600.css";
+@import "@fontsource/public-sans/latin-ext-400.css";
+@import "@fontsource/public-sans/latin-ext-500.css";
+@import "@fontsource/public-sans/latin-ext-600.css";
+
+@source "../../../packages/ui/src";
+@source "../src";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Mesma paleta do playground (ação pastel). */
+:root {
+  --brand-deep: #1c3753;
+  --brand-mist: #dce4ef;
+  --brand-steel: #aabbd0;
+  --brand-slate: #8497a9;
+  --brand-wash: #f5f6f8;
+
+  --primary: var(--brand-mist);
+  --primary-hover: var(--brand-steel);
+  --primary-subtle: var(--brand-wash);
+  --primary-foreground: var(--brand-deep);
+  --primary-ink: var(--brand-slate);
+  --ring: var(--brand-steel);
+  --brand: var(--brand-deep);
+  --brand-foreground: var(--brand-wash);
+}
+
+.dark {
+  --primary: var(--brand-steel);
+  --primary-hover: var(--brand-mist);
+  --primary-subtle: color-mix(in srgb, var(--brand-deep) 55%, black);
+  --primary-foreground: var(--brand-deep);
+  --primary-ink: var(--brand-mist);
+  --ring: var(--brand-steel);
+  --brand: var(--brand-deep);
+  --brand-foreground: var(--brand-wash);
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-body text-foreground;
+  }
+}

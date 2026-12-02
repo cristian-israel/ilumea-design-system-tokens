@@ -45,6 +45,13 @@ export { DatePicker } from './components/date-picker'
 export type { DatePickerProps } from './components/date-picker'
 export { Input } from './components/input'
 export { Label } from './components/label'
+export { Textarea } from './components/textarea'
+export { Switch } from './components/switch'
+export { RadioGroup, RadioGroupItem } from './components/radio-group'
+export { Slider } from './components/slider'
+export { Toggle, toggleVariants } from './components/toggle'
+export { ToggleGroup, ToggleGroupItem } from './components/toggle-group'
+export { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './components/resizable'
 export {
   Select,
   SelectContent,

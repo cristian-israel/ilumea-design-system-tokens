@@ -12,11 +12,11 @@ export function ComponentSection({
 }) {
   return (
     <Card>
-      <CardHeader className="gap-1">
+      <CardHeader className="gap-1.5 pb-0">
         <CardTitle className="text-title">{title}</CardTitle>
         {description ? <p className="text-caption text-muted-foreground">{description}</p> : null}
       </CardHeader>
-      <CardContent>{children}</CardContent>
+      <CardContent className="pt-4">{children}</CardContent>
     </Card>
   )
 }

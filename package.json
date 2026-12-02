@@ -4,7 +4,9 @@
   "packageManager": "pnpm@11.22.0",
   "scripts": {
     "dev": "pnpm --filter @ilumea/playground dev",
+    "storybook": "pnpm --filter @ilumea/storybook dev",
     "build": "pnpm --filter @ilumea/ui build && pnpm --filter @ilumea/app-kit build",
+    "build:storybook": "pnpm --filter @ilumea/storybook build",
     "pack:check": "pnpm --filter @ilumea/tokens --filter @ilumea/ui --filter @ilumea/app-kit exec pnpm pack --dry-run"
   }
 }

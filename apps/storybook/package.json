@@ -2,5 +2,31 @@
   "name": "@ilumea/storybook",
   "private": true,
   "version": "0.0.0",
-  "description": "Casca do Storybook. Stories entram no próximo ciclo."
+  "description": "Stories isoladas de @ilumea/ui (light/dark).",
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev -p 6006 --host 0.0.0.0",
+    "build": "storybook build -o storybook-static"
+  },
+  "dependencies": {
+    "@fontsource/public-sans": "^5.3.0",
+    "@ilumea/tokens": "workspace:*",
+    "@ilumea/ui": "workspace:*",
+    "lucide-react": "^0.544.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "^9.1.21",
+    "@storybook/react-vite": "^9.1.21",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "storybook": "^9.1.21",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
 }

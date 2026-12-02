@@ -30,7 +30,7 @@ export function AlertManager() {
 
   return (
     <AlertDialog open onOpenChange={() => undefined}>
-      <AlertDialogContent onEscapeKeyDown={(event) => event.preventDefault()}>
+      <AlertDialogContent size="md" onEscapeKeyDown={(event) => event.preventDefault()}>
         <AlertDialogHeader>
           <AlertDialogTitle>{alert.title}</AlertDialogTitle>
           {alert.description ? (

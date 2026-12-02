@@ -677,7 +677,7 @@ Filtros tipados da DataTable: [`docs/data-table/filtros-pendente.md`](./data-tab
 
 **Depois, conforme a dor aparecer no uso real:** Tabs, gráficos para dashboards, navegação inferior (mobile first). Select, DatePicker e overlays base (Dialog/Sheet/Drawer/Empty/Skeleton) já entraram.
 
-Cada componente ganha um **story no Storybook** com todas as variantes, em light e dark. Peças integradas (shell, DataTable com API simulada) ganham uma tela no **playground**.
+Cada componente ganha um **story no Storybook** com todas as variantes, em light e dark — app em `apps/storybook` (`pnpm storybook`). Peças integradas (shell, DataTable com API simulada) ficam no **playground**.
 
 ---
 
@@ -800,24 +800,24 @@ Dados, requisições e socket ficam no código do projeto, e os componentes só 
 ## 17. Plano de execução
 
 ### Fase 0: Preparação (meio dia)
-- [ ] Repositório do design system (já criado)
-- [ ] Decidir nome do pacote (ex.: `@suaempresa/ui`) e da organização no registry privado
-- [ ] Configurar monorepo interno (pnpm workspaces ou equivalente): `packages/tokens`, `packages/ui`, `packages/app-kit`, `apps/storybook`, `apps/playground`
-- [ ] Marcar `apps/*` com `"private": true` e definir `files` em cada pacote
-- [ ] Criar `.cursor/rules/identidade.mdc` (seção 15)
+- [x] Repositório do design system (já criado)
+- [x] Decidir nome do pacote (`@ilumea/tokens`, `@ilumea/ui`, `@ilumea/app-kit`) — organização no registry privado ainda aberta (§19)
+- [x] Configurar monorepo interno (pnpm workspaces): `packages/tokens`, `packages/ui`, `packages/app-kit`, `apps/storybook`, `apps/playground`
+- [x] Marcar `apps/*` com `"private": true` e definir `files` em cada pacote
+- [x] Criar `.cursor/rules/identidade.mdc` (seção 15)
 - [ ] **Escolher o projeto piloto:** um dos 4 pesados, o menos crítico
 
 ### Fase 1: Tokens
-- [ ] Criar o CSS com cinzas, semânticos (light e dark), status e estruturais (seção 8)
-- [ ] Definir fonte de corpo (e de títulos, se houver)
-- [ ] Confirmar versão do Tailwind e expor os tokens (preset na v3 ou `@theme` na v4)
-- [ ] Página de Storybook só com os tokens (cinzas, status, espaçamento, tipografia)
-- [ ] Revisar em light e dark e ajustar a escala
+- [x] Criar o CSS com cinzas, semânticos (light e dark), status e estruturais (seção 8)
+- [x] Definir fonte de corpo (e de títulos, se houver) — Public Sans
+- [x] Confirmar versão do Tailwind e expor os tokens (`@theme` na v4)
+- [x] Página de Storybook só com os tokens (cinzas, status, espaçamento, tipografia) — `Foundation/Tokens`
+- [ ] Revisar em light e dark e ajustar a escala (contínuo)
 
 ### Fase 2: Componentes base (`ui`)
-- [ ] Rodar `shadcn init` no pacote `ui` (conferir configuração de monorepo), apontando pras variáveis dos tokens
-- [ ] Customizar Button, Input, Card, Badge e Toast
-- [ ] Stories de todas as variantes, em light e dark
+- [x] Rodar `shadcn init` / base shadcn no pacote `ui`, apontando pras variáveis dos tokens
+- [x] Customizar Button, Input, Card, Badge e Toast
+- [x] Stories de todas as variantes, em light e dark (`apps/storybook`, toolbar Tema)
 - [ ] Instalar o Impeccable e usar `audit` e `polish` pra refinar
 
 ### Fase 3: App-kit guiado pelo piloto
