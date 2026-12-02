@@ -30,7 +30,7 @@
   --ring: var(--brand-steel);
   --brand: var(--brand-deep);
   --brand-foreground: var(--brand-wash);
-  /* Texto/ênfase na nav (deep). Fundo da rota ativa usa --primary no componente. */
+  /* Nav: deep = folha ativa; accent = hover / ramo. */
   --sidebar-primary: var(--brand-deep);
   --sidebar-primary-foreground: var(--brand-wash);
   --sidebar-accent: color-mix(in srgb, var(--brand-deep) 14%, var(--brand-mist));
@@ -47,9 +47,10 @@
   --ring: var(--brand-steel);
   --brand: var(--brand-deep);
   --brand-foreground: var(--brand-wash);
-  --sidebar-primary: var(--brand-steel);
-  --sidebar-primary-foreground: var(--brand-deep);
-  --sidebar-accent: color-mix(in srgb, var(--brand-deep) 48%, oklch(0.28 0.01 260));
+  /* Folha ativa: superfície elevada com tinta da marca (sem chip pastel invertido). */
+  --sidebar-primary: color-mix(in srgb, var(--brand-deep) 42%, oklch(0.36 0.01 260));
+  --sidebar-primary-foreground: var(--brand-mist);
+  --sidebar-accent: color-mix(in srgb, var(--brand-deep) 28%, oklch(0.30 0.01 260));
   --sidebar-accent-foreground: var(--foreground);
 }
 

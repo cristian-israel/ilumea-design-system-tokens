@@ -69,7 +69,7 @@ function LeafLink({
       className={cn(
         'group flex items-center gap-0.5 rounded-md',
         active
-          ? 'bg-primary text-primary-foreground'
+          ? 'bg-sidebar-primary text-sidebar-primary-foreground'
           : 'text-sidebar-foreground hover:bg-sidebar-accent',
       )}
     >
@@ -80,7 +80,7 @@ function LeafLink({
         className={cn(
           'h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-caption hover:bg-transparent',
           active
-            ? 'font-medium text-primary-foreground hover:text-primary-foreground'
+            ? 'font-medium text-sidebar-primary-foreground hover:text-sidebar-primary-foreground'
             : 'text-sidebar-foreground',
         )}
         onClick={() => onNavigate(item.href!)}
@@ -101,7 +101,7 @@ function LeafLink({
             onToggle={onToggleFavorite}
             className={
               active
-                ? 'text-primary-foreground hover:text-primary-foreground'
+                ? 'text-sidebar-primary-foreground hover:text-sidebar-primary-foreground'
                 : undefined
             }
           />
@@ -145,7 +145,7 @@ function BranchItem({
         size="sm"
         className={cn(
           'h-8 w-full justify-start gap-2 px-2 text-caption text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground',
-          active && 'bg-sidebar-accent font-medium text-sidebar-primary',
+          active && 'bg-sidebar-accent font-medium text-sidebar-accent-foreground',
         )}
         onClick={onToggle}
       >
