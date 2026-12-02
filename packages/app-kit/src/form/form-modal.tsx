@@ -1,31 +1,22 @@
-import { Button, DialogFooter, useUIStore, type OverlaySize } from '@ilumea/ui'
+import { DialogFooter, useUIStore, type OverlaySize } from '@ilumea/ui'
 import type { ReactNode } from 'react'
 
-export function FormModalLayout({
-  children,
-  busy,
-  submitLabel = 'Salvar',
-  cancelLabel = 'Cancelar',
-  onCancel,
-  onSubmit,
-}: {
+import { FormActions, type FormActionsProps } from './form-actions'
+import { FormBody, type FormCols } from './form-body'
+
+export type FormModalLayoutProps = {
   children: ReactNode
-  busy?: boolean
-  submitLabel?: string
-  cancelLabel?: string
-  onCancel: () => void
-  onSubmit: () => void | Promise<void>
-}) {
+  cols?: FormCols
+  actions: FormActionsProps
+}
+
+/** Adapter modal: FormBody + FormActions no DialogFooter (única fileira). */
+export function FormModalLayout({ children, cols = 1, actions }: FormModalLayoutProps) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-3">{children}</div>
+      <FormBody cols={cols}>{children}</FormBody>
       <DialogFooter>
-        <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
-          {cancelLabel}
-        </Button>
-        <Button type="button" disabled={busy} onClick={onSubmit}>
-          {busy ? 'Salvando…' : submitLabel}
-        </Button>
+        <FormActions {...actions} className="w-full" />
       </DialogFooter>
     </div>
   )

@@ -25,6 +25,8 @@ export type Preferences = {
   tableGridVertical: boolean
   /** Linhas horizontais entre linhas na DataTable. */
   tableGridHorizontal: boolean
+  /** Se true, rascunho de formulário zera no submit. */
+  clearDraftOnSubmit: boolean
 }
 
 export type ResolvedMode = 'light' | 'dark'
@@ -37,6 +39,7 @@ export const defaultPreferences: Preferences = {
   tableDensity: 'comfortable',
   tableGridVertical: true,
   tableGridHorizontal: false,
+  clearDraftOnSubmit: true,
 }
 
 type StoredPreferences = Partial<Preferences> & {
@@ -86,6 +89,10 @@ function readStored(): Preferences {
       tableDensity: tableDensities.includes(parsed.tableDensity as TableDensity)
         ? (parsed.tableDensity as TableDensity)
         : defaultPreferences.tableDensity,
+      clearDraftOnSubmit:
+        typeof parsed.clearDraftOnSubmit === 'boolean'
+          ? parsed.clearDraftOnSubmit
+          : defaultPreferences.clearDraftOnSubmit,
       ...resolveGrid(parsed),
     }
   } catch {

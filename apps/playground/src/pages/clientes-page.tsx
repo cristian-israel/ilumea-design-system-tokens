@@ -13,7 +13,7 @@ import {
 import { Button, iconClassName, Input, Label, toast } from '@ilumea/ui'
 import { FilePlus } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 import { clienteColumns } from '../mocks/cliente-columns'
 import { clientes, type Cliente } from '../mocks/clientes'
@@ -61,18 +61,22 @@ function NovoClienteModalForm({ onClose }: { onClose: () => void }) {
 
   return (
     <FormModalLayout
-      busy={busy}
-      onCancel={onClose}
-      onSubmit={async () => {
-        if (!nome.trim()) {
-          toast.warning('Informe o nome')
-          return
-        }
-        setBusy(true)
-        await sleep(500)
-        setBusy(false)
-        toast.success('Cliente criado', { description: nome })
-        onClose()
+      actions={{
+        busy,
+        mode: 'create',
+        showClear: false,
+        onCancel: onClose,
+        onSubmit: async () => {
+          if (!nome.trim()) {
+            toast.warning('Informe o nome')
+            return
+          }
+          setBusy(true)
+          await sleep(500)
+          setBusy(false)
+          toast.success('Cliente criado', { description: nome })
+          onClose()
+        },
       }}
     >
       <ClienteFormFields nome={nome} cidade={cidade} onNome={setNome} onCidade={setCidade} />
@@ -93,6 +97,7 @@ function NovoClienteModalRoute() {
 }
 
 function NovoClientePaginaRoute() {
+  const navigate = useNavigate()
   const [nome, setNome] = useState('')
   const [cidade, setCidade] = useState('')
   const [busy, setBusy] = useState(false)
@@ -102,29 +107,22 @@ function NovoClientePaginaRoute() {
       title="Novo cliente (página)"
       description="Sub-rota /novo-pagina → FormPageShell."
       listPath={paths.list}
-      footer={
-        <>
-          <Button type="button" variant="outline" asChild>
-            <Link to={paths.list}>Cancelar</Link>
-          </Button>
-          <Button
-            type="button"
-            disabled={busy}
-            onClick={async () => {
-              if (!nome.trim()) {
-                toast.warning('Informe o nome')
-                return
-              }
-              setBusy(true)
-              await sleep(500)
-              setBusy(false)
-              toast.success('Salvo na página', { description: nome })
-            }}
-          >
-            {busy ? 'Salvando…' : 'Salvar'}
-          </Button>
-        </>
-      }
+      actions={{
+        busy,
+        mode: 'create',
+        showClear: false,
+        onCancel: () => navigate(paths.list),
+        onSubmit: async () => {
+          if (!nome.trim()) {
+            toast.warning('Informe o nome')
+            return
+          }
+          setBusy(true)
+          await sleep(500)
+          setBusy(false)
+          toast.success('Salvo na página', { description: nome })
+        },
+      }}
     >
       <ClienteFormFields nome={nome} cidade={cidade} onNome={setNome} onCidade={setCidade} />
     </FormPageShell>
@@ -138,18 +136,22 @@ function ModalAvulsoForm() {
 
   return (
     <FormModalLayout
-      busy={busy}
-      onCancel={() => closeFormModal(MODAL_AVULSO)}
-      onSubmit={async () => {
-        if (!nome.trim()) {
-          toast.warning('Informe o nome')
-          return
-        }
-        setBusy(true)
-        await sleep(400)
-        setBusy(false)
-        toast.success('Modal avulso', { description: nome })
-        closeFormModal(MODAL_AVULSO)
+      actions={{
+        busy,
+        mode: 'create',
+        showClear: false,
+        onCancel: () => closeFormModal(MODAL_AVULSO),
+        onSubmit: async () => {
+          if (!nome.trim()) {
+            toast.warning('Informe o nome')
+            return
+          }
+          setBusy(true)
+          await sleep(400)
+          setBusy(false)
+          toast.success('Modal avulso', { description: nome })
+          closeFormModal(MODAL_AVULSO)
+        },
       }}
     >
       <p className="text-caption text-muted-foreground">Sem mudança de URL — só o manager.</p>

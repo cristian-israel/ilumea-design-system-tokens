@@ -656,7 +656,7 @@ Cascas e roteamento local da resource estão no `app-kit` (`src/interfaces/`, `s
 - **Sem deep link:** `openModal` / `openFormModal` (manager).
 - Folha no host com splat (`clientes/*`); create/edit **fora** do menu. Toolbar com `href` usa `Link` (SPA).
 
-Filtros tipados da DataTable: [`docs/data-table/filtros-pendente.md`](./data-table/filtros-pendente.md). Modo servidor: [`docs/data-table/modo-servidor.md`](./data-table/modo-servidor.md). Break-ui: [`docs/data-table/break-ui.md`](./data-table/break-ui.md).
+Filtros tipados da DataTable: [`docs/data-table/filtros-pendente.md`](./data-table/filtros-pendente.md). Modo servidor: [`docs/data-table/modo-servidor.md`](./data-table/modo-servidor.md). Break-ui: [`docs/data-table/break-ui.md`](./data-table/break-ui.md). Formulários (casca, draft, RHF): [`docs/form/contrato.md`](./form/contrato.md).
 
 ---
 
@@ -675,7 +675,7 @@ Filtros tipados da DataTable: [`docs/data-table/filtros-pendente.md`](./data-tab
 8. **Interfaces** (ResourceRoutes, RouteOverlayGate, List/Form shells) — feito — ver §12.6
 9. Registro de atalhos e paleta de comandos — feito — ver [`docs/shell/atalhos.md`](./shell/atalhos.md)
 
-**Depois, conforme a dor aparecer no uso real:** Tabs, gráficos para dashboards, navegação inferior (mobile first). Select, DatePicker e overlays base (Dialog/Sheet/Drawer/Empty/Skeleton) já entraram.
+**Depois, conforme a dor aparecer no uso real:** Tabs, gráficos para dashboards, navegação inferior (mobile first). Select, DatePicker, overlays base e formulários (`FormBody`/`FormActions`/adapters + `useFormWithDraft` + `RHF*`) já entraram.
 
 Cada componente ganha um **story no Storybook** com todas as variantes, em light e dark — app em `apps/storybook` (`pnpm storybook`). Peças integradas (shell, DataTable com API simulada) ficam no **playground**.
 

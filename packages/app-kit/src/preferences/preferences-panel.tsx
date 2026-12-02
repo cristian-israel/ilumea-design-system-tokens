@@ -101,6 +101,37 @@ export function PreferencesPanel() {
 
       <Card>
         <CardHeader>
+          <CardTitle>Comportamento</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant={preferences.clearDraftOnSubmit ? 'default' : 'outline'}
+              aria-pressed={preferences.clearDraftOnSubmit}
+              onClick={() => setPreferences({ clearDraftOnSubmit: true })}
+            >
+              Limpar rascunho no submit
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={!preferences.clearDraftOnSubmit ? 'default' : 'outline'}
+              aria-pressed={!preferences.clearDraftOnSubmit}
+              onClick={() => setPreferences({ clearDraftOnSubmit: false })}
+            >
+              Manter rascunho após submit
+            </Button>
+          </div>
+          <p className="text-caption text-muted-foreground">
+            Vale para formulários com draft. Padrão: limpar no submit.
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>Tabelas</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">

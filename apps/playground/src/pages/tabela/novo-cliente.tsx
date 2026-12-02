@@ -13,18 +13,22 @@ function NovoClienteForm({ onDone }: { onDone: () => void }) {
 
   return (
     <FormModalLayout
-      busy={busy}
-      onCancel={onDone}
-      onSubmit={async () => {
-        if (!nome.trim()) {
-          toast.warning('Informe o nome')
-          return
-        }
-        setBusy(true)
-        await sleep(600)
-        setBusy(false)
-        toast.success('Cliente criado', { description: nome })
-        onDone()
+      actions={{
+        busy,
+        mode: 'create',
+        showClear: false,
+        onCancel: onDone,
+        onSubmit: async () => {
+          if (!nome.trim()) {
+            toast.warning('Informe o nome')
+            return
+          }
+          setBusy(true)
+          await sleep(600)
+          setBusy(false)
+          toast.success('Cliente criado', { description: nome })
+          onDone()
+        },
       }}
     >
       <div className="grid gap-1.5">
@@ -33,7 +37,11 @@ function NovoClienteForm({ onDone }: { onDone: () => void }) {
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="cliente-cidade">Cidade</Label>
-        <Input id="cliente-cidade" value={cidade} onChange={(event) => setCidade(event.target.value)} />
+        <Input
+          id="cliente-cidade"
+          value={cidade}
+          onChange={(event) => setCidade(event.target.value)}
+        />
       </div>
     </FormModalLayout>
   )
@@ -44,7 +52,7 @@ export function openNovoCliente() {
   openFormModal({
     id,
     title: 'Novo cliente',
-    description: 'Casca de formulário no modal. Select entra no próximo ciclo.',
+    description: 'Casca de formulário no modal.',
     size: 'md',
     content: <NovoClienteForm onDone={() => closeFormModal(id)} />,
   })

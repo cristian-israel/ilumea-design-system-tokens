@@ -5,6 +5,7 @@ import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-route
 
 import { ClientesPage } from './pages/clientes-page'
 import { ComponentesPage } from './pages/componentes/componentes-page'
+import { FormulariosPage } from './pages/formularios-page'
 import { HomePage, PlaceholderPage } from './pages/home-page'
 import { NavegacaoPage } from './pages/navegacao-page'
 import { PreferenciasPage } from './pages/preferencias-page'
@@ -31,6 +32,7 @@ export function App() {
               <Route path="componentes" element={<ComponentesPage />} />
               <Route path="tabela" element={<TabelaPage />} />
               <Route path="clientes/*" element={<ClientesPage />} />
+              <Route path="formularios" element={<FormulariosPage />} />
               <Route path="navegacao" element={<NavegacaoPage />} />
               <Route path="preferencias" element={<PreferenciasPage />} />
               <Route path="config" element={<PlaceholderPage title="Configurações" />} />
