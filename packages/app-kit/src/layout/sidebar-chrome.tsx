@@ -23,7 +23,7 @@ export function SidebarBrand({
 }) {
   const mark =
     brandLogo ?? (
-      <span className="flex size-7 items-center justify-center rounded-md bg-sidebar-primary text-caption font-semibold text-sidebar-primary-foreground">
+      <span className="flex size-7 items-center justify-center rounded-md bg-primary text-caption font-semibold text-primary-foreground">
         {brandName.slice(0, 1).toUpperCase()}
       </span>
     )

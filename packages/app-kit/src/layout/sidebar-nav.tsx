@@ -28,8 +28,8 @@ function FavoriteButton({
     <button
       type="button"
       className={cn(
-        'rounded-sm p-0.5 text-muted-foreground hover:text-foreground',
-        active && 'text-warning',
+        'rounded-sm p-0.5 text-muted-foreground hover:text-primary',
+        active && 'text-primary',
       )}
       aria-label={active ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
       onClick={(event) => {
@@ -63,7 +63,7 @@ function LeafLink({
     <div
       className={cn(
         'group flex items-center gap-0.5 rounded-md hover:bg-sidebar-accent',
-        active && 'bg-sidebar-primary hover:bg-sidebar-primary',
+        active && 'bg-sidebar-accent',
       )}
     >
       <Button
@@ -72,8 +72,7 @@ function LeafLink({
         size="sm"
         className={cn(
           'h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-caption text-sidebar-foreground hover:bg-transparent',
-          active &&
-            'font-medium text-sidebar-primary-foreground hover:text-sidebar-primary-foreground',
+          active && 'font-medium text-sidebar-primary hover:text-sidebar-primary',
         )}
         onClick={() => onNavigate(item.href!)}
       >
@@ -128,7 +127,7 @@ function BranchItem({
         className={cn(
           'h-8 w-full justify-start gap-2 px-2 text-caption text-sidebar-foreground hover:bg-sidebar-accent',
           active &&
-            'bg-sidebar-primary font-medium text-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground',
+            'bg-sidebar-accent font-medium text-sidebar-primary hover:bg-sidebar-accent hover:text-sidebar-primary',
         )}
         onClick={onToggle}
       >
