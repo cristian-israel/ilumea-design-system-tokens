@@ -1,3 +1,4 @@
+import type { ColumnFiltersState, SortingState } from '@tanstack/react-table'
 import type { ComponentType, ReactNode, SVGProps } from 'react'
 
 export type RowAction<T> = {
@@ -115,10 +116,35 @@ export type OrigemDado =
   | { tipo: 'consulta'; lastUpdatedKey: string }
   | { tipo: 'personalizado'; texto: string }
 
+export type DataTableMode = 'client' | 'server'
+
+/**
+ * Estado de consulta emitido em `mode="server"`.
+ * A tabela não busca; o host aplica e devolve `data` + `rowCount`.
+ */
+export type DataTableQueryState = {
+  pageIndex: number
+  pageSize: number
+  pageSizeMode: PageSizeMode
+  sorting: SortingState
+  columnFilters: ColumnFiltersState
+  /** Já debounced (mesmo valor que a tabela usa no filtro). */
+  globalFilter: string
+}
+
 export type DataTableProps<T extends object> = {
   tableId: string
   columns: ColumnConfig<T>[]
   data: T[]
+  /**
+   * `client` (padrão): filtra/ordena/pagina no browser.
+   * `server`: emite `onStateChange`; host manda `data` + `rowCount`.
+   */
+  mode?: DataTableMode
+  /** Total de linhas no servidor. Obrigatório de fato em `mode="server"`. */
+  rowCount?: number
+  /** Disparado quando página, filtros, ordenação ou busca mudam (só server). */
+  onStateChange?: (state: DataTableQueryState) => void
   isLoading?: boolean
   error?: string | null
   emptyState?: ReactNode

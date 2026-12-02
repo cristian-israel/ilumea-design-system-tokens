@@ -3,6 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@ilumea/ui'
 import { BasicaSections } from './basica-sections'
 import { EstadoSections } from './estado-sections'
 import { OrigemSection } from './origem-section'
+import { ServidorSection } from './servidor-section'
 import { ToolbarSections } from './toolbar-sections'
 
 export function TabelaPage() {
@@ -22,6 +23,7 @@ export function TabelaPage() {
           <TabsTrigger value="toolbar">Toolbar</TabsTrigger>
           <TabsTrigger value="origem">Origem</TabsTrigger>
           <TabsTrigger value="estados">Estados</TabsTrigger>
+          <TabsTrigger value="servidor">Servidor</TabsTrigger>
         </TabsList>
         <TabsContent value="basica">
           <BasicaSections />
@@ -36,6 +38,9 @@ export function TabelaPage() {
         </TabsContent>
         <TabsContent value="estados">
           <EstadoSections />
+        </TabsContent>
+        <TabsContent value="servidor">
+          <ServidorSection />
         </TabsContent>
       </Tabs>
     </div>

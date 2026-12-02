@@ -59,6 +59,9 @@ export function DataTable<T extends object>({
   tableId,
   columns,
   data,
+  mode = 'client',
+  rowCount,
+  onStateChange,
   isLoading,
   error,
   emptyState,
@@ -74,6 +77,7 @@ export function DataTable<T extends object>({
   info,
   origem,
 }: DataTableProps<T>) {
+  const isServer = mode === 'server'
   const store = useMemo(() => storage ?? browserStorage(), [storage])
   const saved = useMemo(() => readTableState(store, tableId), [store, tableId])
   const [sorting, setSorting] = useState<SortingState>(saved.sorting)
@@ -86,6 +90,8 @@ export function DataTable<T extends object>({
   const [pageSize, setPageSize] = useState<number>(pageSizeMode === 'dynamic' ? 10 : pageSizeMode)
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
   const scrollRef = useRef<HTMLDivElement>(null)
+  const onStateChangeRef = useRef(onStateChange)
+  onStateChangeRef.current = onStateChange
   const density = usePreferencesStore((state) => state.preferences.tableDensity)
   const tableGridVertical = usePreferencesStore((state) => state.preferences.tableGridVertical)
   const tableGridHorizontal = usePreferencesStore(
@@ -104,7 +110,27 @@ export function DataTable<T extends object>({
 
   useEffect(() => {
     setPageIndex(0)
-  }, [debouncedGlobalFilter])
+  }, [debouncedGlobalFilter, sorting, columnFilters])
+
+  useEffect(() => {
+    if (!isServer) return
+    onStateChangeRef.current?.({
+      pageIndex,
+      pageSize,
+      pageSizeMode,
+      sorting,
+      columnFilters,
+      globalFilter: debouncedGlobalFilter,
+    })
+  }, [
+    isServer,
+    pageIndex,
+    pageSize,
+    pageSizeMode,
+    sorting,
+    columnFilters,
+    debouncedGlobalFilter,
+  ])
 
   useLayoutEffect(() => {
     // Dinâmico só com altura travada. Sem preencherAltura o miolo cresce com as
@@ -191,7 +217,9 @@ export function DataTable<T extends object>({
     return defs
   }, [columns, enableSelection])
 
-  const table = useReactTable({
+  const serverRowCount = rowCount ?? 0
+
+  const table = useReactTable<T>({
     data,
     columns: columnDefs,
     state: {
@@ -210,14 +238,21 @@ export function DataTable<T extends object>({
     onPaginationChange: (updater) => {
       const next = typeof updater === 'function' ? updater({ pageIndex, pageSize }) : updater
       setPageIndex(next.pageIndex)
-      setPageSize(next.pageSize)
+      if (!isServer || pageSizeMode === 'dynamic') {
+        setPageSize(next.pageSize)
+      }
     },
+    manualPagination: isServer,
+    manualSorting: isServer,
+    manualFiltering: isServer,
+    rowCount: isServer ? serverRowCount : undefined,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getRowId: (row, index) => String((row as Record<string, unknown>)[idKey] ?? index),
     globalFilterFn: (row, _columnId, filterValue: string) => {
+      if (isServer) return true
       const typeById = new Map(columns.map((column) => [column.accessorKey, column.type]))
       const haystack = row
         .getVisibleCells()
@@ -317,12 +352,12 @@ export function DataTable<T extends object>({
               return [{ key: config.accessorKey, title: config.title, type: config.type }]
             })
             const filename = download && download !== true ? download.filename ?? tableId : tableId
-            downloadTable(
-              format,
-              filename,
-              exportColumns,
-              table.getFilteredRowModel().rows.map((row) => row.original as Record<string, unknown>),
-            )
+            const exportRows = isServer
+              ? data.map((row) => row as Record<string, unknown>)
+              : table
+                  .getFilteredRowModel()
+                  .rows.map((row) => row.original as Record<string, unknown>)
+            downloadTable(format, filename, exportColumns, exportRows)
           }}
           extras={extras}
           reload={reload?.onClick}
@@ -456,7 +491,7 @@ export function DataTable<T extends object>({
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-muted-foreground">
         <span>
-          {table.getFilteredRowModel().rows.length} linhas
+          {isServer ? serverRowCount : table.getFilteredRowModel().rows.length} linhas
           {enableSelection ? ` · ${Object.keys(rowSelection).length} selecionadas` : ''}
         </span>
         <OrigemNote origem={origem} />

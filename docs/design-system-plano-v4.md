@@ -656,7 +656,7 @@ Cascas e roteamento local da resource estão no `app-kit` (`src/interfaces/`, `s
 - **Sem deep link:** `openModal` / `openFormModal` (manager).
 - Folha no host com splat (`clientes/*`); create/edit **fora** do menu. Toolbar com `href` usa `Link` (SPA).
 
-Filtros tipados da DataTable: pendente em [`docs/data-table/filtros-pendente.md`](./data-table/filtros-pendente.md).
+Filtros tipados da DataTable: [`docs/data-table/filtros-pendente.md`](./data-table/filtros-pendente.md). Modo servidor: [`docs/data-table/modo-servidor.md`](./data-table/modo-servidor.md).
 
 ---
 
@@ -670,12 +670,12 @@ Filtros tipados da DataTable: pendente em [`docs/data-table/filtros-pendente.md`
 5. Toast (sucesso, erro, aviso, info)
 
 **Versão 0.2 (`app-kit`, guiada pelo piloto):**
-6. AppShell (Sidebar com as duas formas, header, footer, Topbar com notificações, PageContainer) — em curso no playground
-7. **DataTable** (persistência + chrome) — MVP no playground; filtros tipados pendentes
-8. **Interfaces** (ResourceRoutes, RouteOverlayGate, List/Form shells) — ver §12.6
-9. Registro de atalhos e paleta de comandos — ver [`docs/shell/atalhos.md`](./shell/atalhos.md)
+6. AppShell (Sidebar com as duas formas, header, footer, Topbar com notificações, PageContainer) — feito (playground)
+7. **DataTable** (persistência + chrome + filtros tipados + `mode="server"`) — feito (playground; ver [`docs/data-table/modo-servidor.md`](./data-table/modo-servidor.md))
+8. **Interfaces** (ResourceRoutes, RouteOverlayGate, List/Form shells) — feito — ver §12.6
+9. Registro de atalhos e paleta de comandos — feito — ver [`docs/shell/atalhos.md`](./shell/atalhos.md)
 
-**Depois, conforme a dor aparecer no uso real:** Select, DatePicker, Tabs, gráficos para dashboards, navegação inferior (mobile first). Overlays base (Dialog/Sheet/Drawer/Empty/Skeleton) já entraram na base.
+**Depois, conforme a dor aparecer no uso real:** Tabs, gráficos para dashboards, navegação inferior (mobile first). Select, DatePicker e overlays base (Dialog/Sheet/Drawer/Empty/Skeleton) já entraram.
 
 Cada componente ganha um **story no Storybook** com todas as variantes, em light e dark. Peças integradas (shell, DataTable com API simulada) ganham uma tela no **playground**.
 
@@ -822,12 +822,12 @@ Dados, requisições e socket ficam no código do projeto, e os componentes só 
 
 ### Fase 3: App-kit guiado pelo piloto
 - [ ] Levantar no piloto antigo: telas, tabelas, atalhos, itens de menu e permissões que existem
-- [ ] Fechar os contratos (navegação, `can`, header, footer, notificações, atalhos) com base nesse levantamento
-- [ ] Construir o AppShell sobre o Sidebar do shadcn, com as duas formas de navegação, header com menu opcional, footer padronizado e notificações na topbar
-- [ ] Montar no playground **duas configurações de navegação** (só rotas; grupo > rota > subrota) com `can` falso
-- [ ] Construir o DataTable sobre TanStack Table, com persistência por `tableId`
-- [ ] Estados de loading, vazio e erro; modo servidor com API simulada no playground
-- [ ] Registro de atalhos e paleta de comandos
+- [x] Fechar os contratos (navegação, `can`, header, footer, notificações, atalhos) com base nesse levantamento
+- [x] Construir o AppShell sobre o Sidebar do shadcn, com as duas formas de navegação, header com menu opcional, footer padronizado e notificações na topbar
+- [x] Montar no playground **duas configurações de navegação** (só rotas; grupo > rota > subrota) com `can` falso
+- [x] Construir o DataTable sobre TanStack Table, com persistência por `tableId`
+- [x] Estados de loading, vazio e erro; modo servidor com API simulada no playground
+- [x] Registro de atalhos e paleta de comandos
 - [ ] Testar o DataTable com `/break-ui` (nomes longos, listas enormes, dados vazios)
 
 ### Fase 4: Teste como pacote e primeira publicação
