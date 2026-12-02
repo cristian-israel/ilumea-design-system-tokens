@@ -95,14 +95,14 @@ export function AppShell({
       can={can}
       onToggleSidebar={hideSidebar ? undefined : () => setSidebarOpen((value) => !value)}
     >
-      <div className="fixed inset-0 flex overflow-hidden overscroll-none bg-background text-foreground">
+      <div className="fixed inset-0 flex overflow-hidden overscroll-none bg-sidebar text-foreground">
         {!hideSidebar ? (
           <aside
             className={cn(
-              'hidden h-full min-h-0 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width,opacity] duration-[var(--duration-base)] ease-[var(--ease-out)] md:flex',
+              'hidden h-full min-h-0 shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[width,opacity] duration-[var(--duration-base)] ease-[var(--ease-out)] md:flex',
               sidebarOpen
                 ? 'w-[var(--sidebar-width)] opacity-100'
-                : 'pointer-events-none w-0 overflow-hidden border-0 opacity-0',
+                : 'pointer-events-none w-0 overflow-hidden opacity-0',
             )}
             aria-hidden={!sidebarOpen}
           >
@@ -145,8 +145,14 @@ export function AppShell({
           </Sheet>
         ) : null}
 
-        {/* Mesa operacional */}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {/* Mesa operacional — flutua sobre o fundo do shell (padrão inset do CRM) */}
+        <div
+          className={cn(
+            'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background',
+            'md:m-2 md:rounded-xl md:border md:border-border md:shadow-sm',
+            !hideSidebar && sidebarOpen ? 'md:ml-0' : 'md:ml-2',
+          )}
+        >
           <ShellTopbar
             title={title}
             breadcrumbs={breadcrumbs}
