@@ -1,0 +1,15 @@
+---
+description: Ao criar ou editar formulário com @ilumea/app-kit
+alwaysApply: true
+---
+
+# Formulário
+
+Quando a tarefa cria ou edita um formulário de tela, leia e siga `packages/app-kit/src/form/.config.md` e `docs/form/contrato.md`.
+
+- Use `useFormWithDraft`, com `formId` estável e `zodResolver`. O schema fica no `types` da tela.
+- `draft` default `true`. Create/filtro: `draftMode: 'persist'`; edit populado: `cache`.
+- Casca: `FormBody` + `FormActions` via adapter (`FormModalLayout` / sheet / drawer / `FormPageShell`).
+- Uma fileira de botões só — não duplique footer do Dialog/Sheet.
+- `clearAll()` no Limpar. Submit respeita `clearDraftOnSubmit` das preferências.
+- Boolean de formulário: Switch / RHFSwitch. Checkbox só multi-opção.

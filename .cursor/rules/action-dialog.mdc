@@ -1,0 +1,14 @@
+---
+description: Ao salvar, criar, editar ou excluir (mutação de negócio)
+alwaysApply: true
+---
+
+# ActionDialog vs toast
+
+Quando a tarefa salva, cria, edita, exclui ou outra mutação de negócio, leia e siga `packages/app-kit/src/actions/.config.md`.
+
+- Mutação e validação de formulário: `useActionDialog` (`run` / `fail`). Não use `toast.success` / `toast.error` para isso.
+- Na `task` do `run`: API + refresh da lista + fechar o form da tela.
+- Enquanto `action.busy`, desabilite o submit.
+- Confirmação sim/não: `useConfirmDialog`.
+- Toast só para erro de carga, clipboard, login/logout e playground leve.

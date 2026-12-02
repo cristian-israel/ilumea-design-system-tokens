@@ -4,7 +4,9 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '../lib/cn'
 
-export function Checkbox({ className, ...props }: ComponentProps<typeof CheckboxPrimitive.Root>) {
+export type CheckboxProps = ComponentProps<typeof CheckboxPrimitive.Root>
+
+export function Checkbox({ className, ...props }: CheckboxProps) {
   return (
     <CheckboxPrimitive.Root
       className={cn(

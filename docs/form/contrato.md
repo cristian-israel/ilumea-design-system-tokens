@@ -1,5 +1,8 @@
 # Formulários (app-kit)
 
+Tipos: `UseFormWithDraftOptions`, `FormActionsProps`, `FormBodyProps`, adapters — ver `@ilumea/app-kit`.  
+Config agente: `packages/app-kit/src/form/.config.md`. Índice: [docs/README.md](../README.md).
+
 ## Camadas
 
 | Peça | Papel |

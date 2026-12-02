@@ -3,13 +3,11 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '../lib/cn'
 
-export function Switch({
-  className,
-  size = 'default',
-  ...props
-}: ComponentProps<typeof SwitchPrimitive.Root> & {
+export type SwitchProps = ComponentProps<typeof SwitchPrimitive.Root> & {
   size?: 'sm' | 'default'
-}) {
+}
+
+export function Switch({ className, size = 'default', ...props }: SwitchProps) {
   return (
     <SwitchPrimitive.Root
       data-size={size}

@@ -2,7 +2,9 @@ import type { TextareaHTMLAttributes } from 'react'
 
 import { cn } from '../lib/cn'
 
-export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement>
+
+export function Textarea({ className, ...props }: TextareaProps) {
   return (
     <textarea
       className={cn(

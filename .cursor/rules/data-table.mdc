@@ -1,0 +1,15 @@
+---
+description: Ao criar ou editar lista em tabela com @ilumea/app-kit
+alwaysApply: true
+---
+
+# Tabela
+
+Quando a tarefa cria ou edita uma lista em tabela, leia e siga `packages/app-kit/src/data-table/.config.md` e `docs/data-table/contrato.md`.
+
+- Use `DataTable` e `ColumnConfig`. Não monte outra tabela na tela.
+- Coluna tem `accessorKey`, `title` e `type`. Célula customizada usa `onRenderCell`.
+- `tableId` é a chave do estado da tabela, não o id da linha.
+- Ações da linha ficam em `_acoes`, com `type: 'action'`.
+- Criar e recarregar: `novo` e `reload`. Lookups: `dependencies`.
+- A tabela não busca dado; o host passa `data` (e em server mode, `onStateChange` + `rowCount`).

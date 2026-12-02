@@ -1,0 +1,13 @@
+---
+description: Ao abrir modal, sheet, drawer ou alerta
+alwaysApply: true
+---
+
+# Overlay
+
+Quando a tarefa abre modal, sheet, drawer ou alerta com conteúdo, leia e siga `packages/ui/src/overlay/.config.md` e `docs/feedback/overlays.md`.
+
+- Modal: `useUIStore` `openModal`. Sheet: `openSheet`. Alerta com ações: `showAlert`.
+- A tela manda `id`, título e `content`. Não monte `Dialog` / `Sheet` / `AlertDialog` de novo na página de produto.
+- Formulário no overlay: adapters do app-kit (`FormModalLayout`, …).
+- Exceções no primitivo: command palette, drawer do menu, multi-sheet da DataTable.

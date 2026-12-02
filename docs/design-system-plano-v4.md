@@ -819,6 +819,7 @@ Dados, requisições e socket ficam no código do projeto, e os componentes só 
 - [x] Customizar Button, Input, Card, Badge e Toast
 - [x] Stories de todas as variantes, em light e dark (`apps/storybook`, toolbar Tema)
 - [x] Instalar o Impeccable e usar `audit` e `polish` pra refinar (`PRODUCT.md` / `DESIGN.md`; FieldError, Input inválido, CardDescription)
+- [x] Contratos tipados + docs + regras Cursor (índice [`docs/README.md`](./README.md); `.config.md` form/tabela/overlay/actions; `*Props` exportados no `ui`)
 
 ### Fase 3: App-kit guiado pelo piloto
 - [ ] Levantar no piloto antigo: telas, tabelas, atalhos, itens de menu e permissões que existem

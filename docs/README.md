@@ -1,0 +1,40 @@
+# Contratos Ilumea
+
+Mapa do que é tipado e documentado. Pacotes: `@ilumea/tokens`, `@ilumea/ui`, `@ilumea/app-kit`.
+
+Regra contínua do agente: [`.cursor/rules/identidade.mdc`](../.cursor/rules/identidade.mdc).  
+Configs locais (ler antes de editar a área): `packages/*/src/**/.config.md`.
+
+## Índice
+
+| Uso | Tipos (entrada) | Doc | Config agente |
+|---|---|---|---|
+| Tokens / tema | CSS + `@theme` | [DESIGN.md](../DESIGN.md), Storybook Foundation | identidade |
+| Button, Badge, Input… | `ButtonProps`, `BadgeProps`, … em `@ilumea/ui` | [ui/base.md](./ui/base.md), Storybook `UI/*` | identidade |
+| Select / Multi / debounce | `SingleSelectProps`, `MultiSelectProps` | [ui/select.md](./ui/select.md), [ui/busca-debounce.md](./ui/busca-debounce.md) | — |
+| Switch vs Checkbox | — | [ui/switch.md](./ui/switch.md) | — |
+| Overlays (modal/sheet/drawer/alert) | `ModalConfig`, `SheetConfig`, `DrawerConfig`, `AlertConfig` | [feedback/overlays.md](./feedback/overlays.md) | [overlay](../.cursor/rules/overlay.mdc) |
+| Preferências | `Preferences` | Preferências no playground | — |
+| DataTable | `DataTableProps`, `ColumnConfig`, … | [data-table/contrato.md](./data-table/contrato.md) | [data-table](../.cursor/rules/data-table.mdc) |
+| Formulário / draft / RHF | `UseFormWithDraftOptions`, `FormActionsProps`, … | [form/contrato.md](./form/contrato.md) | [form](../.cursor/rules/form.mdc) |
+| Action / Confirm | `ActionState`, `ConfirmOptions` | [feedback/overlays.md](./feedback/overlays.md) | [action-dialog](../.cursor/rules/action-dialog.mdc) |
+| Shell / nav / atalhos | `AppShellProps`, `NavGroup`, `Shortcut` | [shell/](./shell/) | — |
+| Rotas / cascas | `ResourceRoutesProps`, `FormPageShellProps` | [interfaces/rotas-overlays.md](./interfaces/rotas-overlays.md) | — |
+| Plano geral | — | [design-system-plano-v4.md](./design-system-plano-v4.md) | — |
+
+## Onde olhar no código
+
+```
+packages/tokens/src/          ← variáveis CSS
+packages/ui/src/index.ts      ← exports tipados da base
+packages/app-kit/src/index.ts ← exports tipados do kit
+packages/app-kit/src/data-table/types.ts
+packages/app-kit/src/form/
+packages/app-kit/src/navigation/types.ts
+```
+
+## Regra de ouro
+
+- Contrato genérico → pacote + doc aqui.
+- Regra de negócio / fetch / socket → projeto consumidor.
+- Mocks → só `apps/playground` ou stories.

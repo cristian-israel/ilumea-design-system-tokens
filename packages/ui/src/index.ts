@@ -1,11 +1,22 @@
 export { SEARCH_DEBOUNCE_MS, useDebouncedValue } from './hooks/use-debounced-value'
-export { Badge } from './components/badge'
+export { Badge, badgeVariants } from './components/badge'
+export type { BadgeProps } from './components/badge'
 export { Button, buttonVariants } from './components/button'
+export type { ButtonProps } from './components/button'
 export { iconClassName } from './lib/icon'
 export type { IconSize } from './lib/icon'
 export { Card, CardContent, CardDescription, CardHeader, CardTitle } from './components/card'
+export type {
+  CardContentProps,
+  CardDescriptionProps,
+  CardHeaderProps,
+  CardProps,
+  CardTitleProps,
+} from './components/card'
 export { FieldError } from './components/field-error'
+export type { FieldErrorProps } from './components/field-error'
 export { Checkbox } from './components/checkbox'
+export type { CheckboxProps } from './components/checkbox'
 export {
   Command,
   CommandDialog,
@@ -45,9 +56,13 @@ export type { CalendarProps } from './components/calendar'
 export { DatePicker } from './components/date-picker'
 export type { DatePickerProps } from './components/date-picker'
 export { Input } from './components/input'
+export type { InputProps } from './components/input'
 export { Label } from './components/label'
+export type { LabelProps } from './components/label'
 export { Textarea } from './components/textarea'
+export type { TextareaProps } from './components/textarea'
 export { Switch } from './components/switch'
+export type { SwitchProps } from './components/switch'
 export { RadioGroup, RadioGroupItem } from './components/radio-group'
 export { Slider } from './components/slider'
 export { Toggle, toggleVariants } from './components/toggle'
