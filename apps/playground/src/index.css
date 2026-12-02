@@ -47,10 +47,10 @@
   --ring: var(--brand-steel);
   --brand: var(--brand-deep);
   --brand-foreground: var(--brand-wash);
-  /* Folha ativa: superfície elevada com tinta da marca (sem chip pastel invertido). */
-  --sidebar-primary: color-mix(in srgb, var(--brand-deep) 42%, oklch(0.36 0.01 260));
+  /* Folha ativa: eleva com tinta clara da marca (deep escurecia o fill e matava o contraste). */
+  --sidebar-primary: color-mix(in srgb, var(--brand-steel) 30%, oklch(0.42 0.01 260));
   --sidebar-primary-foreground: var(--brand-mist);
-  --sidebar-accent: color-mix(in srgb, var(--brand-deep) 28%, oklch(0.30 0.01 260));
+  --sidebar-accent: color-mix(in srgb, var(--brand-steel) 14%, oklch(0.30 0.01 260));
   --sidebar-accent-foreground: var(--foreground);
 }
 

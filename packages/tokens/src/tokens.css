@@ -169,8 +169,8 @@
 
   --sidebar: oklch(0.22 0.008 260);
   --sidebar-foreground: var(--foreground);
-  /* Folha ativa: superfície elevada (evita chip invertido da primary clara). */
-  --sidebar-primary: oklch(0.36 0.01 260);
+  /* Folha ativa: um degrau acima do accent (hover), sem chip invertido. */
+  --sidebar-primary: oklch(0.40 0.01 260);
   --sidebar-primary-foreground: oklch(0.96 0.005 260);
   --sidebar-accent: oklch(0.30 0.01 260);
   --sidebar-accent-foreground: var(--foreground);

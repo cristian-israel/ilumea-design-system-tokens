@@ -8,10 +8,24 @@ import { filterNavByQuery, flattenNavItems } from '../navigation/flatten-nav'
 import { collectNavHrefs, isNavHrefActive, itemOrChildActive } from '../navigation/is-active'
 import type { NavGroup, NavItem } from '../navigation/types'
 
-function NavBadge({ value }: { value?: string | number }) {
+function NavBadge({
+  value,
+  onActive,
+}: {
+  value?: string | number
+  /** Badge sobre folha ativa (contraste no fill). */
+  onActive?: boolean
+}) {
   if (value == null || value === '') return null
   return (
-    <Badge variant="secondary" className="ml-auto h-4 shrink-0 px-1.5 text-caption leading-none">
+    <Badge
+      variant={onActive ? 'outline' : 'secondary'}
+      className={cn(
+        'ml-auto h-4 shrink-0 px-1.5 text-caption leading-none',
+        onActive &&
+          'border-sidebar-primary-foreground/35 bg-transparent text-sidebar-primary-foreground',
+      )}
+    >
       {value}
     </Badge>
   )
@@ -30,8 +44,8 @@ function FavoriteButton({
     <button
       type="button"
       className={cn(
-        'rounded-sm p-0.5 text-muted-foreground hover:text-primary',
-        active && 'text-primary',
+        'rounded-sm p-0.5 text-muted-foreground hover:text-sidebar-primary',
+        active && 'text-sidebar-primary',
         className,
       )}
       aria-label={active ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
@@ -77,8 +91,9 @@ function LeafLink({
         type="button"
         variant="ghost"
         size="sm"
+        aria-current={active ? 'page' : undefined}
         className={cn(
-          'h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-caption hover:bg-transparent',
+          'h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-caption hover:bg-transparent focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
           active
             ? 'font-medium text-sidebar-primary-foreground hover:text-sidebar-primary-foreground'
             : 'text-sidebar-foreground',
@@ -87,7 +102,7 @@ function LeafLink({
       >
         {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
         <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
-        <NavBadge value={item.badge} />
+        <NavBadge value={item.badge} onActive={active} />
       </Button>
       {onToggleFavorite ? (
         <div
@@ -144,15 +159,21 @@ function BranchItem({
         variant="ghost"
         size="sm"
         className={cn(
-          'h-8 w-full justify-start gap-2 px-2 text-caption text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground',
+          'h-8 w-full justify-start gap-2 px-2 text-caption text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
           active && 'bg-sidebar-accent font-medium text-sidebar-accent-foreground',
         )}
+        aria-expanded={expanded}
         onClick={onToggle}
       >
         {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
         <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
         <NavBadge value={item.badge} />
-        <ChevronDown className={cn('size-3 shrink-0 transition-transform', !expanded && '-rotate-90')} />
+        <ChevronDown
+          className={cn(
+            'size-3 shrink-0 transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+            !expanded && '-rotate-90',
+          )}
+        />
       </Button>
       {expanded ? (
         <div className="ml-2.5 grid gap-0.5 border-l border-sidebar-border pl-1">

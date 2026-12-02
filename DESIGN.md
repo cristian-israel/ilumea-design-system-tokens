@@ -14,7 +14,7 @@ Minimalista, limpo e elegante (referência: Claude web). Base monocromática em 
 
 ## Color
 
-Semânticos: `background`, `foreground`, `card`, `muted`, `border`, `primary`, `destructive`, `success`, `warning`, `info` (+ variantes `-subtle` / `-foreground`). Controles usam `ring` no foco. Status nunca se misturam com primary de marca.
+Semânticos: `background`, `foreground`, `card`, `muted`, `border`, `primary`, `destructive`, `success`, `warning`, `info` (+ variantes `-subtle` / `-foreground`). Controles usam `ring` no foco. Status nunca se misturam com primary de marca. Hover de controle no claro: `muted`/`accent` um degrau abaixo do fundo. Nav: `sidebar-primary` é fill da rota ativa (no escuro, superfície elevada — não a primary de ação).
 
 ## Spacing and controls
 
