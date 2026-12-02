@@ -51,7 +51,13 @@ export { PreferencesPanel } from './preferences/preferences-panel'
 export { filterNavGroups, filterNavItems } from './navigation/filter-nav'
 export { flattenNavItems, filterNavByQuery } from './navigation/flatten-nav'
 export { createFavoritesStore } from './navigation/favorites'
-export { isPathActive, itemOrChildActive, normalizePath } from './navigation/is-active'
+export {
+  collectNavHrefs,
+  isNavHrefActive,
+  isPathActive,
+  itemOrChildActive,
+  normalizePath,
+} from './navigation/is-active'
 export type {
   AppShellProps,
   LogoutPlacement,

@@ -30,6 +30,7 @@
   --ring: var(--brand-steel);
   --brand: var(--brand-deep);
   --brand-foreground: var(--brand-wash);
+  /* Texto/ênfase na nav (deep). Fundo da rota ativa usa --primary no componente. */
   --sidebar-primary: var(--brand-deep);
   --sidebar-primary-foreground: var(--brand-wash);
   --sidebar-accent: color-mix(in srgb, var(--brand-deep) 14%, var(--brand-mist));

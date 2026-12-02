@@ -33,6 +33,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  useDebouncedValue,
   usePreferencesStore,
   type TableDensity,
 } from '@ilumea/ui'
@@ -78,6 +79,7 @@ export function DataTable<T extends object>({
   const [sorting, setSorting] = useState<SortingState>(saved.sorting)
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(saved.columnVisibility)
   const [globalFilter, setGlobalFilter] = useState(saved.globalFilter)
+  const debouncedGlobalFilter = useDebouncedValue(globalFilter)
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(saved.columnFilters)
   const [pageSizeMode, setPageSizeMode] = useState<PageSizeMode>(saved.pageSizeMode)
   const [pageIndex, setPageIndex] = useState(0)
@@ -99,6 +101,10 @@ export function DataTable<T extends object>({
       pageSizeMode,
     })
   }, [store, tableId, sorting, columnVisibility, globalFilter, columnFilters, pageSizeMode])
+
+  useEffect(() => {
+    setPageIndex(0)
+  }, [debouncedGlobalFilter])
 
   useLayoutEffect(() => {
     // Dinâmico só com altura travada. Sem preencherAltura o miolo cresce com as
@@ -191,7 +197,7 @@ export function DataTable<T extends object>({
     state: {
       sorting,
       columnVisibility,
-      globalFilter,
+      globalFilter: debouncedGlobalFilter,
       columnFilters,
       rowSelection,
       pagination: { pageIndex, pageSize },
@@ -252,10 +258,7 @@ export function DataTable<T extends object>({
       <div className="flex min-h-control-sm flex-wrap items-center gap-2">
         <Input
           value={globalFilter}
-          onChange={(event) => {
-            setGlobalFilter(event.target.value)
-            setPageIndex(0)
-          }}
+          onChange={(event) => setGlobalFilter(event.target.value)}
           placeholder="Buscar"
           className="h-control-sm max-w-xs text-caption"
         />

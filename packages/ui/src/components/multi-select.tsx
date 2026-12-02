@@ -1,6 +1,7 @@
 import { Check, ChevronsUpDown } from 'lucide-react'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
+import { useDebouncedValue } from '../hooks/use-debounced-value'
 import { cn } from '../lib/cn'
 import { iconClassName } from '../lib/icon'
 import { Badge } from './badge'
@@ -70,6 +71,7 @@ export function MultiSelect<V extends string | number = string>({
 }: MultiSelectProps<V>) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const debouncedSearch = useDebouncedValue(search)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const [popoverWidth, setPopoverWidth] = useState<number>()
 
@@ -97,7 +99,7 @@ export function MultiSelect<V extends string | number = string>({
 
   const { displayedOptions, filteredCount } = useMemo(() => {
     const filtered = searchable
-      ? filterSelectOptions(sortedOptions, search, filterSearchOptions, filterMode)
+      ? filterSelectOptions(sortedOptions, debouncedSearch, filterSearchOptions, filterMode)
       : sortedOptions.slice()
     const selected = filtered.filter((option) => value.includes(option.value))
     const rest = filtered.filter((option) => !value.includes(option.value))
@@ -109,7 +111,7 @@ export function MultiSelect<V extends string | number = string>({
   }, [
     sortedOptions,
     searchable,
-    search,
+    debouncedSearch,
     filterSearchOptions,
     filterMode,
     value,

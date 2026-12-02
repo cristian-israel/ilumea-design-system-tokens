@@ -1,6 +1,7 @@
 import { Check, ChevronsUpDown } from 'lucide-react'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
+import { useDebouncedValue } from '../hooks/use-debounced-value'
 import { cn } from '../lib/cn'
 import { iconClassName } from '../lib/icon'
 import { Button } from './button'
@@ -64,6 +65,7 @@ export function SingleSelect<V extends string | number = string>({
 }: SingleSelectProps<V>) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const debouncedSearch = useDebouncedValue(search)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const [popoverWidth, setPopoverWidth] = useState<number>()
 
@@ -91,7 +93,7 @@ export function SingleSelect<V extends string | number = string>({
 
   const { displayedOptions, filteredCount } = useMemo(() => {
     const filtered = searchable
-      ? filterSelectOptions(sortedOptions, search, filterSearchOptions, filterMode)
+      ? filterSelectOptions(sortedOptions, debouncedSearch, filterSearchOptions, filterMode)
       : sortedOptions.slice()
     return {
       displayedOptions: limitSelectOptions(filtered, maxDisplayedOptions),
@@ -100,7 +102,7 @@ export function SingleSelect<V extends string | number = string>({
   }, [
     sortedOptions,
     searchable,
-    search,
+    debouncedSearch,
     filterSearchOptions,
     filterMode,
     maxDisplayedOptions,

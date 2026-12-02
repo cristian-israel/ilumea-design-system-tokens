@@ -1,11 +1,11 @@
-import { Badge, Button, Input } from '@ilumea/ui'
+import { Badge, Button, Input, useDebouncedValue } from '@ilumea/ui'
 import { ChevronDown, Star } from 'lucide-react'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 
 import { cn } from '../lib/cn'
 import { createFavoritesStore, type FavoritesStore } from '../navigation/favorites'
 import { filterNavByQuery, flattenNavItems } from '../navigation/flatten-nav'
-import { itemOrChildActive, isPathActive } from '../navigation/is-active'
+import { collectNavHrefs, isNavHrefActive, itemOrChildActive } from '../navigation/is-active'
 import type { NavGroup, NavItem } from '../navigation/types'
 
 function NavBadge({ value }: { value?: string | number }) {
@@ -20,9 +20,11 @@ function NavBadge({ value }: { value?: string | number }) {
 function FavoriteButton({
   active,
   onToggle,
+  className,
 }: {
   active: boolean
   onToggle: () => void
+  className?: string
 }) {
   return (
     <button
@@ -30,6 +32,7 @@ function FavoriteButton({
       className={cn(
         'rounded-sm p-0.5 text-muted-foreground hover:text-primary',
         active && 'text-primary',
+        className,
       )}
       aria-label={active ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
       onClick={(event) => {
@@ -48,22 +51,26 @@ function LeafLink({
   onNavigate,
   favorite,
   onToggleFavorite,
+  navHrefs,
 }: {
   item: NavItem
   currentPath: string
   onNavigate: (href: string) => void
   favorite?: boolean
   onToggleFavorite?: () => void
+  navHrefs: readonly string[]
 }) {
   if (!item.href) return null
-  const active = isPathActive(currentPath, item.href)
+  const active = isNavHrefActive(currentPath, item.href, navHrefs)
   const Icon = item.icon
 
   return (
     <div
       className={cn(
-        'group flex items-center gap-0.5 rounded-md hover:bg-sidebar-accent',
-        active && 'bg-sidebar-accent',
+        'group flex items-center gap-0.5 rounded-md',
+        active
+          ? 'bg-primary text-primary-foreground'
+          : 'text-sidebar-foreground hover:bg-sidebar-accent',
       )}
     >
       <Button
@@ -71,8 +78,10 @@ function LeafLink({
         variant="ghost"
         size="sm"
         className={cn(
-          'h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-caption text-sidebar-foreground hover:bg-transparent',
-          active && 'font-medium text-sidebar-primary hover:text-sidebar-primary',
+          'h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-caption hover:bg-transparent',
+          active
+            ? 'font-medium text-primary-foreground hover:text-primary-foreground'
+            : 'text-sidebar-foreground',
         )}
         onClick={() => onNavigate(item.href!)}
       >
@@ -87,7 +96,15 @@ function LeafLink({
             favorite && 'opacity-100',
           )}
         >
-          <FavoriteButton active={Boolean(favorite)} onToggle={onToggleFavorite} />
+          <FavoriteButton
+            active={Boolean(favorite)}
+            onToggle={onToggleFavorite}
+            className={
+              active
+                ? 'text-primary-foreground hover:text-primary-foreground'
+                : undefined
+            }
+          />
         </div>
       ) : null}
     </div>
@@ -103,6 +120,7 @@ function BranchItem({
   favoriteIds,
   onToggleFavorite,
   forceOpen,
+  navHrefs,
 }: {
   item: NavItem
   currentPath: string
@@ -112,9 +130,10 @@ function BranchItem({
   favoriteIds: string[]
   onToggleFavorite: (id: string) => void
   forceOpen?: boolean
+  navHrefs: readonly string[]
 }) {
   const Icon = item.icon
-  const active = itemOrChildActive(item, currentPath)
+  const active = itemOrChildActive(item, currentPath, navHrefs)
   const children = item.children ?? []
   const expanded = forceOpen || open
 
@@ -125,9 +144,8 @@ function BranchItem({
         variant="ghost"
         size="sm"
         className={cn(
-          'h-8 w-full justify-start gap-2 px-2 text-caption text-sidebar-foreground hover:bg-sidebar-accent',
-          active &&
-            'bg-sidebar-accent font-medium text-sidebar-primary hover:bg-sidebar-accent hover:text-sidebar-primary',
+          'h-8 w-full justify-start gap-2 px-2 text-caption text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground',
+          active && 'bg-sidebar-accent font-medium text-sidebar-primary',
         )}
         onClick={onToggle}
       >
@@ -147,6 +165,7 @@ function BranchItem({
               favoriteIds={favoriteIds}
               onToggleFavorite={onToggleFavorite}
               forceOpen={forceOpen}
+              navHrefs={navHrefs}
             />
           ))}
         </div>
@@ -162,6 +181,7 @@ function NavItemNode({
   favoriteIds,
   onToggleFavorite,
   forceOpen,
+  navHrefs,
 }: {
   item: NavItem
   currentPath: string
@@ -169,12 +189,14 @@ function NavItemNode({
   favoriteIds: string[]
   onToggleFavorite: (id: string) => void
   forceOpen?: boolean
+  navHrefs: readonly string[]
 }) {
-  const [open, setOpen] = useState(forceOpen || itemOrChildActive(item, currentPath))
+  const branchActive = itemOrChildActive(item, currentPath, navHrefs)
+  const [open, setOpen] = useState(forceOpen || branchActive)
 
   useEffect(() => {
-    if (forceOpen || itemOrChildActive(item, currentPath)) setOpen(true)
-  }, [currentPath, item, forceOpen])
+    if (forceOpen || branchActive) setOpen(true)
+  }, [forceOpen, branchActive])
 
   if (item.children?.length) {
     return (
@@ -187,6 +209,7 @@ function NavItemNode({
         favoriteIds={favoriteIds}
         onToggleFavorite={onToggleFavorite}
         forceOpen={forceOpen}
+        navHrefs={navHrefs}
       />
     )
   }
@@ -198,6 +221,7 @@ function NavItemNode({
       onNavigate={onNavigate}
       favorite={favoriteIds.includes(item.id)}
       onToggleFavorite={() => onToggleFavorite(item.id)}
+      navHrefs={navHrefs}
     />
   )
 }
@@ -209,6 +233,7 @@ function NavGroupBlock({
   favoriteIds,
   onToggleFavorite,
   forceOpen,
+  navHrefs,
 }: {
   group: NavGroup
   currentPath: string
@@ -216,6 +241,7 @@ function NavGroupBlock({
   favoriteIds: string[]
   onToggleFavorite: (id: string) => void
   forceOpen?: boolean
+  navHrefs: readonly string[]
 }) {
   const [open, setOpen] = useState(true)
   const expanded = forceOpen || open
@@ -243,6 +269,7 @@ function NavGroupBlock({
               favoriteIds={favoriteIds}
               onToggleFavorite={onToggleFavorite}
               forceOpen={forceOpen}
+              navHrefs={navHrefs}
             />
           ))}
         </div>
@@ -263,16 +290,21 @@ export function SidebarNav({
   favoritesStore?: FavoritesStore
 }) {
   const [query, setQuery] = useState('')
+  const debouncedQuery = useDebouncedValue(query)
   const store = useMemo(() => favoritesStore ?? createFavoritesStore(), [favoritesStore])
   const favoriteIds = useSyncExternalStore(store.subscribe, store.getIds, () => [])
 
   const flat = useMemo(() => flattenNavItems(groups), [groups])
+  const navHrefs = useMemo(() => collectNavHrefs(groups), [groups])
   const favorites = useMemo(
     () => flat.filter((item) => favoriteIds.includes(item.id)),
     [flat, favoriteIds],
   )
-  const searchResults = useMemo(() => filterNavByQuery(groups, query), [groups, query])
-  const searching = query.trim().length > 0
+  const searchResults = useMemo(
+    () => filterNavByQuery(groups, debouncedQuery),
+    [groups, debouncedQuery],
+  )
+  const searching = debouncedQuery.trim().length > 0
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 px-2 py-2">
@@ -298,6 +330,7 @@ export function SidebarNav({
                   favoriteIds={favoriteIds}
                   onToggleFavorite={store.toggle}
                   forceOpen
+                  navHrefs={navHrefs}
                 />
               ))}
             </div>
@@ -318,6 +351,7 @@ export function SidebarNav({
                       onNavigate={onNavigate}
                       favorite
                       onToggleFavorite={() => store.toggle(item.id)}
+                      navHrefs={navHrefs}
                     />
                   ))}
                 </div>
@@ -332,6 +366,7 @@ export function SidebarNav({
                 onNavigate={onNavigate}
                 favoriteIds={favoriteIds}
                 onToggleFavorite={store.toggle}
+                navHrefs={navHrefs}
               />
             ))}
           </div>
