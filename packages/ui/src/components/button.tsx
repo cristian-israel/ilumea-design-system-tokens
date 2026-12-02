@@ -27,6 +27,7 @@ const buttonVariants = cva(
     },
     defaultVariants: {
       variant: 'default',
+      size: 'md',
     },
   },
 )
@@ -35,7 +36,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
   VariantProps<typeof buttonVariants> & { asChild?: boolean }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { className, variant, size, asChild, ...props },
+  { className, variant, size = 'md', asChild, ...props },
   ref,
 ) {
   const Comp = asChild ? Slot.Root : 'button'
