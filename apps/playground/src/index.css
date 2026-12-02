@@ -21,8 +21,7 @@
   --ring: var(--primary);
   --brand: var(--primary);
   --brand-foreground: var(--primary-foreground);
-  /* Sidebar e nav ativa: puxados para a primary, sem virar o navy puro. */
-  --sidebar: color-mix(in srgb, #1c3753 6%, var(--gray-100));
+  /* Nav ativa: texto na marca; fundo próximo do accent atual, puxado para a primary. */
   --sidebar-primary: #1c3753;
   --sidebar-primary-foreground: #f7fafc;
   --sidebar-accent: color-mix(in srgb, #1c3753 22%, white);
@@ -38,7 +37,6 @@
   --brand: var(--primary);
   --brand-foreground: var(--primary-foreground);
   /* Texto ativo bem claro, ainda na família do #1c3753 (não branco puro). */
-  --sidebar: color-mix(in srgb, #1c3753 18%, oklch(0.22 0.008 260));
   --sidebar-primary: color-mix(in srgb, #1c3753 22%, #dce8f2);
   --sidebar-primary-foreground: #0f1a24;
   --sidebar-accent: color-mix(in srgb, #1c3753 48%, oklch(0.28 0.01 260));
