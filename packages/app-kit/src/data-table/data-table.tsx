@@ -13,6 +13,7 @@ import {
 } from '@tanstack/react-table'
 import {
   Button,
+  Checkbox,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -220,18 +221,16 @@ export function DataTable<T extends object>({
         enableSorting: false,
         enableHiding: false,
         header: ({ table }) => (
-          <Switch
-            size="sm"
+          <Checkbox
             checked={table.getIsAllPageRowsSelected()}
-            onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked)}
+            onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked === true)}
             aria-label="Selecionar página"
           />
         ),
         cell: ({ row }) => (
-          <Switch
-            size="sm"
+          <Checkbox
             checked={row.getIsSelected()}
-            onCheckedChange={(checked) => row.toggleSelected(checked)}
+            onCheckedChange={(checked) => row.toggleSelected(checked === true)}
             aria-label="Selecionar linha"
           />
         ),
