@@ -515,8 +515,9 @@ O que o projeto faz: define a lista, define a função `can`, liga ao roteador.
 
 ### 10.3 Topbar
 
-- Título ou breadcrumbs, busca e **botão de notificações como slot próprio**.
-- O botão recebe **contador e lista por props** e abre um painel (popover ou drawer). A shell nunca busca notificações nem abre socket.
+- Título ou breadcrumbs, busca e slots de **notificações** (sino → popover) e **caixa de entrada** (inbox → sheet).
+- Cada botão recebe **contador e lista por props**. A shell nunca busca nem abre socket.
+- Quando usar cada canal (e o híbrido): `docs/inbox-vs-notificacoes.md`.
 - Outros slots livres pro projeto (ações da página, filtro global, etc.).
 
 ### 10.4 Atalhos de teclado
