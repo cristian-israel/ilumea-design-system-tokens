@@ -10,6 +10,7 @@ import { cn } from '../lib/cn'
 import { filterNavGroups } from '../navigation/filter-nav'
 import type { AppShellProps } from '../navigation/types'
 import { ShortcutsProvider } from '../shortcuts/shortcuts-provider'
+import { AppContextMenu } from './app-context-menu'
 import { PageContainer } from './page-container'
 import { SidebarBrand, SidebarUserFooter } from './sidebar-chrome'
 import { SidebarNav } from './sidebar-nav'
@@ -107,7 +108,13 @@ export function AppShell({
       can={can}
       onToggleSidebar={hideSidebar ? undefined : () => setSidebarOpen((value) => !value)}
     >
-      <div className="fixed inset-0 flex overflow-hidden overscroll-none bg-background text-foreground">
+      <AppContextMenu
+        currentPath={currentPath}
+        onNavigate={navigate}
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={hideSidebar ? undefined : () => setSidebarOpen((value) => !value)}
+      >
+        <div className="fixed inset-0 flex overflow-hidden overscroll-none bg-background text-foreground">
         {!hideSidebar ? (
           <aside
             data-collapsed={!sidebarOpen ? 'true' : undefined}
@@ -175,6 +182,7 @@ export function AppShell({
           </main>
         </div>
       </div>
+      </AppContextMenu>
     </ShortcutsProvider>
   )
 }

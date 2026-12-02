@@ -42,7 +42,7 @@ export function TabelaPage() {
   )
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-16">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-4">
       <div>
         <h1 className="font-heading text-title font-medium">Galeria de tabelas</h1>
         <p className="text-body text-muted-foreground">

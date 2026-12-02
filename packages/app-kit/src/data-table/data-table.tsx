@@ -1,6 +1,7 @@
 import {
   type ColumnDef,
   type ColumnFiltersState,
+  type Row,
   type RowSelectionState,
   type SortingState,
   type VisibilityState,
@@ -14,6 +15,12 @@ import {
 import {
   Button,
   Checkbox,
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -34,13 +41,28 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  toast,
   useDebouncedValue,
   usePreferencesStore,
   type TableDensity,
 } from '@ilumea/ui'
-import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Eraser, Filter, MoreHorizontal } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Braces,
+  CheckSquare,
+  Columns3,
+  Copy,
+  Eraser,
+  Filter,
+  MoreHorizontal,
+  Rows3,
+  Square,
+} from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
+import { copyTextToClipboard } from '../lib/clipboard'
 import { cn } from '../lib/cn'
 import { createColumnFilterFn } from './column-filter-fns'
 import { DataTableColumnFilter } from './data-table-column-filter'
@@ -55,6 +77,13 @@ import { exportFormats } from './types'
 
 const pageSizes: PageSizeMode[] = ['dynamic', 10, 25, 50, 100]
 const rowHeight: Record<TableDensity, number> = { comfortable: 44, compact: 32 }
+
+type RowContextTarget<T> = {
+  rowId: string
+  row: Row<T>
+  cellValue: string
+  columnTitle?: string
+}
 
 /** Largura mínima legível por coluna no modo stable (px). A tabela pode passar de 100% e rolar no eixo X. */
 function columnMinWidthPx(columnId: string, type?: ColumnDataType): number {
@@ -111,6 +140,7 @@ export function DataTable<T extends object>({
   const [pageIndex, setPageIndex] = useState(0)
   const [pageSize, setPageSize] = useState<number>(pageSizeMode === 'dynamic' ? 10 : pageSizeMode)
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+  const [contextTarget, setContextTarget] = useState<RowContextTarget<T> | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const onStateChangeRef = useRef(onStateChange)
   onStateChangeRef.current = onStateChange
@@ -286,6 +316,12 @@ export function DataTable<T extends object>({
   })
 
   const rows = table.getRowModel().rows
+  const rowActions = useMemo(
+    () =>
+      columns.filter((column) => column.type === 'action').flatMap((column) => column.actions ?? []),
+    [columns],
+  )
+  const hasRowContextMenu = !isLoading && !error && rows.length > 0
   const pad = density === 'compact' ? 'py-1' : 'py-2.5'
   const visibleLeafColumns = table.getVisibleLeafColumns()
   const colCount = visibleLeafColumns.length
@@ -502,48 +538,166 @@ export function DataTable<T extends object>({
               </TableRow>
             ))}
           </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              Array.from({ length: 6 }, (_, index) => (
-                <TableRow key={index}>
-                  {table.getVisibleLeafColumns().map((column) => (
-                    <TableCell key={column.id} className={gridCell}>
-                      <Skeleton className="h-4 w-full" />
+          <ContextMenu
+            onOpenChange={(open) => {
+              if (!open) setContextTarget(null)
+            }}
+          >
+            <ContextMenuTrigger
+              asChild
+              disabled={!hasRowContextMenu}
+              onContextMenu={(event) => {
+                if (hasRowContextMenu) event.stopPropagation()
+              }}
+            >
+              <TableBody>
+                {isLoading ? (
+                  Array.from({ length: 6 }, (_, index) => (
+                    <TableRow key={index}>
+                      {table.getVisibleLeafColumns().map((column) => (
+                        <TableCell key={column.id} className={gridCell}>
+                          <Skeleton className="h-4 w-full" />
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                ) : error ? (
+                  <TableRow>
+                    <TableCell colSpan={colCount} className={gridCell}>
+                      <EmptyState title="Não foi possível carregar" description={error} />
                     </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : error ? (
-              <TableRow>
-                <TableCell colSpan={colCount} className={gridCell}>
-                  <EmptyState title="Não foi possível carregar" description={error} />
-                </TableCell>
-              </TableRow>
-            ) : rows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={colCount} className={gridCell}>
-                  {typeof emptyState === 'string' || emptyState == null ? (
-                    <EmptyState
-                      title={typeof emptyState === 'string' ? emptyState : 'Nenhum registro'}
-                      description="Ajuste os filtros ou recarregue a lista."
-                    />
-                  ) : (
-                    emptyState
-                  )}
-                </TableCell>
-              </TableRow>
-            ) : (
-              rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() ? 'selected' : undefined}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className={cn('min-w-0 overflow-hidden', pad, gridCell)}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableRow>
+                ) : rows.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={colCount} className={gridCell}>
+                      {typeof emptyState === 'string' || emptyState == null ? (
+                        <EmptyState
+                          title={typeof emptyState === 'string' ? emptyState : 'Nenhum registro'}
+                          description="Ajuste os filtros ou recarregue a lista."
+                        />
+                      ) : (
+                        emptyState
+                      )}
                     </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            )}
-          </TableBody>
+                  </TableRow>
+                ) : (
+                  rows.map((row) => (
+                    <TableRow
+                      key={row.id}
+                      data-state={row.getIsSelected() ? 'selected' : undefined}
+                      className={cn(contextTarget?.rowId === row.id && 'bg-muted/60')}
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell
+                          key={cell.id}
+                          className={cn('min-w-0 overflow-hidden', pad, gridCell)}
+                          onContextMenu={(event) => {
+                            const config = columns.find((item) => item.accessorKey === cell.column.id)
+                            const isDataColumn = Boolean(config && config.type !== 'action')
+                            let cellValue = ''
+                            if (isDataColumn && config) {
+                              cellValue = formatCellValue(cell.getValue(), config.type).trim()
+                              if (!cellValue) {
+                                cellValue = event.currentTarget.textContent?.trim() ?? ''
+                              }
+                            }
+                            setContextTarget({
+                              rowId: row.id,
+                              row,
+                              cellValue,
+                              columnTitle: isDataColumn ? config?.title : undefined,
+                            })
+                          }}
+                        >
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </ContextMenuTrigger>
+            {contextTarget ? (
+              <ContextMenuContent className="w-56">
+                {rowActions.length > 0 ? (
+                  <>
+                    <ContextMenuLabel>Ações do registro</ContextMenuLabel>
+                    {rowActions.map((action) => (
+                      <ContextMenuItem
+                        key={action.title}
+                        onSelect={() => action.onClick(contextTarget.row.original)}
+                      >
+                        {action.title}
+                      </ContextMenuItem>
+                    ))}
+                    <ContextMenuSeparator />
+                  </>
+                ) : null}
+                {contextTarget.cellValue ? (
+                  <ContextMenuItem
+                    onSelect={() => {
+                      void copyTextToClipboard(contextTarget.cellValue).then((ok) => {
+                        if (ok) toast.success('Dado copiado')
+                      })
+                    }}
+                  >
+                    <Copy className={dataTableIconClassName} aria-hidden />
+                    <span className="truncate">
+                      {contextTarget.columnTitle ? `Copiar ${contextTarget.columnTitle}` : 'Copiar dado'}
+                    </span>
+                  </ContextMenuItem>
+                ) : null}
+                <ContextMenuItem
+                  onSelect={() => {
+                    const rowText = table
+                      .getVisibleLeafColumns()
+                      .flatMap((column) => {
+                        const config = columns.find((item) => item.accessorKey === column.id)
+                        if (!config || config.type === 'action') return []
+                        return [
+                          formatCellValue(
+                            (contextTarget.row.original as Record<string, unknown>)[config.accessorKey],
+                            config.type,
+                          ),
+                        ]
+                      })
+                      .join('\t')
+                    void copyTextToClipboard(rowText).then((ok) => {
+                      if (ok) toast.success('Linha copiada')
+                    })
+                  }}
+                >
+                  <Rows3 className={dataTableIconClassName} aria-hidden />
+                  Copiar linha
+                </ContextMenuItem>
+                <ContextMenuItem
+                  onSelect={() => {
+                    void copyTextToClipboard(
+                      JSON.stringify(contextTarget.row.original, null, 2),
+                    ).then((ok) => {
+                      if (ok) toast.success('Linha copiada (JSON)')
+                    })
+                  }}
+                >
+                  <Braces className={dataTableIconClassName} aria-hidden />
+                  Copiar linha (JSON)
+                </ContextMenuItem>
+                {enableSelection ? (
+                  <>
+                    <ContextMenuSeparator />
+                    <ContextMenuItem onSelect={() => contextTarget.row.toggleSelected()}>
+                      {contextTarget.row.getIsSelected() ? (
+                        <Square className={dataTableIconClassName} aria-hidden />
+                      ) : (
+                        <CheckSquare className={dataTableIconClassName} aria-hidden />
+                      )}
+                      {contextTarget.row.getIsSelected() ? 'Desmarcar linha' : 'Selecionar linha'}
+                    </ContextMenuItem>
+                  </>
+                ) : null}
+              </ContextMenuContent>
+            ) : null}
+          </ContextMenu>
         </Table>
       </div>
 

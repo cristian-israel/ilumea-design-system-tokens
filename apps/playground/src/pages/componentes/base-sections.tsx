@@ -1,26 +1,61 @@
-import { AlignCenter, AlignLeft, AlignRight, Bold, Italic } from 'lucide-react'
+import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  Bold,
+  Check,
+  FileText,
+  History,
+  Italic,
+  MessageSquare,
+  UserPlus,
+} from 'lucide-react'
 import { useState } from 'react'
 import {
   Badge,
   Button,
+  FloatingBar,
+  FloatingSegmentedControl,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
+  toast,
   Toggle,
   ToggleGroup,
   ToggleGroupItem,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  type FloatingSegmentedOption,
 } from '@ilumea/ui'
 
 import { ComponentSection } from './section'
 
+type DatasetDemo = 'demo' | 'worst' | 'empty' | 'one' | 'huge'
+type TicketTab = 'detalhes' | 'comentarios' | 'historico'
+
+const datasetOptions: readonly FloatingSegmentedOption<DatasetDemo>[] = [
+  { value: 'demo', label: 'Demo' },
+  { value: 'worst', label: 'Worst' },
+  { value: 'empty', label: 'Empty' },
+  { value: 'one', label: 'One' },
+  { value: 'huge', label: 'Huge' },
+]
+
+const ticketTabOptions: readonly FloatingSegmentedOption<TicketTab>[] = [
+  { value: 'detalhes', label: 'Detalhes', icon: FileText },
+  { value: 'comentarios', label: 'Comentários', icon: MessageSquare, badge: 4 },
+  { value: 'historico', label: 'Histórico', icon: History },
+]
+
 export function BaseSections() {
   const [bold, setBold] = useState(false)
+  const [dataset, setDataset] = useState<DatasetDemo>('demo')
+  const [ticketTab, setTicketTab] = useState<TicketTab>('detalhes')
+  const [ticketResolved, setTicketResolved] = useState(false)
 
   return (
     <div className="flex flex-col gap-4">
@@ -104,6 +139,89 @@ export function BaseSections() {
             <AlignRight />
           </ToggleGroupItem>
         </ToggleGroup>
+      </ComponentSection>
+
+      <ComponentSection
+        title="FloatingBar & FloatingSegmentedControl"
+        description="Barra flutuante ancorada ao rodapé da área de conteúdo (sticky), reutilizável para controles segmentados e barras de ação contextuais."
+      >
+        <div className="grid gap-5">
+          <div className="grid gap-2">
+            <div className="flex items-center justify-between gap-2 text-caption text-muted-foreground">
+              <span>Alternância de dataset</span>
+              <span>
+                Ativo: <strong className="font-medium text-foreground">{dataset}</strong>
+              </span>
+            </div>
+            <div className="rounded-md border border-border bg-background p-4">
+              <FloatingBar sticky={false} aria-label="Alternância de dataset">
+                <FloatingSegmentedControl
+                  aria-label="Selecionar dataset"
+                  options={datasetOptions}
+                  value={dataset}
+                  onValueChange={setDataset}
+                />
+              </FloatingBar>
+            </div>
+          </div>
+
+          <div className="grid gap-2">
+            <div className="flex items-center justify-between gap-2 text-caption text-muted-foreground">
+              <span>Barra de ações de um ticket (role o painel para ver o sticky)</span>
+              <span>
+                Seção: <strong className="font-medium text-foreground">{ticketTab}</strong>
+              </span>
+            </div>
+            <div className="h-44 overflow-y-auto rounded-md border border-border bg-background p-4">
+              <div className="grid gap-2 text-body text-muted-foreground">
+                <p className="font-medium text-foreground">Ticket #1042 — Ajuste de integração</p>
+                <p>
+                  Cliente reportou lentidão na sincronização do webhook em horários de pico. A
+                  barra abaixo acompanha a área de conteúdo sem cobrir o fim do texto.
+                </p>
+                <p>
+                  Última atualização há 12 minutos por Marina Costa. Prioridade alta com SLA
+                  previsto para hoje às 18h.
+                </p>
+                <p>
+                  Anexos verificados e logs anexados na aba de comentários para revisão técnica.
+                </p>
+              </div>
+              <FloatingBar aria-label="Ações do ticket #1042">
+                <Badge variant={ticketResolved ? 'success' : 'warning'} className="shrink-0">
+                  {ticketResolved ? 'Resolvido' : 'Em aberto'}
+                </Badge>
+                <FloatingSegmentedControl
+                  aria-label="Seções do ticket"
+                  options={ticketTabOptions}
+                  value={ticketTab}
+                  onValueChange={setTicketTab}
+                />
+                <span className="h-5 w-px shrink-0 bg-border" aria-hidden />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => toast.info('Ticket atribuído à sua fila')}
+                >
+                  <UserPlus />
+                  Atribuir
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    setTicketResolved((current) => !current)
+                    toast.success(ticketResolved ? 'Ticket reaberto' : 'Ticket marcado como resolvido')
+                  }}
+                >
+                  <Check />
+                  {ticketResolved ? 'Reabrir' : 'Resolver'}
+                </Button>
+              </FloatingBar>
+            </div>
+          </div>
+        </div>
       </ComponentSection>
 
       <ComponentSection title="Resizable" description="Painéis com divisória arrastável.">

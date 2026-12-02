@@ -29,6 +29,16 @@ export {
   CommandShortcut,
 } from './components/command'
 export {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuTrigger,
+} from './components/context-menu'
+export {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -67,6 +77,12 @@ export { RadioGroup, RadioGroupItem } from './components/radio-group'
 export { Slider } from './components/slider'
 export { Toggle, toggleVariants } from './components/toggle'
 export { ToggleGroup, ToggleGroupItem } from './components/toggle-group'
+export { FloatingBar, FloatingSegmentedControl } from './components/floating-bar'
+export type {
+  FloatingBarProps,
+  FloatingSegmentedControlProps,
+  FloatingSegmentedOption,
+} from './components/floating-bar'
 export { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './components/resizable'
 export {
   Select,
