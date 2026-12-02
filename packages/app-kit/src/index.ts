@@ -3,15 +3,20 @@ export { browserStorage, memoryStorage } from './data-table/storage'
 export type {
   ColumnConfig,
   DataTableProps,
+  ExportFormat,
   OrigemDado,
   PageSizeMode,
   RowAction,
+  TableDownload,
   TableInfo,
   TableStorage,
   ToolbarAction,
   ToolbarDependency,
   ToolbarIcon,
+  ToolbarNovo,
+  ToolbarReload,
 } from './data-table/types'
+export { exportFormats } from './data-table/types'
 export { setLastUpdate, useLastUpdate } from './last-update/store'
 
 export { closeFormModal, FormModalLayout, openFormModal } from './form/form-modal'

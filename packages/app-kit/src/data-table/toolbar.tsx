@@ -11,64 +11,42 @@ import {
   TooltipTrigger,
   useUIStore,
 } from '@ilumea/ui'
-import { Info, Link2 } from 'lucide-react'
+import { Download, Info, Link2, Plus, RefreshCw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
-import type { TableInfo, ToolbarAction, ToolbarDependency } from './types'
+import type { ExportFormat, TableInfo, ToolbarAction, ToolbarDependency, ToolbarNovo } from './types'
 
 /** Glifo único do chrome da DataTable (toolbar + header). */
 export const dataTableIconClassName = iconClassName.sm
 
 function ToolbarActionButton({ action }: { action: ToolbarAction }) {
   const Icon = action.icon
-  const iconOnly = Boolean(Icon)
   const content = (
     <>
       {Icon ? <Icon className={dataTableIconClassName} aria-hidden /> : null}
-      {iconOnly ? <span className="sr-only">{action.label}</span> : action.label}
+      {action.label}
     </>
   )
 
   if (action.href && !action.onClick) {
-    const link = (
-      <Button
-        asChild
-        variant={action.variant ?? 'outline'}
-        size={iconOnly ? 'icon-sm' : 'sm'}
-        disabled={action.disabled}
-      >
+    return (
+      <Button asChild variant={action.variant ?? 'outline'} size="sm" disabled={action.disabled}>
         <Link to={action.href}>{content}</Link>
       </Button>
     )
-    if (!iconOnly) return link
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>{link}</TooltipTrigger>
-        <TooltipContent>{action.label}</TooltipContent>
-      </Tooltip>
-    )
   }
 
-  const button = (
+  return (
     <Button
       type="button"
       variant={action.variant ?? 'outline'}
-      size={iconOnly ? 'icon-sm' : 'sm'}
+      size="sm"
       disabled={action.disabled}
-      aria-label={iconOnly ? action.label : undefined}
       onClick={action.onClick}
     >
       {content}
     </Button>
-  )
-
-  if (!iconOnly) return button
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent>{action.label}</TooltipContent>
-    </Tooltip>
   )
 }
 
@@ -88,71 +66,178 @@ function openTableInfo(modalId: string, info: TableInfo) {
   })
 }
 
+const exportLabels: Record<ExportFormat, string> = {
+  json: 'JSON',
+  csv: 'CSV',
+  excel: 'Excel',
+}
+
+function ToolbarSection({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap items-center gap-2">{children}</div>
+}
+
+function InfoButton({ info, modalId }: { info: TableInfo; modalId: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-sm"
+          aria-label="Informações"
+          onClick={() => openTableInfo(modalId, info)}
+        >
+          <Info className={dataTableIconClassName} aria-hidden />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Informações</TooltipContent>
+    </Tooltip>
+  )
+}
+
+function NovoButton({ novo }: { novo: ToolbarNovo }) {
+  const label = novo.label ?? 'Novo'
+  const content = (
+    <>
+      <Plus className={dataTableIconClassName} aria-hidden />
+      {label}
+    </>
+  )
+  if (novo.href && !novo.onClick) {
+    return (
+      <Button asChild variant="default" size="sm" disabled={novo.disabled}>
+        <Link to={novo.href}>{content}</Link>
+      </Button>
+    )
+  }
+  return (
+    <Button type="button" variant="default" size="sm" disabled={novo.disabled} onClick={novo.onClick}>
+      {content}
+    </Button>
+  )
+}
+
 export function DataTableToolbarActions({
-  actions,
+  downloadFormats,
+  onDownload,
+  extras,
+  reload,
+  reloadDisabled,
   dependencies,
+  novo,
   info,
   infoModalId,
 }: {
-  actions?: ToolbarAction[]
+  downloadFormats?: ExportFormat[]
+  onDownload?: (format: ExportFormat) => void
+  extras?: ToolbarAction[]
+  reload?: () => void
+  reloadDisabled?: boolean
   dependencies?: ToolbarDependency[]
+  novo?: ToolbarNovo
   info?: TableInfo
   infoModalId: string
 }) {
   const enabledDependencies = (dependencies ?? []).filter((item) => !item.disabled)
+  const hasList = Boolean(reload || (dependencies && dependencies.length > 0) || novo)
 
-  return (
-    <div className="ml-auto flex flex-wrap items-center gap-2">
-      {dependencies && dependencies.length > 0 ? (
+  const sections: ReactNode[] = []
+
+  if (downloadFormats && downloadFormats.length > 0 && onDownload) {
+    sections.push(
+      <ToolbarSection key="baixar">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button type="button" variant="outline" size="sm">
-              <Link2 className={dataTableIconClassName} aria-hidden />
-              Dependências
+              <Download className={dataTableIconClassName} aria-hidden />
+              Baixar
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {dependencies.map((item) => (
-              <DropdownMenuItem key={item.id} disabled={item.disabled} onSelect={() => item.onClick()}>
-                {item.label}
+            {downloadFormats.map((format) => (
+              <DropdownMenuItem key={format} onSelect={() => onDownload(format)}>
+                {exportLabels[format]}
               </DropdownMenuItem>
             ))}
-            {enabledDependencies.length > 1 ? (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onSelect={() => {
-                    for (const item of enabledDependencies) item.onClick()
-                  }}
-                >
-                  Recarregar todas
-                </DropdownMenuItem>
-              </>
-            ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
-      ) : null}
+      </ToolbarSection>,
+    )
+  }
 
-      {(actions ?? []).map((action) => (
-        <ToolbarActionButton key={action.id} action={action} />
-      ))}
+  if (extras && extras.length > 0) {
+    sections.push(
+      <ToolbarSection key="extras">
+        {extras.map((action) => (
+          <ToolbarActionButton key={action.id} action={action} />
+        ))}
+      </ToolbarSection>,
+    )
+  }
 
-      {info ? (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              aria-label="Informações"
-              onClick={() => openTableInfo(infoModalId, info)}
-            >
-              <Info className={dataTableIconClassName} aria-hidden />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Informações</TooltipContent>
-        </Tooltip>
-      ) : null}
-    </div>
-  )
+  if (hasList) {
+    sections.push(
+      <ToolbarSection key="lista">
+        {novo ? <NovoButton novo={novo} /> : null}
+        {dependencies && dependencies.length > 0 ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="outline" size="sm">
+                <Link2 className={dataTableIconClassName} aria-hidden />
+                Dependências
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {dependencies.map((item) => (
+                <DropdownMenuItem key={item.id} disabled={item.disabled} onSelect={() => item.onClick()}>
+                  {item.label}
+                </DropdownMenuItem>
+              ))}
+              {enabledDependencies.length > 1 ? (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      for (const item of enabledDependencies) item.onClick()
+                    }}
+                  >
+                    Recarregar todas
+                  </DropdownMenuItem>
+                </>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
+        {reload ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                aria-label="Recarregar"
+                disabled={reloadDisabled}
+                onClick={reload}
+              >
+                <RefreshCw className={dataTableIconClassName} aria-hidden />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Recarregar</TooltipContent>
+          </Tooltip>
+        ) : null}
+      </ToolbarSection>,
+    )
+  }
+
+  if (info) {
+    sections.push(
+      <ToolbarSection key="info">
+        <InfoButton info={info} modalId={infoModalId} />
+      </ToolbarSection>,
+    )
+  }
+
+  if (sections.length === 0) return null
+
+  return <div className="ml-auto flex flex-wrap items-center gap-4">{sections}</div>
 }

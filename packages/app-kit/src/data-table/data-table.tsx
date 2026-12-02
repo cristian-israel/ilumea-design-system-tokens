@@ -38,18 +38,15 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { cn } from '../lib/cn'
 import { OrigemNote } from './data-source'
+import { type ExportColumn, downloadTable } from './export-rows'
 import { browserStorage, readTableState, writeTableState } from './storage'
 import { dataTableIconClassName, DataTableToolbarActions } from './toolbar'
-import type { DataTableProps, PageSizeMode } from './types'
+import type { DataTableProps, ExportFormat, PageSizeMode } from './types'
+import { formatCellValue } from './format-cell'
+import { exportFormats } from './types'
 
 const pageSizes: PageSizeMode[] = ['dynamic', 10, 25, 50, 100]
 const rowHeight: Record<TableDensity, number> = { comfortable: 44, compact: 32 }
-
-function cellText(value: unknown) {
-  if (value == null) return ''
-  if (value instanceof Date) return value.toLocaleDateString('pt-BR')
-  return String(value)
-}
 
 export function DataTable<T extends object>({
   tableId,
@@ -62,8 +59,11 @@ export function DataTable<T extends object>({
   enableSelection,
   idKey = 'id',
   storage,
-  toolbarActions,
+  download,
+  extras,
+  reload,
   dependencies,
+  novo,
   info,
   origem,
 }: DataTableProps<T>) {
@@ -254,8 +254,34 @@ export function DataTable<T extends object>({
           </DropdownMenuContent>
         </DropdownMenu>
         <DataTableToolbarActions
-          actions={toolbarActions}
+          downloadFormats={
+            download
+              ? download === true
+                ? [...exportFormats]
+                : download.formats?.length
+                  ? download.formats
+                  : [...exportFormats]
+              : undefined
+          }
+          onDownload={(format: ExportFormat) => {
+            const exportColumns: ExportColumn[] = table.getVisibleLeafColumns().flatMap((column) => {
+              const config = columns.find((item) => item.accessorKey === column.id)
+              if (!config || config.type === 'action') return []
+              return [{ key: config.accessorKey, title: config.title, type: config.type }]
+            })
+            const filename = download && download !== true ? download.filename ?? tableId : tableId
+            downloadTable(
+              format,
+              filename,
+              exportColumns,
+              table.getFilteredRowModel().rows.map((row) => row.original as Record<string, unknown>),
+            )
+          }}
+          extras={extras}
+          reload={reload?.onClick}
+          reloadDisabled={reload?.disabled || isLoading}
           dependencies={dependencies}
+          novo={novo}
           info={info}
           infoModalId={`tabela-info:${tableId}`}
         />

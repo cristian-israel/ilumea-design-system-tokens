@@ -588,12 +588,11 @@ Tabela completa, pronta pra plugar. Evita redefinir filtro, ordenação e persis
 - Estados prontos: **carregando** (skeleton), **vazio** e **erro**.
 - Densidade: confortável e compacta.
 - Seleção de linhas (opcional).
-- `info` opcional. Vira o último botão da toolbar e abre um modal com a instrução daquela tabela. Sem `info`, o botão não existe.
+- Toolbar em seções, da esquerda para a direita: **Baixar** (JSON, CSV ou Excel das linhas filtradas e colunas visíveis), **extras** (ações específicas da tela), **lista** (Recarregar, Dependências e Novo) e **info** sozinho, sempre por último. Seção vazia não aparece.
 - Origem do dado, prop obrigatória `origem`. Só reflete o texto do rodapé. A tabela não busca nem abre socket.
   - `socket`: “Atualizado em tempo real”.
   - `consulta`: “Atualizado em: DD/MM/AAAA HH:MM:SS”, lido de `lastUpdatedKey`. O projeto grava o instante com `setLastUpdate`. Sem data, a frase some.
   - `personalizado`: mostra o `texto` que a tela passou, do jeito que veio.
-- Exportar CSV (opcional, fase posterior).
 - Acessível por teclado, com cabeçalho fixo em listas longas.
 - Atalhos próprios registrados no escopo `tabela` (buscar, próxima página, etc.).
 - Responsiva: em telas pequenas, rolagem horizontal controlada ou modo de cartões.

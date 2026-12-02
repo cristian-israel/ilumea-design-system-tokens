@@ -5,7 +5,6 @@ import {
   openFormModal,
   setLastUpdate,
   type OrigemDado,
-  type ToolbarAction,
   type ToolbarDependency,
 } from '@ilumea/app-kit'
 import {
@@ -22,7 +21,7 @@ import {
   TableLoading,
   toast,
 } from '@ilumea/ui'
-import { Download, Plus, RefreshCw } from 'lucide-react'
+import { Archive } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { clienteColumns } from '../mocks/cliente-columns'
@@ -151,11 +150,8 @@ export function TabelaPage() {
   const [loadingRefresh, setLoadingRefresh] = useState(false)
   const [modoEstado, setModoEstado] = useState<'dados' | 'vazio' | 'erro' | 'carregando'>('dados')
 
-  const refreshAction: ToolbarAction = {
-    id: 'refresh',
-    label: 'Recarregar',
-    icon: RefreshCw,
-      onClick: async () => {
+  const reload = {
+    onClick: async () => {
       setLoadingRefresh(true)
       await sleep(700)
       setRows([...clientes])
@@ -208,13 +204,13 @@ export function TabelaPage() {
         />
       </Section>
 
-      <Section title="Com refresh" description="toolbarActions com Recarregar (ícone + tooltip).">
+      <Section title="Com refresh" description="Seção da lista, só com Recarregar.">
         <DataTable
           tableId="pg-refresh"
           columns={clienteColumns}
           data={rows}
           isLoading={loadingRefresh}
-          toolbarActions={[refreshAction]}
+          reload={reload}
           origem={consulta('pg-refresh')}
         />
       </Section>
@@ -228,35 +224,35 @@ export function TabelaPage() {
           columns={clienteColumns}
           data={clientes}
           dependencies={dependencies}
-          toolbarActions={[refreshAction]}
+          reload={reload}
           origem={consulta('pg-deps')}
         />
       </Section>
 
       <Section
-        title="Com extras"
-        description="Novo (abre form modal), Exportar fake e Recarregar."
+        title="Seções da toolbar"
+        description="Da esquerda para a direita: Baixar, extra, Novo → Dependências → Recarregar, info por último."
       >
         <DataTable
           tableId="pg-extras"
           columns={clienteColumns}
           data={clientes}
-          toolbarActions={[
+          download
+          extras={[
             {
-              id: 'novo',
-              label: 'Novo',
-              icon: Plus,
-              variant: 'default',
-              onClick: openNovoCliente,
+              id: 'arquivar',
+              label: 'Arquivar',
+              icon: Archive,
+              onClick: () => toast.info('Ação específica desta tabela'),
             },
-            {
-              id: 'exportar',
-              label: 'Exportar',
-              icon: Download,
-              onClick: () => toast.info('Exportação simulada'),
-            },
-            refreshAction,
           ]}
+          reload={reload}
+          dependencies={dependencies}
+          novo={{ onClick: openNovoCliente }}
+          info={{
+            title: 'Seções',
+            content: 'Baixar escolhe JSON, CSV ou Excel. Info fica sozinho no fim.',
+          }}
           origem={consulta('pg-extras')}
         />
       </Section>

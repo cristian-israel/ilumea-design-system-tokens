@@ -5,10 +5,25 @@ export type RowAction<T> = {
   onClick: (row: T) => void
 }
 
+export type ColumnDataType =
+  | 'string'
+  | 'number'
+  | 'select'
+  | 'multiSelect'
+  | 'currency'
+  | 'date'
+  | 'dateTime'
+  | 'dateTimeSecond'
+  | 'boolean'
+  | 'arrayString'
+  | 'arrayNumber'
+  | 'record'
+  | 'action'
+
 export type ColumnConfig<T> = {
   accessorKey: string
   title: string
-  type: 'string' | 'number' | 'date' | 'boolean' | 'select' | 'action'
+  type: ColumnDataType
   disableFilter?: boolean
   disableSorting?: boolean
   onRenderCell?: (value: unknown, row: T) => ReactNode
@@ -33,6 +48,28 @@ export type ToolbarAction = {
   href?: string
   variant?: 'default' | 'outline' | 'ghost' | 'secondary'
   disabled?: boolean
+}
+
+export type ToolbarReload = {
+  onClick: () => void
+  disabled?: boolean
+}
+
+export type ToolbarNovo = {
+  label?: string
+  onClick?: () => void
+  href?: string
+  disabled?: boolean
+}
+
+export const exportFormats = ['json', 'csv', 'excel'] as const
+export type ExportFormat = (typeof exportFormats)[number]
+
+export type TableDownload = {
+  /** Ausente = JSON, CSV e Excel. */
+  formats?: ExportFormat[]
+  /** Nome do arquivo, sem extensão. Padrão: `tableId`. */
+  filename?: string
 }
 
 export type ToolbarDependency = {
@@ -68,9 +105,16 @@ export type DataTableProps<T extends object> = {
   enableSelection?: boolean
   idKey?: string
   storage?: TableStorage
-  toolbarActions?: ToolbarAction[]
+  /** Seção Baixar. `true` oferece JSON, CSV e Excel das linhas filtradas. */
+  download?: boolean | TableDownload
+  /** Seção de ações específicas desta tabela, entre Baixar e a seção da lista. */
+  extras?: ToolbarAction[]
+  /** Seção da lista, junto com dependências e Novo. */
+  reload?: ToolbarReload
   dependencies?: ToolbarDependency[]
-  /** Opcional. Vira o último botão da toolbar e abre a instrução num modal. */
+  /** Seção da lista. Abre a criação; a tabela não decide se é rota ou modal. */
+  novo?: ToolbarNovo
+  /** Seção própria, sempre o último botão da toolbar. */
   info?: TableInfo
   /** Obrigatória. Define o texto de atualização no rodapé. */
   origem: OrigemDado

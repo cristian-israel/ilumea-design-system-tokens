@@ -9,10 +9,9 @@ import {
   ResourceRoutes,
   setLastUpdate,
   RouteOverlayGate,
-  type ToolbarAction,
 } from '@ilumea/app-kit'
 import { Button, iconClassName, Input, Label, toast } from '@ilumea/ui'
-import { FilePlus, Plus, RefreshCw } from 'lucide-react'
+import { FilePlus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
@@ -171,26 +170,6 @@ function openAvulsoModal() {
 function ClientesList() {
   const [rows, setRows] = useState<Cliente[]>(clientes)
 
-  const toolbarActions: ToolbarAction[] = [
-    {
-      id: 'novo',
-      label: 'Novo',
-      icon: Plus,
-      variant: 'default',
-      href: paths.novo,
-    },
-    {
-      id: 'refresh',
-      label: 'Recarregar',
-      icon: RefreshCw,
-      onClick: () => {
-        setRows([...clientes])
-        setLastUpdate('pg-clientes-resource', new Date())
-        toast.success('Lista atualizada')
-      },
-    },
-  ]
-
   return (
     <ListPageShell
       title="Clientes"
@@ -213,7 +192,14 @@ function ClientesList() {
         tableId="pg-clientes-resource"
         columns={clienteColumns}
         data={rows}
-        toolbarActions={toolbarActions}
+        novo={{ href: paths.novo }}
+        reload={{
+          onClick: () => {
+            setRows([...clientes])
+            setLastUpdate('pg-clientes-resource', new Date())
+            toast.success('Lista atualizada')
+          },
+        }}
         origem={{ tipo: 'consulta', lastUpdatedKey: 'pg-clientes-resource' }}
       />
     </ListPageShell>
