@@ -282,5 +282,6 @@ export function ShellTopbar({
 
   if (!shellSurface) return bar
 
-  return <div className="shrink-0 p-2 pb-0 md:pt-2 md:pr-2 md:pl-2">{bar}</div>
+  /* Padding do encapsulamento fica no pai da mesa; aqui só a pílula. */
+  return <div className="shrink-0">{bar}</div>
 }
