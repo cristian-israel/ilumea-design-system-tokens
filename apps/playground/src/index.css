@@ -12,43 +12,54 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Cor principal do playground (depois dos tokens). */
+/* Paleta do playground. Primary = ação (escala clara). Deep = identidade / nav. */
 :root {
-  --primary: #1c3753;
-  --primary-hover: color-mix(in srgb, var(--primary) 86%, black);
-  --primary-subtle: color-mix(in srgb, var(--primary) 12%, white);
-  --primary-foreground: #f7fafc;
-  --ring: var(--primary);
-  --brand: var(--primary);
-  --brand-foreground: var(--primary-foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: color-mix(in srgb, var(--primary) 22%, white);
+  --brand-deep: #1c3753;
+  --brand-teal: #5fa8b8;
+  --brand-mist: #dce4ef;
+  --brand-steel: #aabbd0;
+  --brand-slate: #8497a9;
+  --brand-wash: #f5f6f8;
+
+  /* Ação pastel: mist no claro; hover um passo na escala (steel). */
+  --primary: var(--brand-mist);
+  --primary-hover: var(--brand-steel);
+  --primary-subtle: var(--brand-wash);
+  --primary-foreground: var(--brand-deep);
+  --primary-ink: var(--brand-slate);
+  --ring: var(--brand-steel);
+  --brand: var(--brand-deep);
+  --brand-foreground: var(--brand-wash);
+  --sidebar-primary: var(--brand-deep);
+  --sidebar-primary-foreground: var(--brand-wash);
+  --sidebar-accent: color-mix(in srgb, var(--brand-deep) 14%, var(--brand-mist));
   --sidebar-accent-foreground: var(--foreground);
 }
 
 .dark {
-  --primary: #1c3753;
-  --primary-hover: color-mix(in srgb, var(--primary) 72%, white);
-  --primary-subtle: color-mix(in srgb, var(--primary) 45%, black);
-  --primary-foreground: #f7fafc;
-  --ring: var(--primary);
-  --brand: var(--primary);
-  --brand-foreground: var(--primary-foreground);
-  --sidebar-primary: color-mix(in srgb, var(--primary) 22%, white);
-  --sidebar-primary-foreground: color-mix(in srgb, var(--primary) 82%, black);
-  --sidebar-accent: color-mix(in srgb, var(--primary) 48%, oklch(0.28 0.01 260));
+  /* Escuro: steel ainda pastel e legível; hover sobe pro mist. */
+  --primary: var(--brand-steel);
+  --primary-hover: var(--brand-mist);
+  --primary-subtle: color-mix(in srgb, var(--brand-deep) 55%, black);
+  --primary-foreground: var(--brand-deep);
+  --primary-ink: var(--brand-mist);
+  --ring: var(--brand-steel);
+  --brand: var(--brand-deep);
+  --brand-foreground: var(--brand-wash);
+  --sidebar-primary: var(--brand-steel);
+  --sidebar-primary-foreground: var(--brand-deep);
+  --sidebar-accent: color-mix(in srgb, var(--brand-deep) 48%, oklch(0.28 0.01 260));
   --sidebar-accent-foreground: var(--foreground);
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--primary) 28%, transparent);
-  color: var(--foreground);
+  background: var(--brand-mist);
+  color: var(--brand-deep);
 }
 
 .dark ::selection {
-  background: color-mix(in srgb, var(--sidebar-primary) 35%, transparent);
-  color: var(--foreground);
+  background: color-mix(in srgb, var(--brand-steel) 55%, var(--brand-deep));
+  color: var(--brand-mist);
 }
 
 @layer base {
