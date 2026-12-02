@@ -7,7 +7,7 @@ import { ClientesPage } from './pages/clientes-page'
 import { ComponentesPage } from './pages/componentes/componentes-page'
 import { FormulariosPage } from './pages/formularios-page'
 import { HomePage, PlaceholderPage } from './pages/home-page'
-import { NavegacaoPage } from './pages/navegacao-page'
+import { DesignPage } from './pages/design-page'
 import { PreferenciasPage } from './pages/preferencias-page'
 import { ShellLayout } from './pages/shell-layout'
 import { TabelaPage } from './pages/tabela/tabela-page'
@@ -33,7 +33,8 @@ export function App() {
               <Route path="tabela" element={<TabelaPage />} />
               <Route path="clientes/*" element={<ClientesPage />} />
               <Route path="formularios" element={<FormulariosPage />} />
-              <Route path="navegacao" element={<NavegacaoPage />} />
+              <Route path="design" element={<DesignPage />} />
+              <Route path="navegacao" element={<Navigate to="/design" replace />} />
               <Route path="preferencias" element={<PreferenciasPage />} />
               <Route path="config" element={<PlaceholderPage title="Configurações" />} />
               <Route path="ordens/abertas" element={<PlaceholderPage title="Ordens abertas" />} />

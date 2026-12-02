@@ -8,8 +8,8 @@ export function HomePage() {
       </CardHeader>
       <CardContent className="grid gap-2 text-body text-muted-foreground">
         <p>
-          A shell recebe a navegação por props. Em Sistema → Navegação você troca entre “Só rotas” e
-          “Grupos”.
+          A shell recebe a navegação por props. Em Sistema → Design você troca elevação (shell/mesa) e
+          menu “Só rotas” / “Grupos”.
         </p>
         <p>
           Itens com permissão que o usuário não tem (`financeiro:ver`, `admin:ver`) somem. `clientes:ver`

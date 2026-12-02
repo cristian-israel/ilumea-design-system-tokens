@@ -96,6 +96,7 @@ export type {
   NavIcon,
   NavItem,
   ShellBreadcrumb,
+  ShellElevation,
   ShellHeaderMenuItem,
   ShellInboxItem,
   ShellNotification,

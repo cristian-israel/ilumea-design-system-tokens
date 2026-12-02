@@ -196,6 +196,7 @@ export function ShellTopbar({
   onToggleSidebar,
   showSidebarControls,
   sidebarOpen,
+  shellSurface = false,
 }: {
   title?: ReactNode
   breadcrumbs?: ShellBreadcrumb[]
@@ -207,9 +208,18 @@ export function ShellTopbar({
   onToggleSidebar: () => void
   showSidebarControls: boolean
   sidebarOpen: boolean
+  /** Fundo do shell no header da mesa (quando elevation = shell) — pílula flutuante. */
+  shellSurface?: boolean
 }) {
-  return (
-    <header className="flex h-[var(--topbar-height)] shrink-0 items-center gap-2 border-b border-border px-3">
+  const bar = (
+    <header
+      className={cn(
+        'flex h-[var(--topbar-height)] w-full items-center gap-2 px-3',
+        shellSurface
+          ? 'rounded-xl border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-sm'
+          : 'shrink-0',
+      )}
+    >
       {showSidebarControls ? (
         <>
           <Button
@@ -269,4 +279,8 @@ export function ShellTopbar({
       {notifications ? <NotificationsPopover list={notifications} /> : null}
     </header>
   )
+
+  if (!shellSurface) return bar
+
+  return <div className="shrink-0 p-2 pb-0 md:pt-2 md:pr-2 md:pl-2">{bar}</div>
 }

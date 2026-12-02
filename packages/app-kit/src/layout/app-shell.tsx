@@ -78,12 +78,15 @@ export function AppShell({
   topbarActions,
   notifications,
   inbox,
+  elevation = 'shell',
   defaultSidebarOpen = true,
   hideSidebar = false,
 }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(defaultSidebarOpen)
   const [mobileOpen, setMobileOpen] = useState(false)
   const groups = useMemo(() => filterNavGroups(nav, can), [nav, can])
+  const shellInFront = elevation === 'shell'
+  const mesaInFront = elevation === 'mesa'
 
   const navigate = (href: string) => {
     onNavigate(href)
@@ -95,14 +98,24 @@ export function AppShell({
       can={can}
       onToggleSidebar={hideSidebar ? undefined : () => setSidebarOpen((value) => !value)}
     >
-      <div className="fixed inset-0 flex overflow-hidden overscroll-none bg-sidebar text-foreground">
+      <div
+        className={cn(
+          'fixed inset-0 flex overflow-hidden overscroll-none text-foreground',
+          shellInFront ? 'bg-background' : 'bg-sidebar',
+        )}
+      >
         {!hideSidebar ? (
           <aside
             className={cn(
-              'hidden h-full min-h-0 shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[width,opacity] duration-[var(--duration-base)] ease-[var(--ease-out)] md:flex',
+              'hidden min-h-0 shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-foreground transition-[width,opacity,margin] duration-[var(--duration-base)] ease-[var(--ease-out)] md:flex',
+              shellInFront &&
+                'md:my-2 md:ml-2 md:rounded-xl md:border md:border-sidebar-border md:shadow-sm',
               sidebarOpen
                 ? 'w-[var(--sidebar-width)] opacity-100'
-                : 'pointer-events-none w-0 overflow-hidden opacity-0',
+                : cn(
+                    'pointer-events-none w-0 overflow-hidden opacity-0',
+                    shellInFront && 'md:ml-0 md:border-0 md:shadow-none',
+                  ),
             )}
             aria-hidden={!sidebarOpen}
           >
@@ -145,12 +158,13 @@ export function AppShell({
           </Sheet>
         ) : null}
 
-        {/* Mesa operacional — flutua sobre o fundo do shell (padrão inset do CRM) */}
         <div
           className={cn(
-            'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background',
-            'md:m-2 md:rounded-xl md:border md:border-border md:shadow-sm',
-            !hideSidebar && sidebarOpen ? 'md:ml-0' : 'md:ml-2',
+            'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden',
+            mesaInFront && 'bg-background md:m-2 md:rounded-xl md:border md:border-border md:shadow-sm',
+            mesaInFront && (!hideSidebar && sidebarOpen ? 'md:ml-0' : 'md:ml-2'),
+            /* Teste: shell na frente — mesa também encapsulada (pílula) */
+            shellInFront && 'gap-2 p-2 md:pt-2 md:pr-2 md:pb-2 md:pl-2',
           )}
         >
           <ShellTopbar
@@ -164,9 +178,17 @@ export function AppShell({
             onToggleSidebar={() => setSidebarOpen((value) => !value)}
             showSidebarControls={!hideSidebar}
             sidebarOpen={sidebarOpen}
+            shellSurface={shellInFront}
           />
-          {/* Conteúdo — overscroll-contain evita encadear scroll no body/shell */}
-          <main className="min-h-0 flex-1 overflow-auto overscroll-contain">{children}</main>
+          <main
+            className={cn(
+              'min-h-0 flex-1 overflow-auto overscroll-contain bg-background',
+              shellInFront &&
+                'rounded-xl border border-border shadow-sm',
+            )}
+          >
+            {children}
+          </main>
         </div>
       </div>
     </ShortcutsProvider>
