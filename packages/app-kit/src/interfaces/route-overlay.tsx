@@ -62,7 +62,7 @@ export function RouteOverlayGate({
         size: size as SheetSize,
         side,
         preventDismiss,
-        onClose: () => navigate(listPath, { replace: true }),
+        redirectOnClose: listPath,
       })
     } else {
       useUIStore.getState().openModal({
@@ -72,7 +72,7 @@ export function RouteOverlayGate({
         content: body,
         size: size as OverlaySize,
         preventDismiss,
-        onClose: () => navigate(listPath, { replace: true }),
+        redirectOnClose: listPath,
       })
     }
     opened.current = true

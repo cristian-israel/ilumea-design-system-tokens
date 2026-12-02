@@ -1,11 +1,16 @@
 import { AppShell, PageContainer } from '@ilumea/app-kit'
-import { Button, toast } from '@ilumea/ui'
+import { toast } from '@ilumea/ui'
 import { useMemo, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 
 import { canDemo, navGrupos, navSimples } from '../mocks/nav'
 
-type NavMode = 'simples' | 'grupos'
+export type NavMode = 'simples' | 'grupos'
+
+export type ShellNavContext = {
+  mode: NavMode
+  setMode: (mode: NavMode) => void
+}
 
 export function ShellLayout() {
   const navigate = useNavigate()
@@ -44,6 +49,35 @@ export function ShellLayout() {
       ]}
       onLogout={() => toast.success('Saiu')}
       logoutPlacement="menu"
+      inbox={{
+        count: 2,
+        items: [
+          {
+            id: 'm1',
+            from: 'Marina Costa',
+            title: 'Orçamento revisado',
+            description: 'Cliente pediu ajuste no item 3. Pode confirmar o valor antes de eu reenviar?',
+            at: '09:41',
+            onSelect: () => toast.info('Orçamento revisado'),
+          },
+          {
+            id: 'm2',
+            from: 'Equipe comercial',
+            title: 'Contrato assinado',
+            description: 'O PDF está na pasta do cliente.',
+            at: 'Ontem',
+            read: true,
+          },
+          {
+            id: 'm3',
+            from: 'Sistema',
+            title: 'Falha na exportação',
+            description: 'A planilha de cobrança não foi gerada.',
+            at: 'Seg',
+            onSelect: () => toast.warning('Falha na exportação'),
+          },
+        ],
+      }}
       notifications={{
         count: 2,
         items: [
@@ -61,27 +95,9 @@ export function ShellLayout() {
           },
         ],
       }}
-      topbarActions={
-        <div className="hidden items-center gap-1 sm:flex">
-          <Button
-            size="sm"
-            variant={mode === 'simples' ? 'default' : 'outline'}
-            onClick={() => setMode('simples')}
-          >
-            Só rotas
-          </Button>
-          <Button
-            size="sm"
-            variant={mode === 'grupos' ? 'default' : 'outline'}
-            onClick={() => setMode('grupos')}
-          >
-            Grupos
-          </Button>
-        </div>
-      }
     >
       <PageContainer size="full" className="min-h-0">
-        <Outlet />
+        <Outlet context={{ mode, setMode } satisfies ShellNavContext} />
       </PageContainer>
     </AppShell>
   )

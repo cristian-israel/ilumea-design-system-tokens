@@ -76,6 +76,7 @@ export function AppShell({
   breadcrumbs,
   topbarActions,
   notifications,
+  inbox,
   defaultSidebarOpen = true,
   hideSidebar = false,
 }: AppShellProps) {
@@ -146,6 +147,7 @@ export function AppShell({
           breadcrumbs={breadcrumbs}
           topbarActions={topbarActions}
           notifications={notifications}
+          inbox={inbox}
           onNavigate={navigate}
           onOpenMobile={() => setMobileOpen(true)}
           onToggleSidebar={() => setSidebarOpen((value) => !value)}

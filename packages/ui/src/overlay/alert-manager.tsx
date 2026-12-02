@@ -10,7 +10,7 @@ import {
 } from '../components/alert-dialog'
 import { buttonVariants } from '../components/button'
 import { cn } from '../lib/cn'
-import { useUIStore } from './store'
+import { runOverlayRedirect, useUIStore } from './store'
 
 export function AlertManager() {
   const alert = useUIStore((state) => state.alert)
@@ -21,42 +21,49 @@ export function AlertManager() {
   const finish = () => {
     alert.onClose?.()
     closeAlert()
+    runOverlayRedirect(alert.redirectOnClose)
   }
+
+  const actions =
+    alert.actions ??
+    (alert.hiddenButtonClose ? [] : [{ label: 'Fechar', onClick: () => undefined }])
 
   return (
     <AlertDialog open onOpenChange={() => undefined}>
-      <AlertDialogContent
-        onEscapeKeyDown={(event) => event.preventDefault()}
-      >
+      <AlertDialogContent onEscapeKeyDown={(event) => event.preventDefault()}>
         <AlertDialogHeader>
           <AlertDialogTitle>{alert.title}</AlertDialogTitle>
-          {alert.description ? <AlertDialogDescription>{alert.description}</AlertDialogDescription> : null}
+          {alert.description ? (
+            <AlertDialogDescription>{alert.description}</AlertDialogDescription>
+          ) : null}
         </AlertDialogHeader>
         {alert.content}
-        <AlertDialogFooter>
-          {(alert.actions ?? [{ label: 'Fechar', onClick: () => undefined }]).map((action) => {
-            const click = () => {
-              action.onClick()
-              if (!action.keepAlertOpen) finish()
-            }
-            if (action.variant === 'outline') {
+        {actions.length > 0 ? (
+          <AlertDialogFooter>
+            {actions.map((action) => {
+              const click = () => {
+                action.onClick()
+                if (!action.keepAlertOpen) finish()
+              }
+              if (action.variant === 'outline') {
+                return (
+                  <AlertDialogCancel key={action.label} onClick={click}>
+                    {action.label}
+                  </AlertDialogCancel>
+                )
+              }
               return (
-                <AlertDialogCancel key={action.label} onClick={click}>
+                <AlertDialogAction
+                  key={action.label}
+                  className={cn(action.variant === 'destructive' && buttonVariants({ variant: 'destructive' }))}
+                  onClick={click}
+                >
                   {action.label}
-                </AlertDialogCancel>
+                </AlertDialogAction>
               )
-            }
-            return (
-              <AlertDialogAction
-                key={action.label}
-                className={cn(action.variant === 'destructive' && buttonVariants({ variant: 'destructive' }))}
-                onClick={click}
-              >
-                {action.label}
-              </AlertDialogAction>
-            )
-          })}
-        </AlertDialogFooter>
+            })}
+          </AlertDialogFooter>
+        ) : null}
       </AlertDialogContent>
     </AlertDialog>
   )

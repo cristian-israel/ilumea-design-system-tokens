@@ -53,11 +53,11 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Off-white na mesma temperatura do dark (hue 260), sem branco puro. */
-  --background: oklch(0.97 0.005 260);
+  --background: oklch(0.955 0.007 260);
   --foreground: var(--gray-900);
-  --card: oklch(0.985 0.004 260);
+  --card: oklch(0.975 0.005 260);
   --card-foreground: var(--gray-900);
-  --popover: oklch(0.985 0.004 260);
+  --popover: oklch(0.975 0.005 260);
   --popover-foreground: var(--gray-900);
   --muted: var(--gray-100);
   --muted-foreground: var(--gray-600);

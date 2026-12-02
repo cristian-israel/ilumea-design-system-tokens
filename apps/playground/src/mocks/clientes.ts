@@ -27,7 +27,7 @@ export const clientes: Cliente[] = [
     ultimaVisita: '2026-11-28T14:30:00',
     atualizadoEm: '2026-12-01T09:15:42',
     ativo: true,
-    tags: ['vip', 'construção'],
+    tags: ['vip', 'construção', 'contrato', 'prioridade', 'sul', 'engenharia'],
     notas: [9, 8, 10],
     segmentos: ['B2B', 'Obras'],
     meta: { canal: 'indicação', prioridade: 1 },

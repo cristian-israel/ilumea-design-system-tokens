@@ -4,6 +4,7 @@ import {
   ClipboardList,
   FileText,
   Home,
+  PanelLeft,
   Settings,
   SlidersHorizontal,
   Users,
@@ -19,6 +20,7 @@ export const navSimples: NavGroup[] = [
       { id: 'componentes', label: 'Componentes', href: '/componentes', icon: Wrench },
       { id: 'tabela', label: 'Tabela', href: '/tabela', icon: ClipboardList },
       { id: 'clientes', label: 'Clientes', href: '/clientes', icon: Users },
+      { id: 'navegacao', label: 'Navegação', href: '/navegacao', icon: PanelLeft },
       { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
       { id: 'config', label: 'Configurações', href: '/config', icon: Settings },
     ],
@@ -72,6 +74,7 @@ export const navGrupos: NavGroup[] = [
     id: 'sistema',
     label: 'Sistema',
     items: [
+      { id: 'navegacao', label: 'Navegação', href: '/navegacao', icon: PanelLeft },
       { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
       {
         id: 'admin',

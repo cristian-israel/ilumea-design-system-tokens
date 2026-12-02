@@ -42,6 +42,7 @@ import { type ExportColumn, downloadTable } from './export-rows'
 import { browserStorage, readTableState, writeTableState } from './storage'
 import { dataTableIconClassName, DataTableToolbarActions } from './toolbar'
 import type { DataTableProps, ExportFormat, PageSizeMode } from './types'
+import { DefaultCell } from './default-cell'
 import { formatCellValue } from './format-cell'
 import { exportFormats } from './types'
 
@@ -145,9 +146,11 @@ export function DataTable<T extends object>({
           )
         }
         const value = getValue()
-        return column.onRenderCell
-          ? column.onRenderCell(value, row.original)
-          : formatCellValue(value, column.type)
+        return column.onRenderCell ? (
+          column.onRenderCell(value, row.original)
+        ) : (
+          <DefaultCell value={value} type={column.type} />
+        )
       },
       filterFn: (row, id, filterValue: string) =>
         formatCellValue(row.getValue(id), column.type)

@@ -9,10 +9,10 @@ import { overlaySheetSizeClass, type SheetSize } from '../overlay/size'
 import { Button } from './button'
 
 const sideClass = {
-  right: 'inset-y-0 right-0 h-full border-l',
-  left: 'inset-y-0 left-0 h-full border-r',
-  top: 'inset-x-0 top-0 border-b',
-  bottom: 'inset-x-0 bottom-0 border-t',
+  right: 'inset-y-0 right-0 h-full border-l border-border',
+  left: 'inset-y-0 left-0 h-full border-r border-border',
+  top: 'inset-x-0 top-0 border-b border-border',
+  bottom: 'inset-x-0 bottom-0 border-t border-border',
 } as const
 
 export function Sheet(props: ComponentProps<typeof SheetPrimitive.Root>) {
@@ -37,7 +37,7 @@ export function SheetContent({
       <SheetPrimitive.Overlay className={overlayBackdropClassName} />
       <SheetPrimitive.Content
         className={cn(
-          'fixed z-50 flex flex-col gap-4 bg-popover p-4 text-popover-foreground shadow-lg',
+          'fixed z-50 flex flex-col gap-4 bg-popover p-4 text-popover-foreground shadow-lg outline-none',
           sideClass[side],
           horizontal ? overlaySheetSizeClass[size] : 'h-1/2',
           className,

@@ -580,6 +580,7 @@ Tabela completa, pronta pra plugar. Evita redefinir filtro, ordenação e persis
 ### 12.2 Funcionalidades
 
 - Busca global.
+- Célula longa recolhe. Texto acima de 50 caracteres mostra o começo e “ver mais”. Lista (`arrayString`, `arrayNumber`, `multiSelect` ou um array no valor) mostra até 5 itens ou 50 caracteres, em etiquetas, e “ver mais”. Número, data, moeda e sim/não não recolhem. `onRenderCell` continua dono da célula.
 - Filtro por coluna.
 - Ordenação (uma ou várias colunas).
 - **Mostrar e esconder colunas** (menu de colunas).
@@ -646,7 +647,7 @@ Detalhes:
 
 ### 12.6 Interfaces de tela (rotas + overlays)
 
-Cascas e roteamento local da resource estão no `app-kit` (`src/interfaces/`, `src/routing/`). Contrato detalhado: [`docs/interfaces-rotas-overlays.md`](./interfaces-rotas-overlays.md).
+Cascas e roteamento local da resource estão no `app-kit` (`src/interfaces/`, `src/routing/`). Contrato detalhado: [`docs/interfaces-rotas-overlays.md`](./interfaces-rotas-overlays.md). Feedback (ActionDialog / Confirm / toast / File Viewer): [`docs/feedback-overlays.md`](./feedback-overlays.md).
 
 - Dialecto de path: **giga-tools** (`novo`, `:id/editar`, `:id`).
 - **Padrão de create/edit curto:** rota → modal (`RouteOverlayGate`), lista permanece montada.

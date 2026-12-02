@@ -1,3 +1,4 @@
+import { cn } from '../lib/cn'
 import {
   Dialog,
   DialogContent,
@@ -5,25 +6,28 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../components/dialog'
-import { useUIStore } from './store'
+import { runOverlayRedirect, useUIStore } from './store'
 
 export function ModalManager() {
   const modals = useUIStore((state) => state.modals)
   const closeModal = useUIStore((state) => state.closeModal)
+  const actionBusy = useUIStore((state) => state.actionBusy)
 
   return (
     <>
       {modals.map((modal) => {
+        const blocked = Boolean(modal.preventDismiss) || actionBusy
         const dismiss = () => {
           modal.onClose?.()
           closeModal(modal.id)
+          runOverlayRedirect(modal.redirectOnClose)
         }
         return (
           <Dialog
             key={modal.id}
             open={modal.open}
             onOpenChange={(open) => {
-              if (open || modal.preventDismiss) return
+              if (open || blocked) return
               dismiss()
             }}
           >
@@ -31,18 +35,23 @@ export function ModalManager() {
               size={modal.size ?? 'md'}
               showCloseButton={modal.showCloseButton ?? true}
               draggable={modal.draggable ?? true}
+              className={modal.className}
               onEscapeKeyDown={(event) => {
-                if (modal.preventDismiss) event.preventDefault()
+                if (blocked) event.preventDefault()
               }}
               onPointerDownOutside={(event) => {
-                if (modal.preventDismiss) event.preventDefault()
+                if (blocked) event.preventDefault()
               }}
             >
               <DialogHeader>
                 <DialogTitle>{modal.title}</DialogTitle>
                 {modal.description ? <DialogDescription>{modal.description}</DialogDescription> : null}
               </DialogHeader>
-              {modal.content}
+              {modal.contentClassName ? (
+                <div className={cn(modal.contentClassName)}>{modal.content}</div>
+              ) : (
+                modal.content
+              )}
             </DialogContent>
           </Dialog>
         )

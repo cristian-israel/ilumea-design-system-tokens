@@ -42,6 +42,20 @@ export type ShellNotification = {
   description?: string
   read?: boolean
   onSelect?: () => void
+  /** Remetente, na caixa de entrada. */
+  from?: string
+  /** Quando chegou, já formatado pela tela. */
+  at?: string
+}
+
+/** Mesmo formato de notificação; lista da caixa de entrada. */
+export type ShellInboxItem = ShellNotification
+
+/** Popover de lista no topbar. Ausente = não renderiza o botão. */
+export type ShellTopbarList = {
+  count?: number
+  items?: ShellNotification[]
+  emptyLabel?: string
 }
 
 export type LogoutPlacement = 'menu' | 'footer'
@@ -70,11 +84,10 @@ export type AppShellProps = {
   title?: ReactNode
   breadcrumbs?: ShellBreadcrumb[]
   topbarActions?: ReactNode
-  notifications?: {
-    count?: number
-    items?: ShellNotification[]
-    emptyLabel?: string
-  }
+  /** Opcional. Sem prop, o sino some. */
+  notifications?: ShellTopbarList
+  /** Opcional. Sem prop, a caixa de entrada some. */
+  inbox?: ShellTopbarList
 
   /** Sidebar aberta no desktop. Fechada some por completo. */
   defaultSidebarOpen?: boolean

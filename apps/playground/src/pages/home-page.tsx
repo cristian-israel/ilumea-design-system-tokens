@@ -7,7 +7,10 @@ export function HomePage() {
         <CardTitle>Playground</CardTitle>
       </CardHeader>
       <CardContent className="grid gap-2 text-body text-muted-foreground">
-        <p>A shell recebe a navegação por props. Troque entre “Só rotas” e “Grupos” na topbar.</p>
+        <p>
+          A shell recebe a navegação por props. Em Sistema → Navegação você troca entre “Só rotas” e
+          “Grupos”.
+        </p>
         <p>
           Itens com permissão que o usuário não tem (`financeiro:ver`, `admin:ver`) somem. `clientes:ver`
           permanece.

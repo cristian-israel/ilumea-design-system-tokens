@@ -1,0 +1,153 @@
+import { create } from 'zustand'
+
+export type FileViewerKind = 'imagem' | 'pdf' | 'outro'
+
+export type FileViewerItem = {
+  id: string
+  name: string
+  /** URL remota ou data URL. Se `blobUrl`/`file` vier, o fetch pode ser pulado. */
+  url?: string
+  blobUrl?: string
+  file?: File
+  kind?: FileViewerKind
+}
+
+export type FileViewerBlob = {
+  blobUrl: string
+  loading: boolean
+  error?: string
+}
+
+export type FileViewerFetchBlob = (item: FileViewerItem) => Promise<Blob>
+
+type FileViewerStore = {
+  isOpen: boolean
+  files: FileViewerItem[]
+  blobs: Record<string, FileViewerBlob>
+  currentIndex: number
+  fetchBlob: FileViewerFetchBlob | null
+  setFetchBlob: (fn: FileViewerFetchBlob | null) => void
+  open: (input: FileViewerItem | FileViewerItem[], initialIndex?: number) => void
+  close: () => void
+  next: () => void
+  prev: () => void
+  setIndex: (index: number) => void
+  fetchFile: (index: number) => Promise<void>
+}
+
+function itemKey(item: FileViewerItem) {
+  return item.id || item.url || item.name
+}
+
+function guessKind(item: FileViewerItem): FileViewerKind {
+  if (item.kind) return item.kind
+  const name = (item.name || item.url || '').toLowerCase()
+  if (/\.(png|jpe?g|gif|webp|svg)(\?|$)/.test(name) || name.startsWith('data:image')) return 'imagem'
+  if (/\.pdf(\?|$)/.test(name) || name.startsWith('data:application\/pdf')) return 'pdf'
+  if (item.file?.type.startsWith('image/')) return 'imagem'
+  if (item.file?.type === 'application/pdf') return 'pdf'
+  return 'outro'
+}
+
+async function defaultFetch(item: FileViewerItem): Promise<Blob> {
+  if (item.file) return item.file
+  if (item.blobUrl) {
+    const res = await fetch(item.blobUrl)
+    if (!res.ok) throw new Error('Falha ao carregar arquivo')
+    return res.blob()
+  }
+  if (!item.url) throw new Error('Arquivo sem URL')
+  const res = await fetch(item.url)
+  if (!res.ok) throw new Error('Falha ao carregar arquivo')
+  return res.blob()
+}
+
+export const useFileViewerStore = create<FileViewerStore>((set, get) => ({
+  isOpen: false,
+  files: [],
+  blobs: {},
+  currentIndex: 0,
+  fetchBlob: null,
+  setFetchBlob: (fn) => set({ fetchBlob: fn }),
+  open: (input, initialIndex = 0) => {
+    const files = (Array.isArray(input) ? input : [input]).map((item) => ({
+      ...item,
+      kind: guessKind(item),
+    }))
+    set({
+      isOpen: true,
+      files,
+      currentIndex: Math.min(Math.max(0, initialIndex), Math.max(0, files.length - 1)),
+      blobs: {},
+    })
+    void get().fetchFile(get().currentIndex)
+  },
+  close: () => {
+    const { blobs } = get()
+    for (const blob of Object.values(blobs)) {
+      if (blob.blobUrl.startsWith('blob:')) URL.revokeObjectURL(blob.blobUrl)
+    }
+    set({ isOpen: false, files: [], blobs: {}, currentIndex: 0 })
+  },
+  next: () => {
+    const { currentIndex, files } = get()
+    if (currentIndex >= files.length - 1) return
+    const nextIndex = currentIndex + 1
+    set({ currentIndex: nextIndex })
+    void get().fetchFile(nextIndex)
+  },
+  prev: () => {
+    const { currentIndex } = get()
+    if (currentIndex <= 0) return
+    const prevIndex = currentIndex - 1
+    set({ currentIndex: prevIndex })
+    void get().fetchFile(prevIndex)
+  },
+  setIndex: (index) => {
+    const { files } = get()
+    if (index < 0 || index >= files.length) return
+    set({ currentIndex: index })
+    void get().fetchFile(index)
+  },
+  fetchFile: async (index) => {
+    const { files, blobs, fetchBlob } = get()
+    const item = files[index]
+    if (!item) return
+    const key = itemKey(item)
+    if (blobs[key]?.blobUrl && !blobs[key]?.loading) return
+
+    if (item.blobUrl) {
+      set((state) => ({
+        blobs: { ...state.blobs, [key]: { blobUrl: item.blobUrl!, loading: false } },
+      }))
+      return
+    }
+
+    set((state) => ({
+      blobs: { ...state.blobs, [key]: { blobUrl: '', loading: true } },
+    }))
+
+    try {
+      const blob = await (fetchBlob ?? defaultFetch)(item)
+      const blobUrl = URL.createObjectURL(blob)
+      set((state) => ({
+        blobs: { ...state.blobs, [key]: { blobUrl, loading: false } },
+      }))
+    } catch (error) {
+      set((state) => ({
+        blobs: {
+          ...state.blobs,
+          [key]: {
+            blobUrl: '',
+            loading: false,
+            error: error instanceof Error ? error.message : 'Falha ao carregar',
+          },
+        },
+      }))
+    }
+  },
+}))
+
+export function useOpenFileViewer() {
+  return useFileViewerStore((state) => state.open)
+}

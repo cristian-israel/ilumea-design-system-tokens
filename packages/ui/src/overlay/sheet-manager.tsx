@@ -5,7 +5,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '../components/sheet'
-import { useUIStore } from './store'
+import { runOverlayRedirect, useUIStore } from './store'
 
 export function SheetManager() {
   const sheets = useUIStore((state) => state.sheets)
@@ -21,6 +21,7 @@ export function SheetManager() {
             if (open || sheet.preventDismiss) return
             sheet.onClose?.()
             closeSheet(sheet.id)
+            runOverlayRedirect(sheet.redirectOnClose)
           }}
         >
           <SheetContent
