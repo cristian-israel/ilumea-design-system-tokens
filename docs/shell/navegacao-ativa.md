@@ -18,9 +18,9 @@ Helpers: `collectNavHrefs`, exportados de `@ilumea/app-kit`.
 
 ## Visual da rota ativa
 
-- **Rota (folha de topo):** `bg-sidebar-primary` / `sidebar-primary-foreground` (fill mais escuro/forte).
-- **Subrota (folha aninhada):** `bg-sidebar-accent` / `sidebar-accent-foreground` (fill mais claro).
+- **Rota / subrota ativa (folha):** `bg-sidebar-primary` / `sidebar-primary-foreground` (destaque principal).
+- **Rota pai (ramo com filho ativo):** `bg-sidebar-accent` / `sidebar-accent-foreground` (destaque secundário) + `font-medium`; permanece expandida automaticamente, inclusive ao recarregar a página.
+- **Sidebar recolhida (`--sidebar-width-collapsed`):** ícone da rota folha ativa usa `bg-sidebar-primary` e o ícone do pai com subrota ativa aparece destacado com `bg-sidebar-accent`.
 - Inativa: `hover:bg-sidebar-accent`.
-- Ramo (pai): só `font-medium` — sem fill, para não parecer “slider” com a subrota.
 
 No escuro, `--sidebar-primary` é superfície elevada (não alias da primary clara).

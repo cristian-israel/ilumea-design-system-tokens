@@ -16,10 +16,12 @@ export function SidebarBrand({
   brandName,
   brandLogo,
   headerMenu,
+  collapsed = false,
 }: {
   brandName: string
   brandLogo?: ReactNode
   headerMenu?: ShellHeaderMenuItem[]
+  collapsed?: boolean
 }) {
   const mark =
     brandLogo ?? (
@@ -28,7 +30,9 @@ export function SidebarBrand({
       </span>
     )
 
-  const body = (
+  const body = collapsed ? (
+    mark
+  ) : (
     <>
       {mark}
       <div className="grid min-w-0 flex-1 text-left text-caption leading-tight">
@@ -42,27 +46,34 @@ export function SidebarBrand({
 
   if (!headerMenu?.length) {
     return (
-      <div className="flex h-14 shrink-0 items-center gap-2 px-3">
+      <div
+        className={cn(
+          'flex h-14 shrink-0 items-center',
+          collapsed ? 'justify-center px-2' : 'gap-2 px-3',
+        )}
+      >
         {body}
       </div>
     )
   }
 
   return (
-    <div className="flex h-14 shrink-0 items-center px-2">
+    <div className="flex h-14 shrink-0 items-center justify-center px-2">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
+            aria-label={collapsed ? brandName : undefined}
             className={cn(
-              'flex h-12 w-full items-center gap-2 rounded-md px-2 text-left outline-none',
+              'flex h-12 items-center rounded-md text-left outline-none',
+              collapsed ? 'w-12 justify-center' : 'w-full gap-2 px-2',
               'hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring',
             )}
           >
             {body}
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-56">
+        <DropdownMenuContent side={collapsed ? 'right' : 'bottom'} align="start" className="w-56">
           {headerMenu.map((item) => (
             <DropdownMenuItem key={item.id} onSelect={item.onSelect}>
               {item.label}
@@ -82,6 +93,7 @@ export function SidebarUserFooter({
   userMenu,
   onLogout,
   logoutPlacement = 'menu',
+  collapsed = false,
 }: {
   title: string
   subtitle?: string
@@ -90,6 +102,7 @@ export function SidebarUserFooter({
   userMenu?: ShellUserMenuItem[]
   onLogout?: () => void
   logoutPlacement?: LogoutPlacement
+  collapsed?: boolean
 }) {
   const avatar = photoUrl ? (
     <img src={photoUrl} alt="" className="size-8 shrink-0 rounded-lg object-cover" />
@@ -109,18 +122,24 @@ export function SidebarUserFooter({
   const trigger = (
     <button
       type="button"
+      aria-label={collapsed ? title : undefined}
       className={cn(
-        'flex w-full items-center gap-2 rounded-md p-2 text-left outline-none',
+        'flex items-center rounded-md text-left outline-none',
+        collapsed ? 'mx-auto justify-center p-1.5' : 'w-full gap-2 p-2',
         'hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring',
       )}
     >
       {avatar}
-      <div className="grid min-w-0 flex-1 text-left text-caption leading-tight">
-        <span className="truncate font-medium text-sidebar-foreground">{title}</span>
-        {subtitle ? <span className="truncate text-muted-foreground">{subtitle}</span> : null}
-      </div>
-      {menuItems.length ? (
-        <ChevronsUpDown className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden />
+      {!collapsed ? (
+        <>
+          <div className="grid min-w-0 flex-1 text-left text-caption leading-tight">
+            <span className="truncate font-medium text-sidebar-foreground">{title}</span>
+            {subtitle ? <span className="truncate text-muted-foreground">{subtitle}</span> : null}
+          </div>
+          {menuItems.length ? (
+            <ChevronsUpDown className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden />
+          ) : null}
+        </>
       ) : null}
     </button>
   )
@@ -130,7 +149,7 @@ export function SidebarUserFooter({
       {menuItems.length ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="end" className="w-56">
+          <DropdownMenuContent side={collapsed ? 'right' : 'top'} align="end" className="w-56">
             <div className="flex items-center gap-2 px-2 py-1.5 text-caption">
               {avatar}
               <div className="grid min-w-0 flex-1 leading-tight">
@@ -161,12 +180,13 @@ export function SidebarUserFooter({
       {logoutPlacement === 'footer' && onLogout ? (
         <Button
           variant="ghost"
-          className="mt-1 w-full justify-start"
+          size={collapsed ? 'icon' : undefined}
+          className={cn('mt-1', collapsed ? 'mx-auto flex' : 'w-full justify-start')}
           aria-label="Sair"
           onClick={onLogout}
         >
           <LogOut className="size-4" />
-          Sair
+          {!collapsed ? 'Sair' : null}
         </Button>
       ) : null}
     </div>

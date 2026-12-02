@@ -1,4 +1,16 @@
-import { Badge, Button, Input, useDebouncedValue } from '@ilumea/ui'
+import {
+  Badge,
+  Button,
+  Input,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+  useDebouncedValue,
+} from '@ilumea/ui'
 import { ChevronDown, Star } from 'lucide-react'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 
@@ -13,8 +25,8 @@ function NavBadge({
   tone,
 }: {
   value?: string | number
-  /** Contraste do badge conforme o fill da folha ativa. */
-  tone?: 'route' | 'subroute'
+  /** Contraste do badge conforme o fill do item ativo. */
+  tone?: 'primary' | 'accent'
 }) {
   if (value == null || value === '') return null
   return (
@@ -22,10 +34,10 @@ function NavBadge({
       variant={tone ? 'outline' : 'secondary'}
       className={cn(
         'ml-auto h-4 shrink-0 px-1.5 text-caption leading-none',
-        tone === 'route' &&
+        tone === 'primary' &&
           'border-sidebar-primary-foreground/35 bg-transparent text-sidebar-primary-foreground',
-        tone === 'subroute' &&
-          'border-sidebar-accent-foreground/25 bg-transparent text-sidebar-accent-foreground dark:border-sidebar-primary-foreground/35 dark:text-sidebar-primary-foreground',
+        tone === 'accent' &&
+          'border-sidebar-accent-foreground/25 bg-transparent text-sidebar-accent-foreground',
       )}
     >
       {value}
@@ -68,7 +80,6 @@ function LeafLink({
   favorite,
   onToggleFavorite,
   navHrefs,
-  nested = false,
 }: {
   item: NavItem
   currentPath: string
@@ -76,24 +87,19 @@ function LeafLink({
   favorite?: boolean
   onToggleFavorite?: () => void
   navHrefs: readonly string[]
-  /** Subrota: fill claro; rota de topo: fill escuro/forte. */
-  nested?: boolean
 }) {
   if (!item.href) return null
   const active = isNavHrefActive(currentPath, item.href, navHrefs)
   const Icon = item.icon
-  /* Claro: subrota = accent (claro); dark: mesma força da rota (primary). */
-  const tone = active ? (nested ? 'subroute' : 'route') : undefined
+  const tone = active ? 'primary' : undefined
 
   return (
     <div
+      data-active={active ? 'true' : undefined}
       className={cn(
         'group flex items-center gap-0.5 rounded-md',
-        active &&
-          nested &&
-          'bg-sidebar-accent text-sidebar-accent-foreground dark:bg-sidebar-primary dark:text-sidebar-primary-foreground',
-        active && !nested && 'bg-sidebar-primary text-sidebar-primary-foreground',
-        !active && 'text-sidebar-foreground hover:bg-sidebar-accent',
+        active && 'bg-sidebar-primary text-sidebar-primary-foreground',
+        !active && 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
       )}
     >
       <Button
@@ -102,12 +108,10 @@ function LeafLink({
         size="sm"
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-caption hover:bg-transparent focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
+          'h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-caption hover:bg-transparent active:bg-transparent focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
           active &&
-            nested &&
-            'font-medium text-sidebar-accent-foreground hover:text-sidebar-accent-foreground dark:text-sidebar-primary-foreground dark:hover:text-sidebar-primary-foreground',
-          active && !nested && 'font-medium text-sidebar-primary-foreground hover:text-sidebar-primary-foreground',
-          !active && 'text-sidebar-foreground',
+            'font-medium text-sidebar-primary-foreground hover:text-sidebar-primary-foreground',
+          !active && 'text-sidebar-foreground hover:text-sidebar-accent-foreground',
         )}
         onClick={() => onNavigate(item.href!)}
       >
@@ -127,9 +131,7 @@ function LeafLink({
             onToggle={onToggleFavorite}
             className={
               active
-                ? nested
-                  ? 'text-sidebar-accent-foreground hover:text-sidebar-accent-foreground dark:text-sidebar-primary-foreground dark:hover:text-sidebar-primary-foreground'
-                  : 'text-sidebar-primary-foreground hover:text-sidebar-primary-foreground'
+                ? 'text-sidebar-primary-foreground hover:text-sidebar-primary-foreground'
                 : undefined
             }
           />
@@ -171,17 +173,19 @@ function BranchItem({
         type="button"
         variant="ghost"
         size="sm"
+        data-active={active ? 'true' : undefined}
         className={cn(
-          'h-8 w-full justify-start gap-2 px-2 text-caption text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
-          /* Pai sem fill — evita “slider” com a subrota ativa. */
-          active && 'font-medium text-sidebar-foreground',
+          'h-8 w-full justify-start gap-2 px-2 text-caption focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
+          active
+            ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent'
+            : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent',
         )}
         aria-expanded={expanded}
         onClick={onToggle}
       >
         {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
         <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
-        <NavBadge value={item.badge} />
+        <NavBadge value={item.badge} tone={active ? 'accent' : undefined} />
         <ChevronDown
           className={cn(
             'size-3 shrink-0 transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)]',
@@ -201,7 +205,6 @@ function BranchItem({
               onToggleFavorite={onToggleFavorite}
               forceOpen={forceOpen}
               navHrefs={navHrefs}
-              nested
             />
           ))}
         </div>
@@ -218,7 +221,6 @@ function NavItemNode({
   onToggleFavorite,
   forceOpen,
   navHrefs,
-  nested = false,
 }: {
   item: NavItem
   currentPath: string
@@ -227,14 +229,13 @@ function NavItemNode({
   onToggleFavorite: (id: string) => void
   forceOpen?: boolean
   navHrefs: readonly string[]
-  nested?: boolean
 }) {
   const branchActive = itemOrChildActive(item, currentPath, navHrefs)
   const [open, setOpen] = useState(forceOpen || branchActive)
 
   useEffect(() => {
     if (forceOpen || branchActive) setOpen(true)
-  }, [forceOpen, branchActive])
+  }, [forceOpen, branchActive, currentPath])
 
   if (item.children?.length) {
     return (
@@ -260,7 +261,6 @@ function NavItemNode({
       favorite={favoriteIds.includes(item.id)}
       onToggleFavorite={() => onToggleFavorite(item.id)}
       navHrefs={navHrefs}
-      nested={nested}
     />
   )
 }
@@ -282,8 +282,16 @@ function NavGroupBlock({
   forceOpen?: boolean
   navHrefs: readonly string[]
 }) {
+  const groupActive = useMemo(
+    () => group.items.some((item) => itemOrChildActive(item, currentPath, navHrefs)),
+    [group.items, currentPath, navHrefs],
+  )
   const [open, setOpen] = useState(true)
   const expanded = forceOpen || open
+
+  useEffect(() => {
+    if (forceOpen || groupActive) setOpen(true)
+  }, [forceOpen, groupActive, currentPath])
 
   return (
     <div className="grid gap-1">
@@ -317,16 +325,117 @@ function NavGroupBlock({
   )
 }
 
+function CollapsedNavItem({
+  item,
+  currentPath,
+  onNavigate,
+  navHrefs,
+}: {
+  item: NavItem
+  currentPath: string
+  onNavigate: (href: string) => void
+  navHrefs: readonly string[]
+}) {
+  const [popoverOpen, setPopoverOpen] = useState(false)
+  const Icon = item.icon
+  const iconContent = Icon ? (
+    <Icon className="size-4 shrink-0" />
+  ) : (
+    <span className="text-caption font-medium">{item.label.slice(0, 1).toUpperCase()}</span>
+  )
+
+  if (item.children?.length) {
+    const active = itemOrChildActive(item, currentPath, navHrefs)
+    return (
+      <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={item.label}
+                aria-expanded={popoverOpen}
+                data-active={active ? 'true' : undefined}
+                className={cn(
+                  'mx-auto focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
+                  active
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent'
+                    : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent',
+                )}
+              >
+                {iconContent}
+              </Button>
+            </PopoverTrigger>
+          </TooltipTrigger>
+          <TooltipContent side="right">{item.label}</TooltipContent>
+        </Tooltip>
+        <PopoverContent side="right" align="start" className="w-48 p-1.5">
+          <div className="flex items-center gap-2 px-2 py-1 text-caption font-medium text-muted-foreground">
+            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+            <NavBadge value={item.badge} />
+          </div>
+          <div className="mt-1 grid gap-0.5">
+            {item.children.map((child) => (
+              <LeafLink
+                key={child.id}
+                item={child}
+                currentPath={currentPath}
+                onNavigate={(href) => {
+                  onNavigate(href)
+                  setPopoverOpen(false)
+                }}
+                navHrefs={navHrefs}
+              />
+            ))}
+          </div>
+        </PopoverContent>
+      </Popover>
+    )
+  }
+
+  if (!item.href) return null
+  const active = isNavHrefActive(currentPath, item.href, navHrefs)
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={item.label}
+          aria-current={active ? 'page' : undefined}
+          data-active={active ? 'true' : undefined}
+          className={cn(
+            'mx-auto focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
+            active
+              ? 'bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground active:bg-sidebar-primary'
+              : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent',
+          )}
+          onClick={() => onNavigate(item.href!)}
+        >
+          {iconContent}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="right">{item.label}</TooltipContent>
+    </Tooltip>
+  )
+}
+
 export function SidebarNav({
   groups,
   currentPath,
   onNavigate,
   favoritesStore,
+  collapsed = false,
 }: {
   groups: NavGroup[]
   currentPath: string
   onNavigate: (href: string) => void
   favoritesStore?: FavoritesStore
+  collapsed?: boolean
 }) {
   const [query, setQuery] = useState('')
   const debouncedQuery = useDebouncedValue(query)
@@ -344,6 +453,37 @@ export function SidebarNav({
     [groups, debouncedQuery],
   )
   const searching = debouncedQuery.trim().length > 0
+
+  if (collapsed) {
+    return (
+      <TooltipProvider delayDuration={150}>
+        <nav
+          aria-label="Navegação principal"
+          className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto px-2 py-2"
+        >
+          {groups.map((group, index) => (
+            <div
+              key={group.id}
+              className={cn(
+                'grid w-full justify-items-center gap-1',
+                index > 0 && 'border-t border-sidebar-border pt-3',
+              )}
+            >
+              {group.items.map((item) => (
+                <CollapsedNavItem
+                  key={item.id}
+                  item={item}
+                  currentPath={currentPath}
+                  onNavigate={onNavigate}
+                  navHrefs={navHrefs}
+                />
+              ))}
+            </div>
+          ))}
+        </nav>
+      </TooltipProvider>
+    )
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 px-2 py-2">

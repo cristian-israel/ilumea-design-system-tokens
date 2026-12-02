@@ -30,6 +30,7 @@ function SidebarPanel({
   userMenu,
   onLogout,
   logoutPlacement,
+  collapsed = false,
 }: {
   brandName: string
   brandLogo?: AppShellProps['brandLogo']
@@ -41,11 +42,22 @@ function SidebarPanel({
   userMenu?: AppShellProps['userMenu']
   onLogout?: AppShellProps['onLogout']
   logoutPlacement?: AppShellProps['logoutPlacement']
+  collapsed?: boolean
 }) {
   return (
     <>
-      <SidebarBrand brandName={brandName} brandLogo={brandLogo} headerMenu={headerMenu} />
-      <SidebarNav groups={groups} currentPath={currentPath} onNavigate={onNavigate} />
+      <SidebarBrand
+        brandName={brandName}
+        brandLogo={brandLogo}
+        headerMenu={headerMenu}
+        collapsed={collapsed}
+      />
+      <SidebarNav
+        groups={groups}
+        currentPath={currentPath}
+        onNavigate={onNavigate}
+        collapsed={collapsed}
+      />
       <SidebarUserFooter
         title={user.title}
         subtitle={user.subtitle}
@@ -54,6 +66,7 @@ function SidebarPanel({
         userMenu={userMenu}
         onLogout={onLogout}
         logoutPlacement={logoutPlacement}
+        collapsed={collapsed}
       />
     </>
   )
@@ -97,29 +110,28 @@ export function AppShell({
       <div className="fixed inset-0 flex overflow-hidden overscroll-none bg-background text-foreground">
         {!hideSidebar ? (
           <aside
+            data-collapsed={!sidebarOpen ? 'true' : undefined}
             className={cn(
-              'hidden min-h-0 shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-foreground transition-[width,opacity,margin] duration-[var(--duration-base)] ease-[var(--ease-out)] md:flex',
+              'hidden min-h-0 shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-foreground transition-[width] duration-[var(--duration-base)] ease-[var(--ease-out)] md:flex',
               'md:my-2 md:ml-2 md:rounded-xl md:border md:border-sidebar-border md:shadow-sm',
               sidebarOpen
-                ? 'w-[var(--sidebar-width)] opacity-100'
-                : 'pointer-events-none w-0 overflow-hidden opacity-0 md:ml-0 md:border-0 md:shadow-none',
+                ? 'w-[var(--sidebar-width)]'
+                : 'w-[var(--sidebar-width-collapsed)]',
             )}
-            aria-hidden={!sidebarOpen}
           >
-            {sidebarOpen ? (
-              <SidebarPanel
-                brandName={brandName}
-                brandLogo={brandLogo}
-                headerMenu={headerMenu}
-                groups={groups}
-                currentPath={currentPath}
-                onNavigate={navigate}
-                user={user}
-                userMenu={userMenu}
-                onLogout={onLogout}
-                logoutPlacement={logoutPlacement}
-              />
-            ) : null}
+            <SidebarPanel
+              brandName={brandName}
+              brandLogo={brandLogo}
+              headerMenu={headerMenu}
+              groups={groups}
+              currentPath={currentPath}
+              onNavigate={navigate}
+              user={user}
+              userMenu={userMenu}
+              onLogout={onLogout}
+              logoutPlacement={logoutPlacement}
+              collapsed={!sidebarOpen}
+            />
           </aside>
         ) : null}
 

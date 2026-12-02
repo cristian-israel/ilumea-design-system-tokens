@@ -228,7 +228,7 @@ export function ShellTopbar({
             variant="ghost"
             size="icon"
             className="hidden md:inline-flex"
-            aria-label={sidebarOpen ? 'Fechar menu' : 'Abrir menu'}
+            aria-label={sidebarOpen ? 'Recolher menu' : 'Expandir menu'}
             aria-pressed={sidebarOpen}
             onClick={onToggleSidebar}
           >

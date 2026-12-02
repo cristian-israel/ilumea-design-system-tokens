@@ -12,7 +12,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Paleta do playground. Primary = ação (escala clara). Deep = identidade / nav. */
+/* Paleta do playground. Deep = identidade, ação primária e nav no claro. */
 :root {
   --brand-deep: #1c3753;
   --brand-teal: #5fa8b8;
@@ -21,17 +21,17 @@
   --brand-slate: #8497a9;
   --brand-wash: #f5f6f8;
 
-  /* Ação pastel: mist no claro; hover um passo na escala (steel). */
-  --primary: var(--brand-mist);
-  --primary-hover: var(--brand-steel);
-  /* Subtle precisa contrastar com background (wash sumia em unread). */
-  --primary-subtle: color-mix(in srgb, var(--brand-steel) 28%, var(--brand-mist));
-  --primary-foreground: var(--brand-deep);
-  --primary-ink: var(--brand-slate);
-  --ring: var(--brand-steel);
+  /* Ação primária no claro: deep sólido para contraste >= 3:1 em controles e >= 4.5:1 em texto. */
+  --primary: var(--brand-deep);
+  --primary-hover: color-mix(in srgb, var(--brand-deep) 80%, black);
+  /* Subtle: tinta suave sobre card/popover mantendo texto secundário >= 4.5:1. */
+  --primary-subtle: color-mix(in srgb, var(--brand-deep) 10%, var(--brand-wash));
+  --primary-foreground: var(--brand-wash);
+  --primary-ink: var(--brand-deep);
+  --ring: color-mix(in srgb, var(--brand-deep) 75%, var(--brand-steel));
   --brand: var(--brand-deep);
   --brand-foreground: var(--brand-wash);
-  /* Nav claro: rota = deep; subrota/hover = accent claro. */
+  /* Nav claro: rota/subrota ativa = deep; rota pai / hover = accent claro. */
   --sidebar-primary: var(--brand-deep);
   --sidebar-primary-foreground: var(--brand-wash);
   --sidebar-accent: color-mix(in srgb, var(--brand-deep) 12%, var(--brand-mist));
@@ -48,11 +48,15 @@
   --ring: var(--brand-steel);
   --brand: var(--brand-deep);
   --brand-foreground: var(--brand-wash);
-  /* Folha ativa: eleva com tinta clara da marca (deep escurecia o fill e matava o contraste). */
-  --sidebar-primary: color-mix(in srgb, var(--brand-steel) 30%, oklch(0.42 0.01 260));
-  --sidebar-primary-foreground: var(--brand-mist);
-  --sidebar-accent: color-mix(in srgb, var(--brand-steel) 14%, oklch(0.30 0.01 260));
-  --sidebar-accent-foreground: var(--foreground);
+  /* Sidebar dark: azul escuro derivado do deep, sem base cinza. */
+  --sidebar: color-mix(in srgb, var(--brand-deep) 56%, black);
+  --sidebar-foreground: var(--brand-mist);
+  --sidebar-primary: color-mix(in srgb, var(--brand-deep) 60%, var(--brand-teal));
+  --sidebar-primary-foreground: var(--brand-wash);
+  --sidebar-accent: color-mix(in srgb, var(--brand-deep) 92%, var(--brand-steel));
+  --sidebar-accent-foreground: var(--brand-wash);
+  --sidebar-border: color-mix(in srgb, var(--brand-deep) 74%, var(--brand-steel));
+  --sidebar-ring: color-mix(in srgb, var(--brand-teal) 60%, var(--brand-steel));
 }
 
 ::selection {

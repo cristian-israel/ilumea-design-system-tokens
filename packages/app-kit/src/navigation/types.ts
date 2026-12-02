@@ -89,7 +89,7 @@ export type AppShellProps = {
   /** Opcional. Sem prop, a caixa de entrada some. */
   inbox?: ShellTopbarList
 
-  /** Sidebar aberta no desktop. Fechada some por completo. */
+  /** Sidebar expandida no desktop. Recolhida vira trilho de ícones (`--sidebar-width-collapsed`). */
   defaultSidebarOpen?: boolean
   hideSidebar?: boolean
 }
