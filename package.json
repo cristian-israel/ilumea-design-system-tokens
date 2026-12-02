@@ -1,0 +1,10 @@
+{
+  "name": "ilumea-ui",
+  "private": true,
+  "packageManager": "pnpm@11.22.0",
+  "scripts": {
+    "dev": "pnpm --filter @ilumea/playground dev",
+    "build": "pnpm --filter @ilumea/ui build && pnpm --filter @ilumea/app-kit build",
+    "pack:check": "pnpm --filter @ilumea/tokens --filter @ilumea/ui --filter @ilumea/app-kit exec pnpm pack --dry-run"
+  }
+}

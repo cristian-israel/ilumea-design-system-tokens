@@ -1,0 +1,170 @@
+/*
+ * Tokens da Ilumea. Ponto de partida da v4, em oklch.
+ * Status não mudam por projeto. Cor principal: importar theme.css depois.
+ */
+
+:root {
+  color-scheme: light;
+  --font-sans: "Public Sans", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+
+  --gray-50: oklch(0.975 0.004 260);
+  --gray-100: oklch(0.95 0.005 260);
+  --gray-200: oklch(0.91 0.006 260);
+  --gray-300: oklch(0.84 0.008 260);
+  --gray-400: oklch(0.7 0.012 260);
+  --gray-500: oklch(0.58 0.014 260);
+  --gray-600: oklch(0.47 0.014 260);
+  --gray-700: oklch(0.37 0.014 260);
+  --gray-800: oklch(0.28 0.014 260);
+  --gray-900: oklch(0.22 0.012 260);
+  --gray-950: oklch(0.18 0.01 260);
+
+  --text-caption-size: 0.75rem;
+  --text-caption-leading: 1rem;
+  --text-label-size: 0.8125rem;
+  --text-label-leading: 1.125rem;
+  --text-body-size: 0.875rem;
+  --text-body-leading: 1.25rem;
+  --text-title-size: 1.25rem;
+  --text-title-leading: 1.625rem;
+  --text-display-size: 1.875rem;
+  --text-display-leading: 2.25rem;
+
+  --radius: 0.625rem;
+  --shadow-sm: 0 1px 2px oklch(0.21 0.01 260 / 0.06);
+  --shadow-md: 0 4px 12px oklch(0.21 0.01 260 / 0.08);
+  --shadow-lg: 0 12px 32px oklch(0.21 0.01 260 / 0.14);
+  /* Controles: xs = chrome denso (header de tabela); sm/md/lg = botão/input */
+  --control-xs: 1.5rem;
+  --control-sm: 2rem;
+  --control-md: 2.5rem;
+  --control-lg: 3rem;
+  /* Ícones: glifo padrão em botões e chrome */
+  --icon-xs: 0.75rem;
+  --icon-sm: 0.875rem;
+  --icon-md: 1rem;
+  --icon-lg: 1.25rem;
+  --sidebar-width: 16rem;
+  --sidebar-width-collapsed: 4rem;
+  --topbar-height: 3.5rem;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --background: var(--gray-50);
+  --foreground: var(--gray-900);
+  --card: oklch(0.99 0.002 260);
+  --card-foreground: var(--gray-900);
+  --popover: oklch(0.99 0.002 260);
+  --popover-foreground: var(--gray-900);
+  --muted: var(--gray-100);
+  --muted-foreground: var(--gray-600);
+  --border: var(--gray-200);
+  --input: var(--gray-200);
+
+  --primary: var(--gray-800);
+  --primary-hover: var(--gray-900);
+  --primary-subtle: var(--gray-100);
+  --primary-foreground: var(--gray-50);
+  --ring: var(--gray-500);
+  --brand: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+
+  --secondary: var(--gray-100);
+  --secondary-foreground: var(--gray-900);
+  --accent: var(--gray-100);
+  --accent-foreground: var(--gray-900);
+
+  --success: oklch(0.55 0.1 162);
+  --success-foreground: oklch(0.98 0.01 162);
+  --success-subtle: oklch(0.95 0.03 162);
+  --success-subtle-foreground: oklch(0.38 0.07 162);
+  --destructive: oklch(0.55 0.16 25);
+  --destructive-foreground: oklch(0.98 0.01 25);
+  --destructive-subtle: oklch(0.96 0.02 25);
+  --destructive-subtle-foreground: oklch(0.42 0.13 25);
+  --warning: oklch(0.62 0.12 75);
+  --warning-foreground: oklch(0.25 0.04 75);
+  --warning-subtle: oklch(0.96 0.03 88);
+  --warning-subtle-foreground: oklch(0.4 0.08 70);
+  --info: oklch(0.52 0.1 252);
+  --info-foreground: oklch(0.98 0.01 252);
+  --info-subtle: oklch(0.95 0.02 252);
+  --info-subtle-foreground: oklch(0.38 0.08 252);
+
+  --chart-1: oklch(0.5 0.08 250);
+  --chart-2: oklch(0.52 0.08 175);
+  --chart-3: oklch(0.58 0.1 78);
+  --chart-4: oklch(0.52 0.08 310);
+  --chart-5: oklch(0.55 0.09 25);
+
+  --sidebar: var(--gray-100);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--gray-200);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.19 0.008 260);
+  --foreground: oklch(0.94 0.006 260);
+  --card: oklch(0.23 0.008 260);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.23 0.008 260);
+  --popover-foreground: var(--foreground);
+  --muted: oklch(0.27 0.008 260);
+  --muted-foreground: oklch(0.76 0.012 260);
+  --border: oklch(0.32 0.008 260);
+  --input: oklch(0.32 0.008 260);
+
+  --primary: oklch(0.94 0.006 260);
+  --primary-hover: oklch(0.88 0.006 260);
+  --primary-subtle: oklch(0.3 0.01 260);
+  --primary-foreground: oklch(0.19 0.008 260);
+  --ring: oklch(0.76 0.012 260);
+  --brand: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+
+  --secondary: oklch(0.27 0.008 260);
+  --secondary-foreground: var(--foreground);
+  --accent: oklch(0.3 0.01 260);
+  --accent-foreground: var(--foreground);
+
+  --success: oklch(0.74 0.11 162);
+  --success-foreground: oklch(0.18 0.03 162);
+  --success-subtle: oklch(0.28 0.04 162);
+  --success-subtle-foreground: oklch(0.86 0.06 162);
+  --destructive: oklch(0.72 0.14 25);
+  --destructive-foreground: oklch(0.18 0.03 25);
+  --destructive-subtle: oklch(0.3 0.05 25);
+  --destructive-subtle-foreground: oklch(0.88 0.05 25);
+  --warning: oklch(0.8 0.12 82);
+  --warning-foreground: oklch(0.22 0.04 75);
+  --warning-subtle: oklch(0.3 0.04 80);
+  --warning-subtle-foreground: oklch(0.9 0.05 85);
+  --info: oklch(0.75 0.08 252);
+  --info-foreground: oklch(0.18 0.03 252);
+  --info-subtle: oklch(0.28 0.04 252);
+  --info-subtle-foreground: oklch(0.88 0.04 252);
+
+  --chart-1: oklch(0.75 0.08 250);
+  --chart-2: oklch(0.76 0.08 175);
+  --chart-3: oklch(0.8 0.1 82);
+  --chart-4: oklch(0.75 0.08 310);
+  --chart-5: oklch(0.74 0.09 25);
+
+  --sidebar: oklch(0.22 0.008 260);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.28 0.01 260);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}

@@ -1,0 +1,419 @@
+import {
+  type ColumnDef,
+  type ColumnFiltersState,
+  type RowSelectionState,
+  type SortingState,
+  type VisibilityState,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
+} from '@tanstack/react-table'
+import {
+  Button,
+  Checkbox,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  EmptyState,
+  Input,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  usePreferencesStore,
+} from '@ilumea/ui'
+import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Filter, MoreHorizontal } from 'lucide-react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+
+import { cn } from '../lib/cn'
+import { browserStorage, readTableState, writeTableState } from './storage'
+import { dataTableIconClassName, DataTableToolbarActions } from './toolbar'
+import type { ColumnConfig, DataTableProps, Density, PageSizeMode } from './types'
+
+const pageSizes: PageSizeMode[] = ['dynamic', 10, 25, 50, 100]
+const rowHeight: Record<Density, number> = { comfortable: 44, compact: 32 }
+
+function cellText(value: unknown) {
+  if (value == null) return ''
+  if (value instanceof Date) return value.toLocaleDateString('pt-BR')
+  return String(value)
+}
+
+export function DataTable<T extends object>({
+  tableId,
+  columns,
+  data,
+  isLoading,
+  error,
+  emptyState,
+  preencherAltura,
+  enableSelection,
+  idKey = 'id',
+  storage,
+  toolbarActions,
+  dependencies,
+}: DataTableProps<T>) {
+  const store = useMemo(() => storage ?? browserStorage(), [storage])
+  const saved = useMemo(() => readTableState(store, tableId), [store, tableId])
+  const [sorting, setSorting] = useState<SortingState>(saved.sorting)
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(saved.columnVisibility)
+  const [globalFilter, setGlobalFilter] = useState(saved.globalFilter)
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(saved.columnFilters)
+  const [pageSizeMode, setPageSizeMode] = useState<PageSizeMode>(saved.pageSizeMode)
+  const [density, setDensity] = useState<Density>(saved.density)
+  const [pageIndex, setPageIndex] = useState(0)
+  const [pageSize, setPageSize] = useState<number>(pageSizeMode === 'dynamic' ? 10 : pageSizeMode)
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const tableGridLines = usePreferencesStore((state) => state.preferences.tableGridLines)
+
+  useEffect(() => {
+    writeTableState(store, tableId, {
+      sorting,
+      columnVisibility,
+      globalFilter,
+      columnFilters,
+      pageSizeMode,
+      density,
+    })
+  }, [store, tableId, sorting, columnVisibility, globalFilter, columnFilters, pageSizeMode, density])
+
+  useLayoutEffect(() => {
+    // Dinâmico só com altura travada. Sem preencherAltura o miolo cresce com as
+    // linhas e o ResizeObserver entra em loop e estoura a mesa operacional.
+    if (!preencherAltura) {
+      setPageSize(pageSizeMode === 'dynamic' ? 10 : pageSizeMode)
+      return
+    }
+    if (pageSizeMode !== 'dynamic') {
+      setPageSize(pageSizeMode)
+      return
+    }
+    const node = scrollRef.current
+    if (!node) return
+    const measure = () => {
+      const next = Math.max(1, Math.floor(node.clientHeight / rowHeight[density]))
+      setPageSize(next)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [pageSizeMode, density, isLoading, data.length, preencherAltura])
+
+  const columnDefs = useMemo<ColumnDef<T>[]>(() => {
+    const defs: ColumnDef<T>[] = columns.map((column) => ({
+      id: column.accessorKey,
+      accessorFn: (row) => (row as Record<string, unknown>)[column.accessorKey],
+      header: column.title,
+      enableSorting: column.type !== 'action' && !column.disableSorting,
+      enableColumnFilter: column.type !== 'action' && !column.disableFilter,
+      enableHiding: column.type !== 'action',
+      cell: ({ row, getValue }) => {
+        if (column.type === 'action') {
+          return (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon-sm" aria-label="Ações">
+                  <MoreHorizontal className={dataTableIconClassName} aria-hidden />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {(column.actions ?? []).map((action) => (
+                  <DropdownMenuItem key={action.title} onSelect={() => action.onClick(row.original)}>
+                    {action.title}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )
+        }
+        const value = getValue()
+        return column.onRenderCell ? column.onRenderCell(value, row.original) : cellText(value)
+      },
+      filterFn: (row, id, filterValue: string) =>
+        cellText(row.getValue(id)).toLowerCase().includes(String(filterValue).toLowerCase()),
+    }))
+
+    if (enableSelection) {
+      defs.unshift({
+        id: '_selecao',
+        enableSorting: false,
+        enableHiding: false,
+        header: ({ table }) => (
+          <Checkbox
+            checked={table.getIsAllPageRowsSelected()}
+            onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked === true)}
+            aria-label="Selecionar página"
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(checked) => row.toggleSelected(checked === true)}
+            aria-label="Selecionar linha"
+          />
+        ),
+      })
+    }
+
+    return defs
+  }, [columns, enableSelection])
+
+  const table = useReactTable({
+    data,
+    columns: columnDefs,
+    state: {
+      sorting,
+      columnVisibility,
+      globalFilter,
+      columnFilters,
+      rowSelection,
+      pagination: { pageIndex, pageSize },
+    },
+    onSortingChange: setSorting,
+    onColumnVisibilityChange: setColumnVisibility,
+    onGlobalFilterChange: setGlobalFilter,
+    onColumnFiltersChange: setColumnFilters,
+    onRowSelectionChange: setRowSelection,
+    onPaginationChange: (updater) => {
+      const next = typeof updater === 'function' ? updater({ pageIndex, pageSize }) : updater
+      setPageIndex(next.pageIndex)
+      setPageSize(next.pageSize)
+    },
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getRowId: (row, index) => String((row as Record<string, unknown>)[idKey] ?? index),
+    globalFilterFn: (row, _columnId, filterValue: string) => {
+      const haystack = row.getVisibleCells().map((cell) => cellText(cell.getValue())).join(' ')
+      return haystack.toLowerCase().includes(String(filterValue).toLowerCase())
+    },
+  })
+
+  const rows = table.getRowModel().rows
+  const pad = density === 'compact' ? 'py-1' : 'py-2.5'
+  const colCount = table.getVisibleLeafColumns().length
+
+  return (
+    <div className={preencherAltura ? 'flex h-full min-h-0 flex-col gap-3' : 'flex flex-col gap-3'}>
+      <div className="flex min-h-control-sm flex-wrap items-center gap-2">
+        <Input
+          value={globalFilter}
+          onChange={(event) => {
+            setGlobalFilter(event.target.value)
+            setPageIndex(0)
+          }}
+          placeholder="Buscar"
+          className="h-control-sm max-w-xs text-caption"
+        />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm">
+              <Columns3 className={dataTableIconClassName} aria-hidden />
+              Colunas
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            {table
+              .getAllLeafColumns()
+              .filter((column) => column.getCanHide())
+              .map((column) => (
+                <DropdownMenuItem key={column.id} onSelect={(event) => event.preventDefault()}>
+                  <Checkbox
+                    checked={column.getIsVisible()}
+                    onCheckedChange={(checked) => column.toggleVisibility(checked === true)}
+                  />
+                  {String(column.columnDef.header)}
+                </DropdownMenuItem>
+              ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setDensity((current) => (current === 'comfortable' ? 'compact' : 'comfortable'))}
+        >
+          {density === 'comfortable' ? 'Compacta' : 'Confortável'}
+        </Button>
+        <DataTableToolbarActions actions={toolbarActions} dependencies={dependencies} />
+      </div>
+
+      <div
+        ref={scrollRef}
+        className={
+          preencherAltura
+            ? 'min-h-0 flex-1 overflow-auto overscroll-contain rounded-lg border border-border'
+            : 'overflow-x-auto rounded-lg border border-border'
+        }
+      >
+        <Table
+          className={cn(
+            tableGridLines
+              ? '[&_tr]:border-0 [&_th]:border [&_td]:border [&_th]:border-border [&_td]:border-border'
+              : '[&_tr]:border-transparent [&_th]:border-0 [&_td]:border-0',
+          )}
+        >
+          <TableHeader className="sticky top-0 z-10 bg-muted/50 backdrop-blur-sm">
+            {table.getHeaderGroups().map((group) => (
+              <TableRow key={group.id}>
+                {group.headers.map((header) => {
+                  const column = columns.find((item) => item.accessorKey === header.column.id)
+                  return (
+                    <TableHead key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <div className="flex min-h-control-xs items-center gap-0.5">
+                          {header.column.getCanSort() ? (
+                            <button
+                              type="button"
+                              className="inline-flex h-control-xs max-w-full items-center gap-1 rounded-md px-1 text-label text-muted-foreground hover:bg-muted hover:text-foreground"
+                              onClick={header.column.getToggleSortingHandler()}
+                            >
+                              <span className="truncate">
+                                {flexRender(header.column.columnDef.header, header.getContext())}
+                              </span>
+                              {header.column.getIsSorted() === 'asc' ? (
+                                <ArrowUp className={cn(dataTableIconClassName, 'shrink-0')} aria-hidden />
+                              ) : header.column.getIsSorted() === 'desc' ? (
+                                <ArrowDown className={cn(dataTableIconClassName, 'shrink-0')} aria-hidden />
+                              ) : (
+                                <ArrowUpDown
+                                  className={cn(dataTableIconClassName, 'shrink-0 opacity-60')}
+                                  aria-hidden
+                                />
+                              )}
+                            </button>
+                          ) : (
+                            <span className="truncate px-1 text-label">
+                              {flexRender(header.column.columnDef.header, header.getContext())}
+                            </span>
+                          )}
+                          {header.column.getCanFilter() && column ? (
+                            <Popover>
+                              <PopoverTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  aria-label={`Filtrar ${column.title}`}
+                                  className={header.column.getIsFiltered() ? 'text-foreground' : 'text-muted-foreground'}
+                                >
+                                  <Filter className={dataTableIconClassName} aria-hidden />
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent>
+                                <Input
+                                  value={(header.column.getFilterValue() as string) ?? ''}
+                                  onChange={(event) => {
+                                    header.column.setFilterValue(event.target.value)
+                                    setPageIndex(0)
+                                  }}
+                                  placeholder={column.title}
+                                  className="h-control-sm text-caption"
+                                />
+                              </PopoverContent>
+                            </Popover>
+                          ) : null}
+                        </div>
+                      )}
+                    </TableHead>
+                  )
+                })}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              Array.from({ length: 6 }, (_, index) => (
+                <TableRow key={index}>
+                  {table.getVisibleLeafColumns().map((column) => (
+                    <TableCell key={column.id}>
+                      <Skeleton className="h-4 w-full" />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : error ? (
+              <TableRow>
+                <TableCell colSpan={colCount}>
+                  <EmptyState title="Não foi possível carregar" description={error} />
+                </TableCell>
+              </TableRow>
+            ) : rows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={colCount}>
+                  {typeof emptyState === 'string' || emptyState == null ? (
+                    <EmptyState
+                      title={typeof emptyState === 'string' ? emptyState : 'Nenhum registro'}
+                      description="Ajuste os filtros ou recarregue a lista."
+                    />
+                  ) : (
+                    emptyState
+                  )}
+                </TableCell>
+              </TableRow>
+            ) : (
+              rows.map((row) => (
+                <TableRow key={row.id} data-state={row.getIsSelected() ? 'selected' : undefined}>
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id} className={pad}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-muted-foreground">
+        <span>
+          {table.getFilteredRowModel().rows.length} linhas
+          {enableSelection ? ` · ${Object.keys(rowSelection).length} selecionadas` : ''}
+        </span>
+        <div className="flex items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm">
+                {pageSizeMode === 'dynamic' ? 'Dinâmico' : `${pageSizeMode} / página`}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              {pageSizes.map((size) => (
+                <DropdownMenuItem
+                  key={String(size)}
+                  onSelect={() => {
+                    setPageSizeMode(size)
+                    setPageIndex(0)
+                  }}
+                >
+                  {size === 'dynamic' ? 'Dinâmico' : String(size)}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button variant="outline" size="sm" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>
+            Anterior
+          </Button>
+          <span>
+            {table.getState().pagination.pageIndex + 1} / {Math.max(table.getPageCount(), 1)}
+          </span>
+          <Button variant="outline" size="sm" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}>
+            Próxima
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}

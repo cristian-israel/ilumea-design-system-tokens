@@ -1,0 +1,90 @@
+import type { NavGroup } from '@ilumea/app-kit'
+import {
+  Building2,
+  ClipboardList,
+  FileText,
+  Home,
+  Settings,
+  SlidersHorizontal,
+  Users,
+  Wrench,
+} from 'lucide-react'
+
+/** Só rotas, sem título de grupo e sem subrota. */
+export const navSimples: NavGroup[] = [
+  {
+    id: 'main',
+    items: [
+      { id: 'inicio', label: 'Início', href: '/', icon: Home },
+      { id: 'componentes', label: 'Componentes', href: '/componentes', icon: Wrench },
+      { id: 'tabela', label: 'Tabela', href: '/tabela', icon: ClipboardList },
+      { id: 'clientes', label: 'Clientes', href: '/clientes', icon: Users, permission: 'clientes:ver' },
+      { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
+      { id: 'config', label: 'Configurações', href: '/config', icon: Settings },
+    ],
+  },
+]
+
+/** Grupo > rota > subrota. Inclui um item com can falso. */
+export const navGrupos: NavGroup[] = [
+  {
+    id: 'geral',
+    label: 'Geral',
+    items: [
+      { id: 'inicio', label: 'Início', href: '/', icon: Home },
+      { id: 'componentes', label: 'Componentes', href: '/componentes', icon: Wrench },
+      { id: 'tabela', label: 'Tabela', href: '/tabela', icon: ClipboardList },
+    ],
+  },
+  {
+    id: 'operacao',
+    label: 'Operação',
+    items: [
+      {
+        id: 'ordens',
+        label: 'Ordens',
+        icon: FileText,
+        badge: 3,
+        children: [
+          { id: 'ordens-abertas', label: 'Abertas', href: '/ordens/abertas' },
+          { id: 'ordens-fechadas', label: 'Fechadas', href: '/ordens/fechadas' },
+          {
+            id: 'ordens-financeiras',
+            label: 'Financeiro',
+            href: '/ordens/financeiro',
+            permission: 'financeiro:ver',
+          },
+        ],
+      },
+      {
+        id: 'filiais',
+        label: 'Filiais',
+        icon: Building2,
+        children: [
+          { id: 'filiais-lista', label: 'Lista', href: '/filiais' },
+          { id: 'filiais-regioes', label: 'Regiões', href: '/filiais/regioes' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sistema',
+    label: 'Sistema',
+    items: [
+      { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
+      {
+        id: 'admin',
+        label: 'Painel admin',
+        href: '/admin',
+        icon: Settings,
+        permission: 'admin:ver',
+      },
+    ],
+  },
+]
+
+export const permissoesUsuario = new Set(['clientes:ver'])
+
+export function canDemo(permission: string) {
+  return permissoesUsuario.has(permission)
+}

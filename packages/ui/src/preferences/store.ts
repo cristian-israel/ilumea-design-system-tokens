@@ -1,0 +1,93 @@
+import { create } from 'zustand'
+
+export const preferencesModes = ['system', 'light', 'dark'] as const
+export type PreferencesMode = (typeof preferencesModes)[number]
+
+export const toastPositions = [
+  'top-left',
+  'top-center',
+  'top-right',
+  'bottom-left',
+  'bottom-center',
+  'bottom-right',
+] as const
+export type ToastPosition = (typeof toastPositions)[number]
+
+export type Preferences = {
+  mode: PreferencesMode
+  toastPosition: ToastPosition
+  /** Grades (linhas horizontais e verticais) nas DataTables. */
+  tableGridLines: boolean
+}
+
+export type ResolvedMode = 'light' | 'dark'
+
+const STORAGE_KEY = 'ilumea:preferences:v1'
+
+export const defaultPreferences: Preferences = {
+  mode: 'system',
+  toastPosition: 'top-center',
+  tableGridLines: true,
+}
+
+function readStored(): Preferences {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return defaultPreferences
+    const parsed = JSON.parse(raw) as Partial<Preferences>
+    return {
+      mode: preferencesModes.includes(parsed.mode as PreferencesMode)
+        ? (parsed.mode as PreferencesMode)
+        : defaultPreferences.mode,
+      toastPosition: toastPositions.includes(parsed.toastPosition as ToastPosition)
+        ? (parsed.toastPosition as ToastPosition)
+        : defaultPreferences.toastPosition,
+      tableGridLines:
+        typeof parsed.tableGridLines === 'boolean'
+          ? parsed.tableGridLines
+          : defaultPreferences.tableGridLines,
+    }
+  } catch {
+    return defaultPreferences
+  }
+}
+
+export function resolveMode(mode: PreferencesMode): ResolvedMode {
+  if (mode === 'system') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  }
+  return mode
+}
+
+export function applyMode(mode: PreferencesMode): ResolvedMode {
+  const resolved = resolveMode(mode)
+  document.documentElement.classList.toggle('dark', resolved === 'dark')
+  return resolved
+}
+
+type PreferencesStore = {
+  preferences: Preferences
+  resolvedMode: ResolvedMode
+  setPreferences: (partial: Partial<Preferences>) => void
+  hydrate: () => void
+}
+
+export const usePreferencesStore = create<PreferencesStore>((set, get) => ({
+  preferences: defaultPreferences,
+  resolvedMode: 'light',
+  hydrate: () => {
+    const preferences = readStored()
+    set({ preferences, resolvedMode: applyMode(preferences.mode) })
+  },
+  setPreferences: (partial) => {
+    const preferences = { ...get().preferences, ...partial }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences))
+    } catch {
+      /* segue sem persistir */
+    }
+    const resolvedMode =
+      partial.mode !== undefined ? applyMode(preferences.mode) : get().resolvedMode
+    set({ preferences, resolvedMode })
+  },
+}))

@@ -1,0 +1,6 @@
+{
+  "name": "@ilumea/storybook",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Casca do Storybook. Stories entram no próximo ciclo."
+}

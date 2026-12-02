@@ -1,0 +1,17 @@
+{
+  "name": "@ilumea/tokens",
+  "version": "0.1.0",
+  "description": "Tokens visuais da Ilumea.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": ["**/*.css"],
+  "exports": {
+    ".": "./src/tokens.css",
+    "./tailwind": "./src/tailwind.css",
+    "./theme": "./src/theme.css"
+  },
+  "files": ["src"],
+  "publishConfig": {
+    "access": "restricted"
+  }
+}

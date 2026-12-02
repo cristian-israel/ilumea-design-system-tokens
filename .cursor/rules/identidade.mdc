@@ -1,0 +1,23 @@
+---
+description: Identidade visual e regras do design system
+alwaysApply: true
+---
+
+# Identidade
+Minimalista, limpo e elegante, no espírito do Claude web.
+Base monocromática (cinzas), light e dark, com muito respiro e bordas finas.
+Cor só pra status (verde, vermelho, âmbar, azul discreto) e, opcionalmente, uma cor principal do projeto.
+Sem neon, sem preto puro, sem branco estourado, sem elementos decorativos aleatórios.
+
+# Regras
+- Nunca usar valor solto de cor, espaçamento, fonte, raio ou sombra. Só tokens.
+- Só usar componentes de @ilumea/ui e @ilumea/app-kit, baseados no shadcn.
+- Proibido elemento nativo do navegador onde existe componente da biblioteca: select, dialog, alert, confirm, prompt, input date cru, tooltip por title.
+- Se faltar um componente genérico, criar no design system primeiro.
+- Peça específica de negócio fica no projeto, usando tokens e componentes da biblioteca.
+- Navegação, permissões e atalhos seguem o contrato do app-kit. A biblioteca nunca contém regra de negócio, requisição ou socket.
+- Nada de dado falso dentro de packages/*. Mocks ficam em apps/playground ou nos stories.
+- A cor principal nunca pode ser verde nem vermelha.
+- Todo componente precisa funcionar em light e dark.
+- Mobile first: estilo base pro celular, ajustes com min-width.
+- Respeitar prefers-reduced-motion em animações.
