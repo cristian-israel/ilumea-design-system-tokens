@@ -6,8 +6,8 @@ import {
   FormSheetLayout,
   closeFormModal,
   openFormModal,
-  RHFCheckbox,
   RHFInput,
+  RHFSwitch,
   RHFSingleSelect,
   useActionDialog,
   useFormWithDraft,
@@ -73,7 +73,7 @@ function DemoFields({
         required
         placeholder="Selecione"
       />
-      <RHFCheckbox formId={formId} control={control} name="ativo" label="Cliente ativo" />
+      <RHFSwitch formId={formId} control={control} name="ativo" label="Cliente ativo" />
     </>
   )
 }

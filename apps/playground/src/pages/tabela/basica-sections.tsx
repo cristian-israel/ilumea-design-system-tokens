@@ -29,7 +29,7 @@ export function BasicaSections({ data }: BasicaSectionsProps) {
         />
       </Section>
 
-      <Section title="Seleção" description="Checkbox de linha. Densidade e grade vêm de Preferências.">
+      <Section title="Seleção" description="Switch de linha. Densidade e grade vêm de Preferências.">
         <DataTable
           tableId="pg-selecao"
           columns={clienteColumns}

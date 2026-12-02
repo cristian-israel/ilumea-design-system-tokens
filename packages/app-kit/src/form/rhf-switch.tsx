@@ -1,9 +1,9 @@
-import { Checkbox } from '@ilumea/ui'
+import { Switch } from '@ilumea/ui'
 import type { Control, FieldPath, FieldValues } from 'react-hook-form'
 
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from './form-field'
 
-type RHFCheckboxProps<T extends FieldValues> = {
+type RHFSwitchProps<T extends FieldValues> = {
   formId: string
   control: Control<T>
   name: FieldPath<T>
@@ -13,7 +13,7 @@ type RHFCheckboxProps<T extends FieldValues> = {
   className?: string
 }
 
-export function RHFCheckbox<T extends FieldValues>({
+export function RHFSwitch<T extends FieldValues>({
   formId,
   control,
   name,
@@ -21,7 +21,7 @@ export function RHFCheckbox<T extends FieldValues>({
   required,
   disabled,
   className,
-}: RHFCheckboxProps<T>) {
+}: RHFSwitchProps<T>) {
   const id = `${formId}-${String(name)}`
   return (
     <FormField
@@ -32,7 +32,7 @@ export function RHFCheckbox<T extends FieldValues>({
         <FormItem className={className}>
           <div className="flex items-center gap-2">
             <FormControl>
-              <Checkbox
+              <Switch
                 id={id}
                 checked={!!field.value}
                 disabled={disabled}

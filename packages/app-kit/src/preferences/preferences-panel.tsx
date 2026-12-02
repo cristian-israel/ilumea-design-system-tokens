@@ -4,6 +4,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  Label,
+  Switch,
   toast,
   toastPositions,
   usePreferencesStore,
@@ -104,25 +106,13 @@ export function PreferencesPanel() {
           <CardTitle>Comportamento</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant={preferences.clearDraftOnSubmit ? 'default' : 'outline'}
-              aria-pressed={preferences.clearDraftOnSubmit}
-              onClick={() => setPreferences({ clearDraftOnSubmit: true })}
-            >
-              Limpar rascunho no submit
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={!preferences.clearDraftOnSubmit ? 'default' : 'outline'}
-              aria-pressed={!preferences.clearDraftOnSubmit}
-              onClick={() => setPreferences({ clearDraftOnSubmit: false })}
-            >
-              Manter rascunho após submit
-            </Button>
+          <div className="flex items-center gap-3">
+            <Switch
+              id="pref-clear-draft"
+              checked={preferences.clearDraftOnSubmit}
+              onCheckedChange={(checked) => setPreferences({ clearDraftOnSubmit: checked })}
+            />
+            <Label htmlFor="pref-clear-draft">Limpar rascunho no submit</Label>
           </div>
           <p className="text-caption text-muted-foreground">
             Vale para formulários com draft. Padrão: limpar no submit.
@@ -149,29 +139,23 @@ export function PreferencesPanel() {
               </Button>
             ))}
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant={preferences.tableGridVertical ? 'default' : 'outline'}
-              aria-pressed={preferences.tableGridVertical}
-              onClick={() =>
-                setPreferences({ tableGridVertical: !preferences.tableGridVertical })
-              }
-            >
-              Linhas verticais
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={preferences.tableGridHorizontal ? 'default' : 'outline'}
-              aria-pressed={preferences.tableGridHorizontal}
-              onClick={() =>
-                setPreferences({ tableGridHorizontal: !preferences.tableGridHorizontal })
-              }
-            >
-              Linhas horizontais
-            </Button>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <Switch
+                id="pref-grid-vertical"
+                checked={preferences.tableGridVertical}
+                onCheckedChange={(checked) => setPreferences({ tableGridVertical: checked })}
+              />
+              <Label htmlFor="pref-grid-vertical">Linhas verticais</Label>
+            </div>
+            <div className="flex items-center gap-3">
+              <Switch
+                id="pref-grid-horizontal"
+                checked={preferences.tableGridHorizontal}
+                onCheckedChange={(checked) => setPreferences({ tableGridHorizontal: checked })}
+              />
+              <Label htmlFor="pref-grid-horizontal">Linhas horizontais</Label>
+            </div>
           </div>
           <p className="text-caption text-muted-foreground">
             Densidade e grade valem para todas as tabelas. Padrão: confortável, só linhas verticais.

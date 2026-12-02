@@ -656,7 +656,7 @@ Cascas e roteamento local da resource estão no `app-kit` (`src/interfaces/`, `s
 - **Sem deep link:** `openModal` / `openFormModal` (manager).
 - Folha no host com splat (`clientes/*`); create/edit **fora** do menu. Toolbar com `href` usa `Link` (SPA).
 
-Filtros tipados da DataTable: [`docs/data-table/filtros-pendente.md`](./data-table/filtros-pendente.md). Modo servidor: [`docs/data-table/modo-servidor.md`](./data-table/modo-servidor.md). Break-ui: [`docs/data-table/break-ui.md`](./data-table/break-ui.md). Formulários (casca, draft, RHF): [`docs/form/contrato.md`](./form/contrato.md).
+Filtros tipados da DataTable: [`docs/data-table/filtros-pendente.md`](./data-table/filtros-pendente.md). Modo servidor: [`docs/data-table/modo-servidor.md`](./data-table/modo-servidor.md). Break-ui: [`docs/data-table/break-ui.md`](./data-table/break-ui.md). Formulários (casca, draft, RHF): [`docs/form/contrato.md`](./form/contrato.md). Boolean = Switch: [`docs/ui/switch.md`](./ui/switch.md).
 
 ---
 

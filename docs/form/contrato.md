@@ -23,3 +23,9 @@ O host (modal/sheet/…) **não** traz botões de gerenciamento. Só o adapter e
 
 - Labels via `mode: 'create' | 'edit'` ou `submitLabel`
 - Limpar chama `clearAll()` do hook
+
+## Controles booleanos
+
+- Valor ligado/desligado: **`Switch`** / **`RHFSwitch`** (padrão).
+- `Checkbox` só para seleção múltipla de opções em listas/filtros — não use para um único boolean de formulário.
+- Detalhe e contraste com Radio/ToggleGroup: [`docs/ui/switch.md`](../ui/switch.md).

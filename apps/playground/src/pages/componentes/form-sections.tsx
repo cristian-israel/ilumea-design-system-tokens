@@ -58,17 +58,20 @@ export function FormSections() {
       </ComponentSection>
 
       <ComponentSection title="Label" description="Rótulo de formulário (com Input acima).">
-        <p className="text-body text-muted-foreground">Usado junto de Input, Select e Checkbox.</p>
+        <p className="text-body text-muted-foreground">Usado junto de Input, Select e Switch.</p>
       </ComponentSection>
 
-      <ComponentSection title="Checkbox">
+      <ComponentSection
+        title="Checkbox"
+        description="Só para multi-select de opções. Boolean usa Switch."
+      >
         <label className="flex items-center gap-2 text-body">
           <Checkbox checked={checked} onCheckedChange={(value) => setChecked(value === true)} />
-          <span>Aceito os termos</span>
+          <span>Incluir na lista</span>
         </label>
       </ComponentSection>
 
-      <ComponentSection title="Switch" description="Alternância booleana.">
+      <ComponentSection title="Switch" description="Controle padrão para valor booleano.">
         <div className="flex items-center gap-3">
           <Switch id="demo-switch" checked={enabled} onCheckedChange={setEnabled} />
           <Label htmlFor="demo-switch">{enabled ? 'Ativo' : 'Inativo'}</Label>

@@ -57,7 +57,7 @@ export { closeFormModal, FormModalLayout, openFormModal } from './form/form-moda
 export type { FormModalLayoutProps } from './form/form-modal'
 export { FormSheetLayout } from './form/form-sheet-layout'
 export type { FormSheetLayoutProps } from './form/form-sheet-layout'
-export { RHFCheckbox } from './form/rhf-checkbox'
+export { RHFSwitch } from './form/rhf-switch'
 export { RHFDatePicker } from './form/rhf-date-picker'
 export { RHFInput } from './form/rhf-input'
 export { RHFMultiSelect } from './form/rhf-multi-select'

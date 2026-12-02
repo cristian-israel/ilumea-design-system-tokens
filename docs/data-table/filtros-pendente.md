@@ -18,7 +18,7 @@ Select rico: `docs/ui/select.md`
 | `select` | **Só** `MultiSelect` (`filterOptions`) — busca + selecionar todos | `string[]` (OR) |
 | `boolean` | Select tri-estado | `boolean` |
 | `number` / `currency` | Min / máx | `{ min?, max? }` |
-| `multiSelect` / `arrayString` / `arrayNumber` | Multiselect (checkboxes) ou texto `a, b` | `string[]` (OR) |
+| `multiSelect` / `arrayString` / `arrayNumber` | Multiselect de opções (lista) ou texto `a, b` — não confundir com Switch de seleção de linha | `string[]` (OR) |
 | `date` / `dateTime` / `dateTimeSecond` | DatePicker: específica ou período | `{ mode, date? }` / `{ mode, from?, to? }` |
 | `action` | Sem filtro | — |
 

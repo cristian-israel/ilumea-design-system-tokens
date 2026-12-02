@@ -13,7 +13,6 @@ import {
 } from '@tanstack/react-table'
 import {
   Button,
-  Checkbox,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -24,6 +23,7 @@ import {
   PopoverContent,
   PopoverTrigger,
   Skeleton,
+  Switch,
   Table,
   TableBody,
   TableCell,
@@ -198,16 +198,18 @@ export function DataTable<T extends object>({
         enableSorting: false,
         enableHiding: false,
         header: ({ table }) => (
-          <Checkbox
+          <Switch
+            size="sm"
             checked={table.getIsAllPageRowsSelected()}
-            onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked === true)}
+            onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked)}
             aria-label="Selecionar página"
           />
         ),
         cell: ({ row }) => (
-          <Checkbox
+          <Switch
+            size="sm"
             checked={row.getIsSelected()}
-            onCheckedChange={(checked) => row.toggleSelected(checked === true)}
+            onCheckedChange={(checked) => row.toggleSelected(checked)}
             aria-label="Selecionar linha"
           />
         ),
@@ -310,9 +312,10 @@ export function DataTable<T extends object>({
               .filter((column) => column.getCanHide())
               .map((column) => (
                 <DropdownMenuItem key={column.id} onSelect={(event) => event.preventDefault()}>
-                  <Checkbox
+                  <Switch
+                    size="sm"
                     checked={column.getIsVisible()}
-                    onCheckedChange={(checked) => column.toggleVisibility(checked === true)}
+                    onCheckedChange={(checked) => column.toggleVisibility(checked)}
                   />
                   {String(column.columnDef.header)}
                 </DropdownMenuItem>
