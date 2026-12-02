@@ -12,6 +12,27 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Cor principal do playground (depois dos tokens). */
+:root {
+  --primary: #1c3753;
+  --primary-hover: color-mix(in srgb, #1c3753 86%, black);
+  --primary-subtle: color-mix(in srgb, #1c3753 12%, white);
+  --primary-foreground: #f7fafc;
+  --ring: var(--primary);
+  --brand: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+}
+
+.dark {
+  --primary: #1c3753;
+  --primary-hover: color-mix(in srgb, #1c3753 72%, white);
+  --primary-subtle: color-mix(in srgb, #1c3753 45%, black);
+  --primary-foreground: #f7fafc;
+  --ring: var(--primary);
+  --brand: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+}
+
 @layer base {
   html,
   body,

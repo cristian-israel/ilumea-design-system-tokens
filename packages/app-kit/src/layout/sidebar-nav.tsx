@@ -63,7 +63,7 @@ function LeafLink({
     <div
       className={cn(
         'group flex items-center gap-0.5 rounded-md hover:bg-sidebar-accent',
-        active && 'bg-sidebar-accent',
+        active && 'bg-sidebar-primary hover:bg-sidebar-primary',
       )}
     >
       <Button
@@ -72,7 +72,8 @@ function LeafLink({
         size="sm"
         className={cn(
           'h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-caption text-sidebar-foreground hover:bg-transparent',
-          active && 'font-medium text-sidebar-primary',
+          active &&
+            'font-medium text-sidebar-primary-foreground hover:text-sidebar-primary-foreground',
         )}
         onClick={() => onNavigate(item.href!)}
       >
@@ -126,7 +127,8 @@ function BranchItem({
         size="sm"
         className={cn(
           'h-8 w-full justify-start gap-2 px-2 text-caption text-sidebar-foreground hover:bg-sidebar-accent',
-          active && 'text-sidebar-primary',
+          active &&
+            'bg-sidebar-primary font-medium text-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground',
         )}
         onClick={onToggle}
       >
