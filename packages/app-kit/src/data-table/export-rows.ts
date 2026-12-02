@@ -1,20 +1,14 @@
-import type { ExportFormat } from './types'
+import { formatCellValue } from './format-cell'
+import type { ColumnDataType, ExportFormat } from './types'
 
 export type ExportColumn = {
   key: string
   title: string
-  type: 'string' | 'number' | 'date' | 'boolean' | 'select' | 'action'
+  type: ColumnDataType
 }
 
-function cellValue(value: unknown, type: ExportColumn['type']) {
-  if (value == null) return ''
-  if (type === 'boolean') return value ? 'Sim' : 'Não'
-  if (value instanceof Date) return value.toLocaleString('pt-BR')
-  if (type === 'date') {
-    const date = new Date(String(value))
-    if (!Number.isNaN(date.getTime())) return date.toLocaleString('pt-BR')
-  }
-  return String(value)
+function cellValue(value: unknown, type: ColumnDataType) {
+  return formatCellValue(value, type)
 }
 
 function escapeCsv(value: string) {

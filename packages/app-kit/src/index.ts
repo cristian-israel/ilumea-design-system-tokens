@@ -2,6 +2,7 @@ export { DataTable } from './data-table/data-table'
 export { browserStorage, memoryStorage } from './data-table/storage'
 export type {
   ColumnConfig,
+  ColumnDataType,
   DataTableProps,
   ExportFormat,
   OrigemDado,

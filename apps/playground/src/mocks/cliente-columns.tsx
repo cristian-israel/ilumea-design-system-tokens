@@ -16,6 +16,16 @@ export const clienteColumns: ColumnConfig<Cliente>[] = [
       return <Badge variant={variant}>{status}</Badge>
     },
   },
+  { accessorKey: 'score', title: 'Score', type: 'number' },
+  { accessorKey: 'limite', title: 'Limite', type: 'currency' },
+  { accessorKey: 'desde', title: 'Cliente desde', type: 'date' },
+  { accessorKey: 'ultimaVisita', title: 'Última visita', type: 'dateTime' },
+  { accessorKey: 'atualizadoEm', title: 'Atualizado em', type: 'dateTimeSecond' },
+  { accessorKey: 'ativo', title: 'Ativo', type: 'boolean' },
+  { accessorKey: 'tags', title: 'Tags', type: 'arrayString' },
+  { accessorKey: 'notas', title: 'Notas', type: 'arrayNumber' },
+  { accessorKey: 'segmentos', title: 'Segmentos', type: 'multiSelect' },
+  { accessorKey: 'meta', title: 'Meta', type: 'record' },
   {
     accessorKey: '_acoes',
     title: 'Ações',

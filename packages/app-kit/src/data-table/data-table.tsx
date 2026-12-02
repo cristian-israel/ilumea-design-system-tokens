@@ -145,10 +145,14 @@ export function DataTable<T extends object>({
           )
         }
         const value = getValue()
-        return column.onRenderCell ? column.onRenderCell(value, row.original) : cellText(value)
+        return column.onRenderCell
+          ? column.onRenderCell(value, row.original)
+          : formatCellValue(value, column.type)
       },
       filterFn: (row, id, filterValue: string) =>
-        cellText(row.getValue(id)).toLowerCase().includes(String(filterValue).toLowerCase()),
+        formatCellValue(row.getValue(id), column.type)
+          .toLowerCase()
+          .includes(String(filterValue).toLowerCase()),
     }))
 
     if (enableSelection) {
@@ -203,7 +207,11 @@ export function DataTable<T extends object>({
     getPaginationRowModel: getPaginationRowModel(),
     getRowId: (row, index) => String((row as Record<string, unknown>)[idKey] ?? index),
     globalFilterFn: (row, _columnId, filterValue: string) => {
-      const haystack = row.getVisibleCells().map((cell) => cellText(cell.getValue())).join(' ')
+      const typeById = new Map(columns.map((column) => [column.accessorKey, column.type]))
+      const haystack = row
+        .getVisibleCells()
+        .map((cell) => formatCellValue(cell.getValue(), typeById.get(cell.column.id) ?? 'string'))
+        .join(' ')
       return haystack.toLowerCase().includes(String(filterValue).toLowerCase())
     },
   })
