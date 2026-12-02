@@ -37,7 +37,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Filter, MoreHorizontal } fro
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { cn } from '../lib/cn'
-import { DataSourceNote } from './data-source'
+import { OrigemNote } from './data-source'
 import { browserStorage, readTableState, writeTableState } from './storage'
 import { dataTableIconClassName, DataTableToolbarActions } from './toolbar'
 import type { DataTableProps, PageSizeMode } from './types'
@@ -64,7 +64,8 @@ export function DataTable<T extends object>({
   storage,
   toolbarActions,
   dependencies,
-  dataSource,
+  info,
+  origem,
 }: DataTableProps<T>) {
   const store = useMemo(() => storage ?? browserStorage(), [storage])
   const saved = useMemo(() => readTableState(store, tableId), [store, tableId])
@@ -252,7 +253,12 @@ export function DataTable<T extends object>({
               ))}
           </DropdownMenuContent>
         </DropdownMenu>
-        <DataTableToolbarActions actions={toolbarActions} dependencies={dependencies} />
+        <DataTableToolbarActions
+          actions={toolbarActions}
+          dependencies={dependencies}
+          info={info}
+          infoModalId={`tabela-info:${tableId}`}
+        />
       </div>
 
       <div
@@ -384,7 +390,7 @@ export function DataTable<T extends object>({
           {table.getFilteredRowModel().rows.length} linhas
           {enableSelection ? ` · ${Object.keys(rowSelection).length} selecionadas` : ''}
         </span>
-        {dataSource ? <DataSourceNote source={dataSource} /> : null}
+        <OrigemNote origem={origem} />
         <div className="flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

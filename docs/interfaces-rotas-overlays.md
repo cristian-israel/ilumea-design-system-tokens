@@ -67,4 +67,5 @@ Folha no host: `path="clientes/*"` para a tela aninhar sub-rotas. Create/edit **
 - Colocar `/novo` no nav catalog.
 - Guardar estado de formulário fora do content do gate (o overlay guarda o element no store; state precisa viver no componente montado no manager).
 - Montar `Dialog`/`Sheet` na página — sempre pelo manager.
+- Usar `<a href>` na toolbar da DataTable — o kit usa `Link` (reload completo quebra o modal por cima da lista).
 - Misturar fetch/domínio nestas peças.

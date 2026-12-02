@@ -9,11 +9,13 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  useUIStore,
 } from '@ilumea/ui'
-import { Link2 } from 'lucide-react'
+import { Info, Link2 } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
-import type { ToolbarAction, ToolbarDependency } from './types'
+import type { TableInfo, ToolbarAction, ToolbarDependency } from './types'
 
 /** Glifo único do chrome da DataTable (toolbar + header). */
 export const dataTableIconClassName = iconClassName.sm
@@ -70,12 +72,32 @@ function ToolbarActionButton({ action }: { action: ToolbarAction }) {
   )
 }
 
+function infoContent(content: ReactNode) {
+  if (typeof content === 'string') {
+    return <p className="text-body text-foreground">{content}</p>
+  }
+  return content
+}
+
+function openTableInfo(modalId: string, info: TableInfo) {
+  useUIStore.getState().openModal({
+    id: modalId,
+    title: info.title ?? 'Informações',
+    content: infoContent(info.content),
+    size: 'md',
+  })
+}
+
 export function DataTableToolbarActions({
   actions,
   dependencies,
+  info,
+  infoModalId,
 }: {
   actions?: ToolbarAction[]
   dependencies?: ToolbarDependency[]
+  info?: TableInfo
+  infoModalId: string
 }) {
   const enabledDependencies = (dependencies ?? []).filter((item) => !item.disabled)
 
@@ -114,6 +136,23 @@ export function DataTableToolbarActions({
       {(actions ?? []).map((action) => (
         <ToolbarActionButton key={action.id} action={action} />
       ))}
+
+      {info ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              aria-label="Informações"
+              onClick={() => openTableInfo(infoModalId, info)}
+            >
+              <Info className={dataTableIconClassName} aria-hidden />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Informações</TooltipContent>
+        </Tooltip>
+      ) : null}
     </div>
   )
 }

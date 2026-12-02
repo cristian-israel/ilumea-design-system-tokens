@@ -2,11 +2,11 @@ export { DataTable } from './data-table/data-table'
 export { browserStorage, memoryStorage } from './data-table/storage'
 export type {
   ColumnConfig,
-  DataSource,
-  DataSourceKind,
   DataTableProps,
+  OrigemDado,
   PageSizeMode,
   RowAction,
+  TableInfo,
   TableStorage,
   ToolbarAction,
   ToolbarDependency,

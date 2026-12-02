@@ -42,19 +42,20 @@ export type ToolbarDependency = {
   disabled?: boolean
 }
 
-/** Como a tela trouxe as linhas. A tabela não busca nem abre socket. */
-export type DataSourceKind = 'socket' | 'request' | 'other'
-
-export type DataSource = {
-  kind: DataSourceKind
-  /**
-   * Chave que o projeto grava com `setLastUpdate` quando a carga termina.
-   * Socket não usa a data no texto do rodapé.
-   */
-  lastUpdatedKey?: string
-  /** Texto do rodapé quando `kind` é `other`. */
-  label?: string
+/** Instrução desta tabela. O botão abre um modal; a tabela não decide o texto. */
+export type TableInfo = {
+  title?: string
+  content: ReactNode
 }
+
+/**
+ * Origem do dado, só para o texto do rodapé.
+ * A tabela não busca nem abre socket.
+ */
+export type OrigemDado =
+  | { tipo: 'socket' }
+  | { tipo: 'consulta'; lastUpdatedKey: string }
+  | { tipo: 'personalizado'; texto: string }
 
 export type DataTableProps<T extends object> = {
   tableId: string
@@ -69,6 +70,8 @@ export type DataTableProps<T extends object> = {
   storage?: TableStorage
   toolbarActions?: ToolbarAction[]
   dependencies?: ToolbarDependency[]
-  /** Origem das linhas. Sem isso, o rodapé não fala de atualização. */
-  dataSource?: DataSource
+  /** Opcional. Vira o último botão da toolbar e abre a instrução num modal. */
+  info?: TableInfo
+  /** Obrigatória. Define o texto de atualização no rodapé. */
+  origem: OrigemDado
 }

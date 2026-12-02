@@ -3,6 +3,8 @@ import { Dialog as SheetPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
 
 import { cn } from '../lib/cn'
+import { iconClassName } from '../lib/icon'
+import { overlayBackdropClassName } from '../lib/overlay-backdrop'
 import { overlaySheetSizeClass, type SheetSize } from '../overlay/size'
 import { Button } from './button'
 
@@ -32,7 +34,7 @@ export function SheetContent({
   const horizontal = side === 'left' || side === 'right'
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Overlay className="fixed inset-0 z-50 bg-foreground/40" />
+      <SheetPrimitive.Overlay className={overlayBackdropClassName} />
       <SheetPrimitive.Content
         className={cn(
           'fixed z-50 flex flex-col gap-4 bg-popover p-4 text-popover-foreground shadow-lg',
@@ -45,8 +47,8 @@ export function SheetContent({
         {children}
         {showCloseButton ? (
           <SheetPrimitive.Close asChild>
-            <Button variant="ghost" size="icon" className="absolute top-3 right-3 size-8" aria-label="Fechar">
-              <X />
+            <Button variant="ghost" size="icon-sm" className="absolute top-3 right-3" aria-label="Fechar">
+              <X className={iconClassName.sm} aria-hidden />
             </Button>
           </SheetPrimitive.Close>
         ) : null}

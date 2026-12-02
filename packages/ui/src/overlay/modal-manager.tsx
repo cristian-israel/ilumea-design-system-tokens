@@ -30,6 +30,7 @@ export function ModalManager() {
             <DialogContent
               size={modal.size ?? 'md'}
               showCloseButton={modal.showCloseButton ?? true}
+              draggable={modal.draggable ?? true}
               onEscapeKeyDown={(event) => {
                 if (modal.preventDismiss) event.preventDefault()
               }}

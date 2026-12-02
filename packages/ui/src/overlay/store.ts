@@ -12,6 +12,8 @@ export type ModalConfig = {
   content: ReactNode
   size?: OverlaySize
   showCloseButton?: boolean
+  /** Botão Mover ao lado de Fechar. Padrão true. */
+  draggable?: boolean
   preventDismiss?: boolean
   closeAllModals?: boolean
   onClose?: () => void

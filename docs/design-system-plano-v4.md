@@ -116,7 +116,9 @@ meu-ui/                        ← repositório do design system
     app-kit/                   ← só projetos pesados usam
       src/layout/              ← AppShell, Sidebar, Topbar, PageContainer
       src/data-table/          ← DataTable completo
-      src/shortcuts/           ← registro de atalhos e paleta de comandos
+      src/routing/             ← GenerateSubRoutes, createResourcePaths
+      src/interfaces/          ← ResourceRoutes, RouteOverlayGate, cascas de tela
+      src/shortcuts/           ← registro de atalhos e paleta de comandos (pendente)
       src/navigation/          ← tipos e helpers do contrato de navegação
   apps/                        ← NUNCA publica ("private": true)
     storybook/                 ← peças isoladas, variantes, light e dark
@@ -586,10 +588,11 @@ Tabela completa, pronta pra plugar. Evita redefinir filtro, ordenação e persis
 - Estados prontos: **carregando** (skeleton), **vazio** e **erro**.
 - Densidade: confortável e compacta.
 - Seleção de linhas (opcional).
-- Origem do dado, no rodapé, por prop `dataSource`. A tabela não busca nem abre socket. O projeto grava o instante com `setLastUpdate(lastUpdatedKey, data)`.
+- `info` opcional. Vira o último botão da toolbar e abre um modal com a instrução daquela tabela. Sem `info`, o botão não existe.
+- Origem do dado, prop obrigatória `origem`. Só reflete o texto do rodapé. A tabela não busca nem abre socket.
   - `socket`: “Atualizado em tempo real”.
-  - `request`: “Atualizado em: DD/MM/AAAA HH:MM:SS”, lido da chave. Sem data gravada, a frase some.
-  - `other`: o texto vem de `label`. Sem label, usa a mesma frase da requisição se houver data.
+  - `consulta`: “Atualizado em: DD/MM/AAAA HH:MM:SS”, lido de `lastUpdatedKey`. O projeto grava o instante com `setLastUpdate`. Sem data, a frase some.
+  - `personalizado`: mostra o `texto` que a tela passou, do jeito que veio.
 - Exportar CSV (opcional, fase posterior).
 - Acessível por teclado, com cabeçalho fixo em listas longas.
 - Atalhos próprios registrados no escopo `tabela` (buscar, próxima página, etc.).
@@ -625,7 +628,7 @@ Detalhes:
   data={clientes}
   isLoading={carregando}
   emptyState={<span>Nenhum cliente encontrado</span>}
-  dataSource={{ kind: 'request', lastUpdatedKey: 'clientes' }}
+  origem={{ tipo: 'consulta', lastUpdatedKey: 'clientes' }}
 />
 
 // Modo servidor
@@ -636,10 +639,23 @@ Detalhes:
   mode="server"
   rowCount={total}
   onStateChange={(estado) => buscar(estado)}
+  origem={{ tipo: 'socket' }}
 />
 ```
 
 > A API acima é uma proposta inicial. Fecha de verdade na implementação, guiada pelas tabelas reais do projeto piloto.
+
+### 12.6 Interfaces de tela (rotas + overlays)
+
+Cascas e roteamento local da resource estão no `app-kit` (`src/interfaces/`, `src/routing/`). Contrato detalhado: [`docs/interfaces-rotas-overlays.md`](./interfaces-rotas-overlays.md).
+
+- Dialecto de path: **giga-tools** (`novo`, `:id/editar`, `:id`).
+- **Padrão de create/edit curto:** rota → modal (`RouteOverlayGate`), lista permanece montada.
+- **Exceção pesada:** rota → `FormPageShell` (`pagePaths`).
+- **Sem deep link:** `openModal` / `openFormModal` (manager).
+- Folha no host com splat (`clientes/*`); create/edit **fora** do menu. Toolbar com `href` usa `Link` (SPA).
+
+Filtros tipados da DataTable: pendente em [`docs/data-table-filtros-pendente.md`](./data-table-filtros-pendente.md).
 
 ---
 
@@ -653,11 +669,12 @@ Detalhes:
 5. Toast (sucesso, erro, aviso, info)
 
 **Versão 0.2 (`app-kit`, guiada pelo piloto):**
-6. AppShell (Sidebar com as duas formas, header, footer, Topbar com notificações, PageContainer)
-7. **DataTable** (com persistência)
-8. Registro de atalhos e paleta de comandos
+6. AppShell (Sidebar com as duas formas, header, footer, Topbar com notificações, PageContainer) — em curso no playground
+7. **DataTable** (persistência + chrome) — MVP no playground; filtros tipados pendentes
+8. **Interfaces** (ResourceRoutes, RouteOverlayGate, List/Form shells) — ver §12.6
+9. Registro de atalhos e paleta de comandos — pendente
 
-**Depois, conforme a dor aparecer no uso real:** Dialog/Modal, Select, Tabs, Dropdown, Tooltip, Skeleton, Empty state, gráficos para dashboards, navegação inferior (mobile first).
+**Depois, conforme a dor aparecer no uso real:** Select, DatePicker, Tabs, gráficos para dashboards, navegação inferior (mobile first). Overlays base (Dialog/Sheet/Drawer/Empty/Skeleton) já entraram na base.
 
 Cada componente ganha um **story no Storybook** com todas as variantes, em light e dark. Peças integradas (shell, DataTable com API simulada) ganham uma tela no **playground**.
 

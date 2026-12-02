@@ -7,6 +7,7 @@ import {
   ListPageShell,
   openFormModal,
   ResourceRoutes,
+  setLastUpdate,
   RouteOverlayGate,
   type ToolbarAction,
 } from '@ilumea/app-kit'
@@ -184,6 +185,7 @@ function ClientesList() {
       icon: RefreshCw,
       onClick: () => {
         setRows([...clientes])
+        setLastUpdate('pg-clientes-resource', new Date())
         toast.success('Lista atualizada')
       },
     },
@@ -212,6 +214,7 @@ function ClientesList() {
         columns={clienteColumns}
         data={rows}
         toolbarActions={toolbarActions}
+        origem={{ tipo: 'consulta', lastUpdatedKey: 'pg-clientes-resource' }}
       />
     </ListPageShell>
   )

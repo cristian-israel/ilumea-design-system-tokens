@@ -2,6 +2,7 @@ import { Drawer as DrawerPrimitive } from 'vaul'
 import type { ComponentProps } from 'react'
 
 import { cn } from '../lib/cn'
+import { overlayBackdropClassName } from '../lib/overlay-backdrop'
 
 export function Drawer(props: ComponentProps<typeof DrawerPrimitive.Root>) {
   return <DrawerPrimitive.Root {...props} />
@@ -14,7 +15,7 @@ export function DrawerContent({
 }: ComponentProps<typeof DrawerPrimitive.Content>) {
   return (
     <DrawerPrimitive.Portal>
-      <DrawerPrimitive.Overlay className="fixed inset-0 z-50 bg-foreground/40" />
+      <DrawerPrimitive.Overlay className={overlayBackdropClassName} />
       <DrawerPrimitive.Content
         className={cn(
           'fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col rounded-t-lg border border-border bg-popover p-4 text-popover-foreground',

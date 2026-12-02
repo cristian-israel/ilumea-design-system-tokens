@@ -5,21 +5,24 @@ export function Toaster(props: ToasterProps) {
     <Sonner
       theme="system"
       className="toaster group"
+      closeButton
       toastOptions={{
         classNames: {
           toast:
-            'border border-border bg-popover text-popover-foreground shadow-md gap-3',
-          title: 'text-label font-medium',
-          description: 'text-caption text-muted-foreground',
+            'border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-md gap-3',
+          title: 'text-label font-medium text-sidebar-foreground',
+          description: 'text-caption text-sidebar-foreground/75',
           icon: 'size-4',
+          closeButton:
+            'border border-sidebar-border bg-sidebar text-sidebar-foreground hover:bg-sidebar-accent',
           success:
-            '!bg-success-subtle !border-success/25 [&_[data-title]]:!text-success-subtle-foreground [&_[data-icon]]:!text-success',
+            '!bg-sidebar !border-success/30 [&_[data-title]]:!text-sidebar-foreground [&_[data-icon]]:!text-success',
           error:
-            '!bg-destructive-subtle !border-destructive/25 [&_[data-title]]:!text-destructive-subtle-foreground [&_[data-icon]]:!text-destructive',
+            '!bg-sidebar !border-destructive/30 [&_[data-title]]:!text-sidebar-foreground [&_[data-icon]]:!text-destructive',
           warning:
-            '!bg-warning-subtle !border-warning/25 [&_[data-title]]:!text-warning-subtle-foreground [&_[data-icon]]:!text-warning',
+            '!bg-sidebar !border-warning/35 [&_[data-title]]:!text-sidebar-foreground [&_[data-icon]]:!text-warning',
           info:
-            '!bg-info-subtle !border-info/25 [&_[data-title]]:!text-info-subtle-foreground [&_[data-icon]]:!text-info',
+            '!bg-sidebar !border-info/30 [&_[data-title]]:!text-sidebar-foreground [&_[data-icon]]:!text-info',
         },
       }}
       {...props}

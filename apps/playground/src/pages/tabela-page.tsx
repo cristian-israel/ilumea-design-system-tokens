@@ -4,7 +4,7 @@ import {
   FormModalLayout,
   openFormModal,
   setLastUpdate,
-  type DataSourceKind,
+  type OrigemDado,
   type ToolbarAction,
   type ToolbarDependency,
 } from '@ilumea/app-kit'
@@ -87,27 +87,37 @@ function NovoClienteForm({ onDone }: { onDone: () => void }) {
 
 const ORIGEM_KEY = 'pg-origem'
 
+function consulta(lastUpdatedKey: string): OrigemDado {
+  return { tipo: 'consulta', lastUpdatedKey }
+}
+
 function OrigemSection() {
-  const [kind, setKind] = useState<DataSourceKind>('request')
+  const [tipo, setTipo] = useState<OrigemDado['tipo']>('consulta')
+  const origem: OrigemDado =
+    tipo === 'socket'
+      ? { tipo: 'socket' }
+      : tipo === 'personalizado'
+        ? { tipo: 'personalizado', texto: 'Carga manual' }
+        : consulta(ORIGEM_KEY)
 
   return (
     <Section
       title="Origem dos dados"
-      description="O rodapé lê a chave. A tabela não busca nem abre socket."
+      description="Obrigatória em toda tabela. Só muda o texto do rodapé."
     >
       <div className="mb-3 flex flex-wrap gap-2">
         {(
           [
             ['socket', 'Socket'],
-            ['request', 'Requisição'],
-            ['other', 'Outro'],
+            ['consulta', 'Consulta'],
+            ['personalizado', 'Personalizado'],
           ] as const
         ).map(([id, label]) => (
           <Button
             key={id}
             size="sm"
-            variant={kind === id ? 'default' : 'outline'}
-            onClick={() => setKind(id)}
+            variant={tipo === id ? 'default' : 'outline'}
+            onClick={() => setTipo(id)}
           >
             {label}
           </Button>
@@ -120,16 +130,7 @@ function OrigemSection() {
           Registrar carga
         </Button>
       </div>
-      <DataTable
-        tableId="pg-origem"
-        columns={clienteColumns}
-        data={clientes}
-        dataSource={
-          kind === 'other'
-            ? { kind, lastUpdatedKey: ORIGEM_KEY, label: 'Carga manual' }
-            : { kind, lastUpdatedKey: ORIGEM_KEY }
-        }
-      />
+      <DataTable tableId="pg-origem" columns={clienteColumns} data={clientes} origem={origem} />
     </Section>
   )
 }
@@ -154,11 +155,14 @@ export function TabelaPage() {
     id: 'refresh',
     label: 'Recarregar',
     icon: RefreshCw,
-    onClick: async () => {
+      onClick: async () => {
       setLoadingRefresh(true)
       await sleep(700)
       setRows([...clientes])
       setLoadingRefresh(false)
+      setLastUpdate('pg-refresh', new Date())
+      setLastUpdate('pg-deps', new Date())
+      setLastUpdate('pg-extras', new Date())
       toast.success('Lista atualizada')
     },
   }
@@ -187,8 +191,21 @@ export function TabelaPage() {
 
       <OrigemSection />
 
-      <Section title="Básica" description="Colunas, filtro, ordenação e ações de linha.">
-        <DataTable tableId="pg-basica" columns={clienteColumns} data={clientes} />
+      <Section
+        title="Básica"
+        description="Colunas, filtro, ordenação, ações de linha e info no fim da toolbar."
+      >
+        <DataTable
+          tableId="pg-basica"
+          columns={clienteColumns}
+          data={clientes}
+          origem={consulta('pg-basica')}
+          info={{
+            title: 'Como ler esta lista',
+            content:
+              'A busca olha as colunas visíveis. O botão de informações fica sempre por último na toolbar.',
+          }}
+        />
       </Section>
 
       <Section title="Com refresh" description="toolbarActions com Recarregar (ícone + tooltip).">
@@ -198,6 +215,7 @@ export function TabelaPage() {
           data={rows}
           isLoading={loadingRefresh}
           toolbarActions={[refreshAction]}
+          origem={consulta('pg-refresh')}
         />
       </Section>
 
@@ -211,6 +229,7 @@ export function TabelaPage() {
           data={clientes}
           dependencies={dependencies}
           toolbarActions={[refreshAction]}
+          origem={consulta('pg-deps')}
         />
       </Section>
 
@@ -238,6 +257,7 @@ export function TabelaPage() {
             },
             refreshAction,
           ]}
+          origem={consulta('pg-extras')}
         />
       </Section>
 
@@ -261,6 +281,7 @@ export function TabelaPage() {
           isLoading={modoEstado === 'carregando'}
           error={modoEstado === 'erro' ? 'Falha simulada na API.' : null}
           emptyState="Nenhum cliente encontrado"
+          origem={consulta('pg-estados')}
         />
       </Section>
 
@@ -270,6 +291,7 @@ export function TabelaPage() {
           columns={clienteColumns}
           data={clientes}
           enableSelection
+          origem={consulta('pg-selecao')}
         />
       </Section>
 
