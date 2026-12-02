@@ -4,7 +4,9 @@ Estado (2026-12): filtros tipados no header por `ColumnConfig.type` — ciclo MV
 
 Controle: `packages/app-kit/src/data-table/data-table-column-filter.tsx`  
 Match: `packages/app-kit/src/data-table/column-filter-fns.ts`  
-Select / DatePicker: `@ilumea/ui`
+Select / DatePicker: `@ilumea/ui`  
+Busca (filtro global e MultiSelect): debounce 500ms — `docs/ui/busca-debounce.md`  
+Select rico: `docs/ui/select.md`
 
 ---
 

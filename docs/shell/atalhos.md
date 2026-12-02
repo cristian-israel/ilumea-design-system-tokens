@@ -2,6 +2,8 @@
 
 Contrato §10.4 do plano. Implementação em `@ilumea/app-kit`.
 
+Rota ativa na sidebar: `docs/shell/navegacao-ativa.md`.
+
 ## Uso
 
 `AppShell` já monta `ShortcutsProvider` com built-ins:
