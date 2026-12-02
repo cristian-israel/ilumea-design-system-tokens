@@ -3,6 +3,29 @@ import { Badge, toast } from '@ilumea/ui'
 
 import { type Cliente } from './clientes'
 
+const statusOptions = [
+  { label: 'Ativo', value: 'ativo' },
+  { label: 'Pendente', value: 'pendente' },
+  { label: 'Bloqueado', value: 'bloqueado' },
+]
+
+const tagOptions = [
+  { label: 'VIP', value: 'vip' },
+  { label: 'Construção', value: 'construção' },
+  { label: 'Novo', value: 'novo' },
+  { label: 'Varejo', value: 'varejo' },
+  { label: 'Inadimplente', value: 'inadimplente' },
+  { label: 'Recorrente', value: 'recorrente' },
+]
+
+const segmentoOptions = [
+  { label: 'B2B', value: 'B2B' },
+  { label: 'B2C', value: 'B2C' },
+  { label: 'Obras', value: 'Obras' },
+  { label: 'Serviços', value: 'Serviços' },
+  { label: 'Varejo', value: 'Varejo' },
+]
+
 export const clienteColumns: ColumnConfig<Cliente>[] = [
   { accessorKey: 'nome', title: 'Nome', type: 'string' },
   { accessorKey: 'cidade', title: 'Cidade', type: 'string' },
@@ -10,6 +33,7 @@ export const clienteColumns: ColumnConfig<Cliente>[] = [
     accessorKey: 'status',
     title: 'Status',
     type: 'select',
+    filterOptions: statusOptions,
     onRenderCell: (value) => {
       const status = String(value)
       const variant = status === 'ativo' ? 'success' : status === 'pendente' ? 'warning' : 'destructive'
@@ -22,9 +46,19 @@ export const clienteColumns: ColumnConfig<Cliente>[] = [
   { accessorKey: 'ultimaVisita', title: 'Última visita', type: 'dateTime' },
   { accessorKey: 'atualizadoEm', title: 'Atualizado em', type: 'dateTimeSecond' },
   { accessorKey: 'ativo', title: 'Ativo', type: 'boolean' },
-  { accessorKey: 'tags', title: 'Tags', type: 'arrayString' },
+  {
+    accessorKey: 'tags',
+    title: 'Tags',
+    type: 'arrayString',
+    filterOptions: tagOptions,
+  },
   { accessorKey: 'notas', title: 'Notas', type: 'arrayNumber' },
-  { accessorKey: 'segmentos', title: 'Segmentos', type: 'multiSelect' },
+  {
+    accessorKey: 'segmentos',
+    title: 'Segmentos',
+    type: 'multiSelect',
+    filterOptions: segmentoOptions,
+  },
   { accessorKey: 'meta', title: 'Meta', type: 'record' },
   {
     accessorKey: '_acoes',

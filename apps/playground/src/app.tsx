@@ -9,7 +9,7 @@ import { HomePage, PlaceholderPage } from './pages/home-page'
 import { NavegacaoPage } from './pages/navegacao-page'
 import { PreferenciasPage } from './pages/preferencias-page'
 import { ShellLayout } from './pages/shell-layout'
-import { TabelaPage } from './pages/tabela-page'
+import { TabelaPage } from './pages/tabela/tabela-page'
 
 function AppProviders({ children }: { children: ReactNode }) {
   const navigate = useNavigate()

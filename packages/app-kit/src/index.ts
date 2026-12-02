@@ -16,6 +16,8 @@ export { browserStorage, memoryStorage } from './data-table/storage'
 export type {
   ColumnConfig,
   ColumnDataType,
+  ColumnFilterOption,
+  ColumnFilterValue,
   DataTableProps,
   ExportFormat,
   OrigemDado,

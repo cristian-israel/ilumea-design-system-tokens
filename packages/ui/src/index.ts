@@ -38,8 +38,22 @@ export {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './components/dropdown-menu'
+export { Calendar } from './components/calendar'
+export type { CalendarProps } from './components/calendar'
+export { DatePicker } from './components/date-picker'
+export type { DatePickerProps } from './components/date-picker'
 export { Input } from './components/input'
 export { Label } from './components/label'
+export {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from './components/select'
 export { Popover, PopoverContent, PopoverTrigger } from './components/popover'
 export {
   Sheet,
@@ -53,6 +67,7 @@ export { PageLoading, TableLoading } from './components/loading'
 export { Skeleton } from './components/skeleton'
 export { toast, Toaster } from './components/sonner'
 export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './components/table'
+export { Tabs, TabsContent, TabsList, TabsTrigger } from './components/tabs'
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip'
 export { UIProvider } from './overlay/ui-provider'
 export type { UIProviderProps } from './overlay/ui-provider'

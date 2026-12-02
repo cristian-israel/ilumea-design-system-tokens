@@ -20,15 +20,36 @@ export type ColumnDataType =
   | 'record'
   | 'action'
 
+export type ColumnFilterOption = {
+  label: string
+  value: string
+}
+
 export type ColumnConfig<T> = {
   accessorKey: string
   title: string
   type: ColumnDataType
   disableFilter?: boolean
   disableSorting?: boolean
+  /** Opções do filtro (select, multiSelect, array*). */
+  filterOptions?: ColumnFilterOption[]
+  /** Padrão do popover de data: dia único ou período. */
+  defaultDateFilterMode?: 'exact' | 'range'
   onRenderCell?: (value: unknown, row: T) => ReactNode
   actions?: RowAction<T>[]
 }
+
+/** Valores tipados do filtro de coluna (persistidos no storage). */
+export type ColumnFilterValue =
+  | string
+  | number
+  | boolean
+  | string[]
+  | { min?: number; max?: number }
+  | { mode: 'exact'; date?: string }
+  | { mode: 'range'; from?: string; to?: string }
+  | null
+  | undefined
 
 export type PageSizeMode = 'dynamic' | 10 | 25 | 50 | 100
 

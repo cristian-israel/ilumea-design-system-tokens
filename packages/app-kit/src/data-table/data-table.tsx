@@ -30,13 +30,18 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
   usePreferencesStore,
   type TableDensity,
 } from '@ilumea/ui'
-import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Filter, MoreHorizontal } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Eraser, Filter, MoreHorizontal } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { cn } from '../lib/cn'
+import { createColumnFilterFn } from './column-filter-fns'
+import { DataTableColumnFilter } from './data-table-column-filter'
 import { OrigemNote } from './data-source'
 import { type ExportColumn, downloadTable } from './export-rows'
 import { browserStorage, readTableState, writeTableState } from './storage'
@@ -152,10 +157,7 @@ export function DataTable<T extends object>({
           <DefaultCell value={value} type={column.type} />
         )
       },
-      filterFn: (row, id, filterValue: string) =>
-        formatCellValue(row.getValue(id), column.type)
-          .toLowerCase()
-          .includes(String(filterValue).toLowerCase()),
+      filterFn: createColumnFilterFn(column.type),
     }))
 
     if (enableSelection) {
@@ -229,6 +231,21 @@ export function DataTable<T extends object>({
           tableGridHorizontal && 'border-b border-border',
         )
       : undefined
+  const canClearFilters =
+    columnFilters.length > 0 ||
+    Boolean(globalFilter) ||
+    sorting.length > 0 ||
+    Object.keys(columnVisibility).length > 0 ||
+    Object.keys(rowSelection).length > 0
+
+  const clearFilters = () => {
+    setGlobalFilter('')
+    setColumnFilters([])
+    setSorting([])
+    setColumnVisibility({})
+    setRowSelection({})
+    setPageIndex(0)
+  }
 
   return (
     <div className={preencherAltura ? 'flex h-full min-h-0 flex-col gap-3' : 'flex flex-col gap-3'}>
@@ -264,6 +281,22 @@ export function DataTable<T extends object>({
               ))}
           </DropdownMenuContent>
         </DropdownMenu>
+        {canClearFilters ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                aria-label="Limpar filtros"
+                onClick={clearFilters}
+              >
+                <Eraser className={dataTableIconClassName} aria-hidden />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Limpar filtros</TooltipContent>
+          </Tooltip>
+        ) : null}
         <DataTableToolbarActions
           downloadFormats={
             download
@@ -356,15 +389,11 @@ export function DataTable<T extends object>({
                                   <Filter className={dataTableIconClassName} aria-hidden />
                                 </Button>
                               </PopoverTrigger>
-                              <PopoverContent>
-                                <Input
-                                  value={(header.column.getFilterValue() as string) ?? ''}
-                                  onChange={(event) => {
-                                    header.column.setFilterValue(event.target.value)
-                                    setPageIndex(0)
-                                  }}
-                                  placeholder={column.title}
-                                  className="h-control-sm text-caption"
+                              <PopoverContent className="w-64">
+                                <DataTableColumnFilter
+                                  column={column}
+                                  tableColumn={header.column}
+                                  onFilterApplied={() => setPageIndex(0)}
                                 />
                               </PopoverContent>
                             </Popover>
