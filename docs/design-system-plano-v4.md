@@ -812,7 +812,7 @@ Dados, requisições e socket ficam no código do projeto, e os componentes só 
 - [x] Definir fonte de corpo (e de títulos, se houver) — Public Sans
 - [x] Confirmar versão do Tailwind e expor os tokens (`@theme` na v4)
 - [x] Página de Storybook só com os tokens (cinzas, status, espaçamento, tipografia) — `Foundation/Tokens`
-- [ ] Revisar em light e dark e ajustar a escala (contínuo)
+- [x] Revisar em light e dark e ajustar a escala — aceito como está (ajuste fino só se aparecer dor no piloto)
 
 ### Fase 2: Componentes base (`ui`)
 - [x] Rodar `shadcn init` / base shadcn no pacote `ui`, apontando pras variáveis dos tokens

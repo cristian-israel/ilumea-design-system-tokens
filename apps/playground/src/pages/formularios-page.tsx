@@ -7,8 +7,8 @@ import {
   closeFormModal,
   openFormModal,
   RHFInput,
-  RHFSwitch,
   RHFSingleSelect,
+  RHFSwitch,
   useActionDialog,
   useFormWithDraft,
 } from '@ilumea/app-kit'
@@ -24,13 +24,16 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   toast,
 } from '@ilumea/ui'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { z } from 'zod'
 
-const FORM_ID = 'pg-form-demo'
 const schema = z.object({
   nome: z.string().min(1, 'Informe o nome'),
   cidade: z.string().min(1, 'Informe a cidade'),
@@ -39,6 +42,8 @@ const schema = z.object({
 })
 
 type FormValues = z.infer<typeof schema>
+
+type DraftKind = 'persist' | 'cache' | 'none'
 
 const defaultValues: FormValues = {
   nome: '',
@@ -52,6 +57,23 @@ const canalOptions = [
   { label: 'Indicação', value: 'indicacao' },
   { label: 'Feira', value: 'feira' },
 ]
+
+const draftCopy: Record<DraftKind, { title: string; description: string }> = {
+  persist: {
+    title: 'Persist',
+    description:
+      'draft: true + draftMode: persist — rascunho no localStorage; sobrevive a reload.',
+  },
+  cache: {
+    title: 'Cache',
+    description:
+      'draft: true + draftMode: cache — rascunho só em memória (aba/sessão); some no reload.',
+  },
+  none: {
+    title: 'Sem rascunho',
+    description: 'draft: false — só RHF; Limpar = reset; nada fica guardado.',
+  },
+}
 
 function DemoFields({
   formId,
@@ -78,12 +100,12 @@ function DemoFields({
   )
 }
 
-function useDemoForm(formId: string) {
+function useDemoForm(formId: string, kind: DraftKind) {
   const action = useActionDialog()
   const { form, clearAll } = useFormWithDraft<FormValues>({
     formId,
-    draft: true,
-    draftMode: 'persist',
+    draft: kind !== 'none',
+    draftMode: kind === 'persist' ? 'persist' : 'cache',
     resolver: zodResolver(schema),
     defaultValues,
   })
@@ -98,39 +120,8 @@ function useDemoForm(formId: string) {
   return { form, clearAll, submit, busy: action.busy }
 }
 
-function PageDemo() {
-  const { form, clearAll, submit, busy } = useDemoForm(`${FORM_ID}-page`)
-
-  return (
-    <Form {...form}>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          void submit()
-        }}
-      >
-        <FormPageShell
-          title="Formulário (página)"
-          description="FormBody + FormActions + useFormWithDraft (persist)."
-          listPath="/"
-          cols={2}
-          actions={{
-            busy,
-            mode: 'create',
-            onClear: clearAll,
-            onCancel: () => undefined,
-            showCancel: false,
-          }}
-        >
-          <DemoFields formId={`${FORM_ID}-page`} control={form.control} />
-        </FormPageShell>
-      </form>
-    </Form>
-  )
-}
-
-function ModalDemoForm({ onClose }: { onClose: () => void }) {
-  const { form, clearAll, submit, busy } = useDemoForm(`${FORM_ID}-modal`)
+function ModalDemoForm({ formId, kind, onClose }: { formId: string; kind: DraftKind; onClose: () => void }) {
+  const { form, clearAll, submit, busy } = useDemoForm(formId, kind)
 
   return (
     <Form {...form}>
@@ -149,40 +140,48 @@ function ModalDemoForm({ onClose }: { onClose: () => void }) {
             onClear: clearAll,
           }}
         >
-          <DemoFields formId={`${FORM_ID}-modal`} control={form.control} />
+          <DemoFields formId={formId} control={form.control} />
         </FormModalLayout>
       </form>
     </Form>
   )
 }
 
-export function FormulariosPage() {
+function DraftComboPanel({ kind }: { kind: DraftKind }) {
+  const pageId = `pg-form-${kind}-page`
+  const modalId = `pg-form-${kind}-modal`
+  const sheetId = `pg-form-${kind}-sheet`
+  const drawerId = `pg-form-${kind}-drawer`
+  const overlayModalId = `pg-form-overlay-${kind}`
+
   const [sheetOpen, setSheetOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
-  const sheetForm = useDemoForm(`${FORM_ID}-sheet`)
-  const drawerForm = useDemoForm(`${FORM_ID}-drawer`)
+  const page = useDemoForm(pageId, kind)
+  const sheet = useDemoForm(sheetId, kind)
+  const drawer = useDemoForm(drawerId, kind)
+  const copy = draftCopy[kind]
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-8">
-      <div>
-        <h1 className="font-heading text-title font-medium">Formulários</h1>
-        <p className="text-body text-muted-foreground">
-          Mesmo miolo (RHF + draft) em página, modal, sheet e drawer. Preferências controlam limpar
-          rascunho no submit.
-        </p>
-      </div>
+    <div className="flex flex-col gap-4">
+      <p className="text-body text-muted-foreground">{copy.description}</p>
 
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           onClick={() =>
             openFormModal({
-              id: 'pg-form-modal',
-              title: 'Novo (modal)',
-              description: 'FormModalLayout — uma fileira de ações.',
+              id: overlayModalId,
+              title: `Novo (modal · ${copy.title})`,
+              description: copy.description,
               size: 'lg',
-              content: <ModalDemoForm onClose={() => closeFormModal('pg-form-modal')} />,
+              content: (
+                <ModalDemoForm
+                  formId={modalId}
+                  kind={kind}
+                  onClose={() => closeFormModal(overlayModalId)}
+                />
+              ),
             })
           }
         >
@@ -196,32 +195,55 @@ export function FormulariosPage() {
         </Button>
       </div>
 
-      <PageDemo />
+      <Form {...page.form}>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            void page.submit()
+          }}
+        >
+          <FormPageShell
+            title={`Formulário (página · ${copy.title})`}
+            description={copy.description}
+            listPath="/formularios"
+            cols={2}
+            actions={{
+              busy: page.busy,
+              mode: 'create',
+              onClear: page.clearAll,
+              onCancel: () => undefined,
+              showCancel: false,
+            }}
+          >
+            <DemoFields formId={pageId} control={page.form.control} />
+          </FormPageShell>
+        </form>
+      </Form>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent size="md" className="flex flex-col">
           <SheetHeader>
-            <SheetTitle>Novo (sheet)</SheetTitle>
-            <SheetDescription>FormSheetLayout</SheetDescription>
+            <SheetTitle>Novo (sheet · {copy.title})</SheetTitle>
+            <SheetDescription>{copy.description}</SheetDescription>
           </SheetHeader>
-          <Form {...sheetForm.form}>
+          <Form {...sheet.form}>
             <form
               className="flex min-h-0 flex-1 flex-col"
               onSubmit={(event) => {
                 event.preventDefault()
-                void sheetForm.submit().then(() => setSheetOpen(false))
+                void sheet.submit().then(() => setSheetOpen(false))
               }}
             >
               <FormSheetLayout
                 cols={1}
                 actions={{
-                  busy: sheetForm.busy,
+                  busy: sheet.busy,
                   mode: 'create',
                   onCancel: () => setSheetOpen(false),
-                  onClear: sheetForm.clearAll,
+                  onClear: sheet.clearAll,
                 }}
               >
-                <DemoFields formId={`${FORM_ID}-sheet`} control={sheetForm.form.control} />
+                <DemoFields formId={sheetId} control={sheet.form.control} />
               </FormSheetLayout>
             </form>
           </Form>
@@ -231,31 +253,62 @@ export function FormulariosPage() {
       <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
         <DrawerContent>
           <DrawerHeader>
-            <DrawerTitle>Novo (drawer)</DrawerTitle>
-            <DrawerDescription>FormDrawerLayout</DrawerDescription>
+            <DrawerTitle>Novo (drawer · {copy.title})</DrawerTitle>
+            <DrawerDescription>{copy.description}</DrawerDescription>
           </DrawerHeader>
-          <Form {...drawerForm.form}>
+          <Form {...drawer.form}>
             <form
               onSubmit={(event) => {
                 event.preventDefault()
-                void drawerForm.submit().then(() => setDrawerOpen(false))
+                void drawer.submit().then(() => setDrawerOpen(false))
               }}
             >
               <FormDrawerLayout
                 cols={1}
                 actions={{
-                  busy: drawerForm.busy,
+                  busy: drawer.busy,
                   mode: 'create',
                   onCancel: () => setDrawerOpen(false),
-                  onClear: drawerForm.clearAll,
+                  onClear: drawer.clearAll,
                 }}
               >
-                <DemoFields formId={`${FORM_ID}-drawer`} control={drawerForm.form.control} />
+                <DemoFields formId={drawerId} control={drawer.form.control} />
               </FormDrawerLayout>
             </form>
           </Form>
         </DrawerContent>
       </Drawer>
+    </div>
+  )
+}
+
+export function FormulariosPage() {
+  return (
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-8">
+      <div>
+        <h1 className="font-heading text-title font-medium">Formulários</h1>
+        <p className="text-body text-muted-foreground">
+          Combinações de host (página, modal, sheet, drawer) × modo de rascunho. Preferências
+          controlam limpar rascunho no submit.
+        </p>
+      </div>
+
+      <Tabs defaultValue="persist">
+        <TabsList>
+          <TabsTrigger value="persist">Persist</TabsTrigger>
+          <TabsTrigger value="cache">Cache</TabsTrigger>
+          <TabsTrigger value="none">Sem rascunho</TabsTrigger>
+        </TabsList>
+        <TabsContent value="persist">
+          <DraftComboPanel kind="persist" />
+        </TabsContent>
+        <TabsContent value="cache">
+          <DraftComboPanel kind="cache" />
+        </TabsContent>
+        <TabsContent value="none">
+          <DraftComboPanel kind="none" />
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }

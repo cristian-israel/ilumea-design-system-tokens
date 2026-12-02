@@ -37,7 +37,6 @@ export const navGrupos: NavGroup[] = [
       { id: 'inicio', label: 'Início', href: '/', icon: Home },
       { id: 'componentes', label: 'Componentes', href: '/componentes', icon: Wrench },
       { id: 'tabela', label: 'Tabela', href: '/tabela', icon: ClipboardList },
-      { id: 'clientes', label: 'Clientes', href: '/clientes', icon: Users },
       { id: 'formularios', label: 'Formulários', href: '/formularios', icon: FileText },
     ],
   },
@@ -45,6 +44,7 @@ export const navGrupos: NavGroup[] = [
     id: 'operacao',
     label: 'Operação',
     items: [
+      { id: 'clientes', label: 'Clientes', href: '/clientes', icon: Users },
       {
         id: 'ordens',
         label: 'Ordens',
