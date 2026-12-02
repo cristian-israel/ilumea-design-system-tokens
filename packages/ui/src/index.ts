@@ -3,7 +3,8 @@ export { Badge } from './components/badge'
 export { Button, buttonVariants } from './components/button'
 export { iconClassName } from './lib/icon'
 export type { IconSize } from './lib/icon'
-export { Card, CardContent, CardHeader, CardTitle } from './components/card'
+export { Card, CardContent, CardDescription, CardHeader, CardTitle } from './components/card'
+export { FieldError } from './components/field-error'
 export { Checkbox } from './components/checkbox'
 export {
   Command,

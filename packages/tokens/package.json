@@ -10,7 +10,7 @@
     "./tailwind": "./src/tailwind.css",
     "./theme": "./src/theme.css"
   },
-  "files": ["src"],
+  "files": ["src", "CHANGELOG.md"],
   "publishConfig": {
     "access": "restricted"
   }

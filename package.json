@@ -7,6 +7,11 @@
     "storybook": "pnpm --filter @ilumea/storybook dev",
     "build": "pnpm --filter @ilumea/ui build && pnpm --filter @ilumea/app-kit build",
     "build:storybook": "pnpm --filter @ilumea/storybook build",
-    "pack:check": "pnpm --filter @ilumea/tokens --filter @ilumea/ui --filter @ilumea/app-kit exec pnpm pack --dry-run"
+    "pack:check": "pnpm --filter @ilumea/tokens --filter @ilumea/ui --filter @ilumea/app-kit exec pnpm pack --dry-run",
+    "changeset": "changeset",
+    "version-packages": "changeset version"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0"
   }
 }

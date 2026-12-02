@@ -61,12 +61,14 @@ export function formatCellValue(value: unknown, type: ColumnDataType): string {
       return formatDateValue(value, type)
 
     case 'currency':
-      return typeof value === 'number'
+      return typeof value === 'number' && Number.isFinite(value)
         ? value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
         : String(value)
 
     case 'number':
-      return typeof value === 'number' ? value.toLocaleString('pt-BR') : String(value)
+      return typeof value === 'number' && Number.isFinite(value)
+        ? value.toLocaleString('pt-BR')
+        : String(value)
 
     case 'multiSelect':
     case 'arrayString':

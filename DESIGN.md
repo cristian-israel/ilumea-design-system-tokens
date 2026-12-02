@@ -1,0 +1,28 @@
+# Design
+
+<!-- impeccable:design-schema 1 -->
+
+## World
+
+Minimalista, limpo e elegante (referência: Claude web). Base monocromática em cinzas frios (hue ~260), light e dark, muito respiro, bordas finas, sombra quase imperceptível. Cor só para status e, opcionalmente, primary do projeto consumidor.
+
+## Typography
+
+- Corpo e UI: Public Sans (`--font-sans`)
+- Escala: `text-caption` · `text-label` · `text-body` · `text-title` · `text-display`
+- Títulos de card/página: `font-heading` + `text-title`
+
+## Color
+
+Semânticos: `background`, `foreground`, `card`, `muted`, `border`, `primary`, `destructive`, `success`, `warning`, `info` (+ variantes `-subtle` / `-foreground`). Controles usam `ring` no foco. Status nunca se misturam com primary de marca.
+
+## Spacing and controls
+
+- Controles: `--control-xs|sm|md|lg` → utilitários `h-control-*` / `size-control-*`
+- Ícones: `--icon-xs|sm|md|lg`
+- Raio: `--radius` e derivados sm–4xl
+- Sombras: `--shadow-sm|md|lg`
+
+## Components (base)
+
+Button (`sm`/`md`/`lg`/`icon*`, default `md`), Input + Label + FieldError, Card, Badge (status), Toast (Sonner tematizado). Overlays e form avançado seguem os mesmos tokens.

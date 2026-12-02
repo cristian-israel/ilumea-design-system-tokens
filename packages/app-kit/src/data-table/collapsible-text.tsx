@@ -10,11 +10,13 @@ export function CollapsibleText({ text }: { text: string }) {
   }
 
   if (text.length <= textLimit) {
-    return <span className="whitespace-pre-wrap">{text}</span>
+    return <span className="max-w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+      {text}
+    </span>
   }
 
   return (
-    <div className="flex flex-col whitespace-pre-wrap">
+    <div className="flex max-w-full min-w-0 flex-col whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
       <span>{expanded ? text : `${text.slice(0, textLimit)}...`}</span>
       <div className="flex justify-end">
         <button

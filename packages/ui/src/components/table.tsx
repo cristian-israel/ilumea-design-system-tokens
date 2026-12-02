@@ -24,7 +24,7 @@ export function TableHead({ className, ...props }: ThHTMLAttributes<HTMLTableCel
   return (
     <th
       className={cn(
-        'h-control-sm px-2 text-left align-middle text-label font-medium text-muted-foreground',
+        'h-control-sm min-w-0 px-2 text-left align-middle text-label font-medium text-muted-foreground',
         className,
       )}
       {...props}
@@ -33,5 +33,7 @@ export function TableHead({ className, ...props }: ThHTMLAttributes<HTMLTableCel
 }
 
 export function TableCell({ className, ...props }: TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn('px-2 py-2 align-middle text-body', className)} {...props} />
+  return (
+    <td className={cn('min-w-0 px-2 py-2 align-middle text-body', className)} {...props} />
+  )
 }

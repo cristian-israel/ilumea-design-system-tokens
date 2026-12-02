@@ -29,8 +29,8 @@ export function CollapsibleArray({ values }: { values: unknown[] }) {
   const visible = expanded ? items : limitedValues
 
   return (
-    <div className="flex items-center justify-between gap-2">
-      <div className="flex flex-wrap gap-1">
+    <div className="flex min-w-0 items-start justify-between gap-2">
+      <div className="flex min-w-0 flex-wrap gap-1">
         {visible.map((value, index) => (
           <Badge key={`${String(value)}-${index}`} variant="secondary">
             {String(value)}

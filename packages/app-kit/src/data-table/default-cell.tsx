@@ -34,6 +34,8 @@ export function DefaultCell({ value, type }: { value: unknown; type: ColumnDataT
 
   const text = formatCellValue(value, type)
   if (!text) return <span className="text-muted-foreground">-</span>
-  if (plainTypes.has(type)) return <span>{text}</span>
+  if (plainTypes.has(type)) {
+    return <span className="tabular-nums whitespace-nowrap">{text}</span>
+  }
   return <CollapsibleText text={text} />
 }

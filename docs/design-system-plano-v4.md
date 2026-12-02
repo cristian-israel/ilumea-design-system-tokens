@@ -656,7 +656,7 @@ Cascas e roteamento local da resource estão no `app-kit` (`src/interfaces/`, `s
 - **Sem deep link:** `openModal` / `openFormModal` (manager).
 - Folha no host com splat (`clientes/*`); create/edit **fora** do menu. Toolbar com `href` usa `Link` (SPA).
 
-Filtros tipados da DataTable: [`docs/data-table/filtros-pendente.md`](./data-table/filtros-pendente.md). Modo servidor: [`docs/data-table/modo-servidor.md`](./data-table/modo-servidor.md).
+Filtros tipados da DataTable: [`docs/data-table/filtros-pendente.md`](./data-table/filtros-pendente.md). Modo servidor: [`docs/data-table/modo-servidor.md`](./data-table/modo-servidor.md). Break-ui: [`docs/data-table/break-ui.md`](./data-table/break-ui.md).
 
 ---
 
@@ -818,7 +818,7 @@ Dados, requisições e socket ficam no código do projeto, e os componentes só 
 - [x] Rodar `shadcn init` / base shadcn no pacote `ui`, apontando pras variáveis dos tokens
 - [x] Customizar Button, Input, Card, Badge e Toast
 - [x] Stories de todas as variantes, em light e dark (`apps/storybook`, toolbar Tema)
-- [ ] Instalar o Impeccable e usar `audit` e `polish` pra refinar
+- [x] Instalar o Impeccable e usar `audit` e `polish` pra refinar (`PRODUCT.md` / `DESIGN.md`; FieldError, Input inválido, CardDescription)
 
 ### Fase 3: App-kit guiado pelo piloto
 - [ ] Levantar no piloto antigo: telas, tabelas, atalhos, itens de menu e permissões que existem
@@ -828,13 +828,13 @@ Dados, requisições e socket ficam no código do projeto, e os componentes só 
 - [x] Construir o DataTable sobre TanStack Table, com persistência por `tableId`
 - [x] Estados de loading, vazio e erro; modo servidor com API simulada no playground
 - [x] Registro de atalhos e paleta de comandos
-- [ ] Testar o DataTable com `/break-ui` (nomes longos, listas enormes, dados vazios)
+- [x] Testar o DataTable com `/break-ui` (nomes longos, listas enormes, dados vazios) — ver [`docs/data-table/break-ui.md`](./data-table/break-ui.md)
 
 ### Fase 4: Teste como pacote e primeira publicação
-- [ ] Conferir o conteúdo de cada pacote com `pack --dry-run` (sem mocks, stories ou testes)
+- [x] Conferir o conteúdo de cada pacote com `pack --dry-run` (sem mocks, stories ou testes) — `pnpm pack:check`
 - [ ] Testar via `link` ou `file:` num projeto real e, se quiser, via Verdaccio
-- [ ] Configurar versionamento (ex.: Changesets) e publicação em pacote privado
-- [ ] Publicar `0.1.0`
+- [x] Configurar versionamento (Changesets em `.changeset/`); publicação no registry privado aguarda org (§19)
+- [ ] Publicar `0.1.0` no registry privado (pacotes já em `0.1.0` + CHANGELOG; bloqueado pela org)
 
 ### Fase 5: Projeto piloto
 - [ ] Refazer o front de uma web do piloto consumindo `@meu-ui/*`
@@ -876,11 +876,11 @@ Dados, requisições e socket ficam no código do projeto, e os componentes só 
 1. Qual dos 4 projetos pesados será o piloto.
 2. Versão do Tailwind em uso (v3 ou v4).
 3. Fonte definitiva (corpo e, se houver, títulos).
-4. Nome do pacote e da organização no registry privado.
+4. Nome do pacote e da organização no registry privado. **Bloqueia o publish de `0.1.0`.** Pacotes já versionados em `0.1.0` com Changesets + `pack:check` ok; falta só o destino de publish.
 5. Ferramenta de monorepo do design system (pnpm workspaces, Turborepo, Nx).
 6. **Glass:** manter como opção discreta (modais e popovers) ou abandonar de vez, já que a direção agora é a limpeza estilo Claude.
 7. Quais projetos terão cor principal e qual cor cada um usa.
-8. Confirmar instalação das skills (Impeccable e Emil) no Cursor.
+8. Confirmar instalação das skills (Impeccable e Emil) no Cursor. Impeccable em uso (`PRODUCT.md` / `DESIGN.md`); Emil `/break-ui` aplicado na DataTable.
 9. Gráficos para dashboards: qual biblioteca usar (a definir quando chegar nessa fase; 4 projetos dependem disso).
 10. Formato final do contrato de permissões (string simples, como na proposta, ou algo mais estruturado).
 11. Posição do botão de sair: dentro do menu do usuário (padrão sugerido) ou fixo no rodapé.

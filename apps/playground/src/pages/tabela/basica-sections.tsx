@@ -1,21 +1,25 @@
 import { DataTable } from '@ilumea/app-kit'
 
 import { clienteColumns } from '../../mocks/cliente-columns'
-import { clientes } from '../../mocks/clientes'
+import type { Cliente } from '../../mocks/clientes'
 import { consulta } from './origem-section'
 import { Section } from './section'
 
-export function BasicaSections() {
+type BasicaSectionsProps = {
+  data: Cliente[]
+}
+
+export function BasicaSections({ data }: BasicaSectionsProps) {
   return (
     <div className="flex flex-col gap-4">
       <Section
         title="Básica"
-        description="Busca, Colunas, Limpar filtros e info no fim da toolbar."
+        description="Busca, Colunas, Limpar filtros e info no fim da toolbar. Dataset via toggle Demo/Worst."
       >
         <DataTable
           tableId="pg-basica"
           columns={clienteColumns}
-          data={clientes}
+          data={data}
           origem={consulta('pg-basica')}
           info={{
             title: 'Como ler esta lista',
@@ -29,7 +33,7 @@ export function BasicaSections() {
         <DataTable
           tableId="pg-selecao"
           columns={clienteColumns}
-          data={clientes}
+          data={data}
           enableSelection
           origem={consulta('pg-selecao')}
         />

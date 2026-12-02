@@ -19,6 +19,10 @@ export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingEle
   return <h3 className={cn('font-heading text-title font-medium', className)} {...props} />
 }
 
+export function CardDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
+  return <p className={cn('text-body text-muted-foreground', className)} {...props} />
+}
+
 export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('p-4 pt-0', className)} {...props} />
 }

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Input, Label } from '@ilumea/ui'
+import { FieldError, Input, Label } from '@ilumea/ui'
 
 const meta = {
   title: 'UI/Input',
@@ -18,7 +18,23 @@ export const WithLabel: Story = {
     <div className="flex max-w-sm flex-col gap-1">
       <Label htmlFor="story-input">Nome</Label>
       <Input id="story-input" placeholder="Digite…" />
-      <p className="text-caption text-muted-foreground">Mensagem de ajuda ou erro da tela.</p>
+      <p className="text-caption text-muted-foreground">Ajuda curta do campo.</p>
+    </div>
+  ),
+}
+
+export const WithError: Story = {
+  render: () => (
+    <div className="flex max-w-sm flex-col gap-1">
+      <Label htmlFor="story-input-error">Nome</Label>
+      <Input
+        id="story-input-error"
+        defaultValue=""
+        aria-invalid
+        aria-describedby="story-input-error-msg"
+        placeholder="Digite…"
+      />
+      <FieldError id="story-input-error-msg">Informe o nome do cliente.</FieldError>
     </div>
   ),
 }
