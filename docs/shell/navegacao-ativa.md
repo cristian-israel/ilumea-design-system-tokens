@@ -18,10 +18,9 @@ Helpers: `collectNavHrefs`, exportados de `@ilumea/app-kit`.
 
 ## Visual da rota ativa
 
-Folha ativa: fundo `bg-sidebar-primary` / texto `sidebar-primary-foreground` (token de nav, não a primary de ação).
-
-- Ativa: sem hover que mude a cor de fundo.
+- **Rota (folha de topo):** `bg-sidebar-primary` / `sidebar-primary-foreground` (fill mais escuro/forte).
+- **Subrota (folha aninhada):** `bg-sidebar-accent` / `sidebar-accent-foreground` (fill mais claro).
 - Inativa: `hover:bg-sidebar-accent`.
-- Ramo (pai): `sidebar-accent` + `sidebar-accent-foreground` + `font-medium`, sem pintar de primary sólido.
+- Ramo (pai): só `font-medium` — sem fill, para não parecer “slider” com a subrota.
 
-No escuro, `--sidebar-primary` é superfície elevada (não alias da primary clara), para manter a identidade monocromática sem chip invertido.
+No escuro, `--sidebar-primary` é superfície elevada (não alias da primary clara).

@@ -40,7 +40,7 @@ function TopbarListItems({
           type="button"
           className={cn(
             'flex w-full flex-col gap-0.5 border-b border-border px-3 py-2 text-left last:border-0 hover:bg-muted',
-            !item.read && 'bg-primary-subtle/40',
+            !item.read && 'bg-primary-subtle',
           )}
           onClick={() => {
             item.onSelect?.()
@@ -122,7 +122,8 @@ function InboxPanel({
               <span
                 className={cn(
                   'mt-1.5 size-2 shrink-0 rounded-full',
-                  item.read ? 'bg-transparent' : 'bg-primary',
+                  /* brand: primary de ação pode ser pastel e sumir no claro */
+                  item.read ? 'bg-transparent' : 'bg-brand',
                 )}
                 aria-hidden
               />

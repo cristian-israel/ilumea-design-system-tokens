@@ -10,20 +10,22 @@ import type { NavGroup, NavItem } from '../navigation/types'
 
 function NavBadge({
   value,
-  onActive,
+  tone,
 }: {
   value?: string | number
-  /** Badge sobre folha ativa (contraste no fill). */
-  onActive?: boolean
+  /** Contraste do badge conforme o fill da folha ativa. */
+  tone?: 'route' | 'subroute'
 }) {
   if (value == null || value === '') return null
   return (
     <Badge
-      variant={onActive ? 'outline' : 'secondary'}
+      variant={tone ? 'outline' : 'secondary'}
       className={cn(
         'ml-auto h-4 shrink-0 px-1.5 text-caption leading-none',
-        onActive &&
+        tone === 'route' &&
           'border-sidebar-primary-foreground/35 bg-transparent text-sidebar-primary-foreground',
+        tone === 'subroute' &&
+          'border-sidebar-accent-foreground/25 bg-transparent text-sidebar-accent-foreground dark:border-sidebar-primary-foreground/35 dark:text-sidebar-primary-foreground',
       )}
     >
       {value}
@@ -66,6 +68,7 @@ function LeafLink({
   favorite,
   onToggleFavorite,
   navHrefs,
+  nested = false,
 }: {
   item: NavItem
   currentPath: string
@@ -73,18 +76,24 @@ function LeafLink({
   favorite?: boolean
   onToggleFavorite?: () => void
   navHrefs: readonly string[]
+  /** Subrota: fill claro; rota de topo: fill escuro/forte. */
+  nested?: boolean
 }) {
   if (!item.href) return null
   const active = isNavHrefActive(currentPath, item.href, navHrefs)
   const Icon = item.icon
+  /* Claro: subrota = accent (claro); dark: mesma força da rota (primary). */
+  const tone = active ? (nested ? 'subroute' : 'route') : undefined
 
   return (
     <div
       className={cn(
         'group flex items-center gap-0.5 rounded-md',
-        active
-          ? 'bg-sidebar-primary text-sidebar-primary-foreground'
-          : 'text-sidebar-foreground hover:bg-sidebar-accent',
+        active &&
+          nested &&
+          'bg-sidebar-accent text-sidebar-accent-foreground dark:bg-sidebar-primary dark:text-sidebar-primary-foreground',
+        active && !nested && 'bg-sidebar-primary text-sidebar-primary-foreground',
+        !active && 'text-sidebar-foreground hover:bg-sidebar-accent',
       )}
     >
       <Button
@@ -94,15 +103,17 @@ function LeafLink({
         aria-current={active ? 'page' : undefined}
         className={cn(
           'h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-caption hover:bg-transparent focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
-          active
-            ? 'font-medium text-sidebar-primary-foreground hover:text-sidebar-primary-foreground'
-            : 'text-sidebar-foreground',
+          active &&
+            nested &&
+            'font-medium text-sidebar-accent-foreground hover:text-sidebar-accent-foreground dark:text-sidebar-primary-foreground dark:hover:text-sidebar-primary-foreground',
+          active && !nested && 'font-medium text-sidebar-primary-foreground hover:text-sidebar-primary-foreground',
+          !active && 'text-sidebar-foreground',
         )}
         onClick={() => onNavigate(item.href!)}
       >
         {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
         <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
-        <NavBadge value={item.badge} onActive={active} />
+        <NavBadge value={item.badge} tone={tone} />
       </Button>
       {onToggleFavorite ? (
         <div
@@ -116,7 +127,9 @@ function LeafLink({
             onToggle={onToggleFavorite}
             className={
               active
-                ? 'text-sidebar-primary-foreground hover:text-sidebar-primary-foreground'
+                ? nested
+                  ? 'text-sidebar-accent-foreground hover:text-sidebar-accent-foreground dark:text-sidebar-primary-foreground dark:hover:text-sidebar-primary-foreground'
+                  : 'text-sidebar-primary-foreground hover:text-sidebar-primary-foreground'
                 : undefined
             }
           />
@@ -160,7 +173,8 @@ function BranchItem({
         size="sm"
         className={cn(
           'h-8 w-full justify-start gap-2 px-2 text-caption text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
-          active && 'bg-sidebar-accent font-medium text-sidebar-accent-foreground',
+          /* Pai sem fill — evita “slider” com a subrota ativa. */
+          active && 'font-medium text-sidebar-foreground',
         )}
         aria-expanded={expanded}
         onClick={onToggle}
@@ -187,6 +201,7 @@ function BranchItem({
               onToggleFavorite={onToggleFavorite}
               forceOpen={forceOpen}
               navHrefs={navHrefs}
+              nested
             />
           ))}
         </div>
@@ -203,6 +218,7 @@ function NavItemNode({
   onToggleFavorite,
   forceOpen,
   navHrefs,
+  nested = false,
 }: {
   item: NavItem
   currentPath: string
@@ -211,6 +227,7 @@ function NavItemNode({
   onToggleFavorite: (id: string) => void
   forceOpen?: boolean
   navHrefs: readonly string[]
+  nested?: boolean
 }) {
   const branchActive = itemOrChildActive(item, currentPath, navHrefs)
   const [open, setOpen] = useState(forceOpen || branchActive)
@@ -243,6 +260,7 @@ function NavItemNode({
       favorite={favoriteIds.includes(item.id)}
       onToggleFavorite={() => onToggleFavorite(item.id)}
       navHrefs={navHrefs}
+      nested={nested}
     />
   )
 }

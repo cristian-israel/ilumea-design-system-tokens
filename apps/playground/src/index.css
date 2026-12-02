@@ -24,17 +24,18 @@
   /* Ação pastel: mist no claro; hover um passo na escala (steel). */
   --primary: var(--brand-mist);
   --primary-hover: var(--brand-steel);
-  --primary-subtle: var(--brand-wash);
+  /* Subtle precisa contrastar com background (wash sumia em unread). */
+  --primary-subtle: color-mix(in srgb, var(--brand-steel) 28%, var(--brand-mist));
   --primary-foreground: var(--brand-deep);
   --primary-ink: var(--brand-slate);
   --ring: var(--brand-steel);
   --brand: var(--brand-deep);
   --brand-foreground: var(--brand-wash);
-  /* Nav: deep = folha ativa; accent = hover / ramo. */
+  /* Nav claro: rota = deep; subrota/hover = accent claro. */
   --sidebar-primary: var(--brand-deep);
   --sidebar-primary-foreground: var(--brand-wash);
-  --sidebar-accent: color-mix(in srgb, var(--brand-deep) 14%, var(--brand-mist));
-  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-accent: color-mix(in srgb, var(--brand-deep) 12%, var(--brand-mist));
+  --sidebar-accent-foreground: var(--brand-deep);
 }
 
 .dark {
