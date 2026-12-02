@@ -1,7 +1,8 @@
 
 /* Cor principal opcional do projeto. Importe depois de @ilumea/tokens.
-Não use verde nem vermelho: confundem com sucesso e erro. */
- *
+Não use verde nem vermelho: confundem com sucesso e erro.
+--primary-ink vem dos tokens (clareia no dark / escurece no light a partir de --primary). */
+
 :root {
   --primary: oklch(0.45 0.12 280);
   --primary-hover: oklch(0.4 0.12 280);
@@ -11,7 +12,7 @@ Não use verde nem vermelho: confundem com sucesso e erro. */
   --brand: var(--primary);
   --brand-foreground: var(--primary-foreground);
 }
- *
+
 .dark {
   --primary: oklch(0.78 0.08 280);
   --primary-hover: oklch(0.84 0.07 280);
@@ -21,4 +22,3 @@ Não use verde nem vermelho: confundem com sucesso e erro. */
   --brand: var(--primary);
   --brand-foreground: var(--primary-foreground);
 }
-

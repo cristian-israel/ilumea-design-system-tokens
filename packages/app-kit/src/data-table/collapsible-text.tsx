@@ -19,7 +19,7 @@ export function CollapsibleText({ text }: { text: string }) {
       <div className="flex justify-end">
         <button
           type="button"
-          className="text-caption text-primary hover:underline"
+          className="text-caption text-primary-ink hover:underline"
           onClick={() => setExpanded((current) => !current)}
         >
           {expanded ? 'ver menos' : 'ver mais'}

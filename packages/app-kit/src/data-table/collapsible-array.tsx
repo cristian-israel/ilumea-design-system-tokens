@@ -43,7 +43,7 @@ export function CollapsibleArray({ values }: { values: unknown[] }) {
       {isLimited ? (
         <button
           type="button"
-          className="shrink-0 text-caption text-primary hover:underline"
+          className="shrink-0 text-caption text-primary-ink hover:underline"
           onClick={() => setExpanded((current) => !current)}
         >
           {expanded ? 'ver menos' : 'ver mais'}
