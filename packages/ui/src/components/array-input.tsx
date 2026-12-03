@@ -172,7 +172,10 @@ export function ArrayInput(props: ArrayInputProps) {
           autoComplete="off"
           aria-invalid={ariaInvalid}
           aria-describedby={ariaDescribedBy}
-          onChange={(event) => setDraft(event.target.value)}
+          onChange={(event) => {
+            const raw = event.target.value
+            setDraft(isNumber ? raw.replace(/[^\d.,-]/g, '') : raw)
+          }}
           onKeyDown={handleKeyDown}
           onPaste={handlePaste}
         />
