@@ -14,11 +14,11 @@ Configs locais (ler antes de editar a área): `packages/*/src/**/.config.md`.
 | Select / Multi / debounce | `SingleSelectProps`, `MultiSelectProps` | [ui/select.md](./ui/select.md), [ui/busca-debounce.md](./ui/busca-debounce.md) | — |
 | Switch vs Checkbox | — | [ui/switch.md](./ui/switch.md) | — |
 | Overlays (modal/sheet/drawer/alert) | `ModalConfig`, `SheetConfig`, `DrawerConfig`, `AlertConfig` | [feedback/overlays.md](./feedback/overlays.md) | [overlay](../.cursor/rules/overlay.mdc) |
-| Preferências | `Preferences` (grade padrão: horizontal ativa, vertical off) | Preferências no playground | — |
+| Preferências / tema | `Preferences`, `THEME_INIT_SCRIPT` em `@ilumea/ui` | [ui/base.md](./ui/base.md#tema-e-transição-usepreferencesstore), Preferências no playground | — |
 | DataTable | `DataTableProps`, `ColumnConfig`, … | [data-table/contrato.md](./data-table/contrato.md) | [data-table](../.cursor/rules/data-table.mdc) |
 | Formulário / draft / RHF | `UseFormWithDraftOptions`, `FormActionsProps`, … | [form/contrato.md](./form/contrato.md) | [form](../.cursor/rules/form.mdc) |
 | Action / Confirm | `ActionState`, `ConfirmOptions` | [feedback/overlays.md](./feedback/overlays.md) | [action-dialog](../.cursor/rules/action-dialog.mdc) |
-| Shell / nav / atalhos | `AppShellProps`, `NavGroup`, `Shortcut` | [shell/](./shell/) | — |
+| Shell / nav / atalhos / menu contexto | `AppShellProps`, `NavGroup`, `Shortcut` | [shell/](./shell/), [shell/menu-contexto.md](./shell/menu-contexto.md) | — |
 | Preloader global | `PreloaderProviderProps`, `PreloaderController` | [shell/preloader.md](./shell/preloader.md) | — |
 | Permissões | `PermissionsProviderProps`, `RequirePermissionProps`, `CanProps` | [shell/permissoes.md](./shell/permissoes.md) | — |
 | Páginas de status (403 / 404) | `StatusPageProps`, `NotFoundPageProps`, `ForbiddenPageProps` | [shell/paginas-status.md](./shell/paginas-status.md) | — |

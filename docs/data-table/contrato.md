@@ -17,7 +17,7 @@ A tabela **não busca dado**. Recebe `data`, mostra chrome (toolbar, filtros, pa
 | `origem` | Texto do rodapé (`socket` \| `consulta` + `lastUpdatedKey` \| `personalizado`) |
 | `mode` | `client` (padrão) ou `server` + `onStateChange` + `rowCount` |
 | `reload` / `novo` / `dependencies` / `extras` / `download` / `info` | Toolbar |
-| `enableSelection` / `idKey` | Seleção de linhas |
+| `enableSelection` / `idKey` | Seleção de linhas (`Checkbox` na coluna `_selecao`) |
 
 ## Coluna
 
@@ -26,6 +26,14 @@ A tabela **não busca dado**. Recebe `data`, mostra chrome (toolbar, filtros, pa
 Tipos de coluna: `string`, `number`, `select`, `multiSelect`, `currency`, `date`, `dateTime`, `dateTimeSecond`, `boolean`, `arrayString`, `arrayNumber`, `record`, `action`.
 
 Filtros tipados: [filtros-pendente.md](./filtros-pendente.md). Modo servidor: [modo-servidor.md](./modo-servidor.md). Stress: [break-ui.md](./break-ui.md).
+
+## Menu de contexto (botão direito)
+
+Clicar com o botão direito em qualquer célula de uma linha de dados destaca o registro e abre um menu próprio (interrompendo a propagação para o menu global do `AppShell`):
+
+- **Ações do registro**: lista as ações definidas em colunas `type: 'action'` executando para `row.original`.
+- **Cópia**: copiar o dado formatado da célula clicada, copiar a linha inteira (colunas visíveis separadas por tabulação) ou copiar a linha em JSON.
+- **Seleção**: alternar seleção da linha quando `enableSelection` estiver ativo.
 
 ## Carga
 
