@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "apps/playground/index.html"
+        ],
+        "createdAt": "2026-12-03T00:15:42.018Z",
+        "reason": "False positive: index.html has only a pre-paint theme script and no marquee element or animation"
+      }
+    ]
+  }
+}

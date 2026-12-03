@@ -78,6 +78,26 @@ export { RouteOverlayGate } from './interfaces/route-overlay'
 export type { RouteOverlayGateProps } from './interfaces/route-overlay'
 
 export { AppShell, PageContainer } from './layout/app-shell'
+export { PRELOADER_BOOT_ID } from './preloader/types'
+export { PreloaderProvider, useOptionalPreloader, usePreloader } from './preloader/preloader-provider'
+export type {
+  PreloaderController,
+  PreloaderError,
+  PreloaderFinishOptions,
+  PreloaderNavigate,
+  PreloaderProviderProps,
+  PreloaderState,
+} from './preloader/types'
+
+export { NotFoundPage } from './status/not-found-page'
+export type { NotFoundPageProps } from './status/not-found-page'
+export { StatusPage } from './status/status-page'
+export type {
+  StatusPageAction,
+  StatusPageLayout,
+  StatusPageProps,
+} from './status/status-page'
+
 export { PreferencesPanel } from './preferences/preferences-panel'
 export { filterNavGroups, filterNavItems } from './navigation/filter-nav'
 export { flattenNavItems, filterNavByQuery } from './navigation/flatten-nav'

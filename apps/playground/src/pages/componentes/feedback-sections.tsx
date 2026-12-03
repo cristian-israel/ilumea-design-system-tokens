@@ -1,6 +1,8 @@
 import { useActionDialog, useConfirmDialog, useOpenFileViewer } from '@ilumea/app-kit'
 import { Button, toast } from '@ilumea/ui'
+import { useNavigate } from 'react-router'
 
+import { usePlaygroundBoot } from '../../app'
 import { ComponentSection } from './section'
 
 const sampleSvg = `data:image/svg+xml,${encodeURIComponent(
@@ -11,6 +13,8 @@ export function FeedbackSections() {
   const action = useActionDialog()
   const { confirm } = useConfirmDialog()
   const openFiles = useOpenFileViewer()
+  const { triggerScenario } = usePlaygroundBoot()
+  const navigate = useNavigate()
 
   return (
     <div className="flex flex-col gap-4">
@@ -80,6 +84,40 @@ export function FeedbackSections() {
         >
           Confirm + Action
         </Button>
+      </ComponentSection>
+
+      <ComponentSection
+        title="Preloader global"
+        description="Simula os 3 fluxos do preloader (2s): redirecionamento para login, múltiplas pendências autenticadas e erro por timeout com tentar novamente."
+      >
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => triggerScenario('unauthenticated')}>
+            Não autenticado → Login
+          </Button>
+          <Button variant="outline" onClick={() => triggerScenario('authenticated')}>
+            Autenticado (3 pendências)
+          </Button>
+          <Button variant="destructive" onClick={() => triggerScenario('timeout')}>
+            Falha por timeout
+          </Button>
+        </div>
+      </ComponentSection>
+
+      <ComponentSection
+        title="NotFound (404)"
+        description="Tela de rota não encontrada sobre StatusPage: embutida dentro do shell (usuário logado) ou em tela cheia fora do shell."
+      >
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            onClick={() => navigate('/ordens/rota-inexistente/detalhe-404')}
+          >
+            404 no shell (embedded)
+          </Button>
+          <Button variant="outline" onClick={() => navigate('/404-publico')}>
+            404 tela cheia (fullscreen)
+          </Button>
+        </div>
       </ComponentSection>
 
       <ComponentSection title="File Viewer" description="Visualizador de arquivos via store do app-kit.">

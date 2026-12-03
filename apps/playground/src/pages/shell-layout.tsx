@@ -106,7 +106,7 @@ export function ShellLayout() {
         ],
       }}
     >
-      <PageContainer size="full" className="min-h-0">
+      <PageContainer size="full">
         <Outlet context={{ mode, setMode } satisfies ShellNavContext} />
       </PageContainer>
     </AppShell>

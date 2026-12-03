@@ -1,23 +1,9 @@
 import { flushSync } from 'react-dom'
 
-export const THEME_TRANSITION_DURATION_MS = 500
-export const THEME_TRANSITION_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)'
+export const THEME_TRANSITION_DURATION_MS = 1000
+export const THEME_TRANSITION_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)'
 
 const STYLE_ID = 'ilumea-theme-transition-style'
-
-const VIEW_TRANSITION_CSS = `
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-::view-transition-old(root) {
-  z-index: 1;
-}
-::view-transition-new(root) {
-  z-index: 9999;
-}
-`
 
 export type ThemeTransitionEventLike = {
   clientX: number
@@ -58,7 +44,8 @@ export function resolveTransitionOrigin(origin?: ThemeTransitionOrigin): { x: nu
       return { x: origin.x, y: origin.y }
     }
     if ('clientX' in origin && 'clientY' in origin) {
-      const isPointerClick = (origin.detail ?? 1) > 0 && (origin.clientX !== 0 || origin.clientY !== 0)
+      const isPointerClick =
+        (origin.detail ?? 1) > 0 && (origin.clientX !== 0 || origin.clientY !== 0)
       if (isPointerClick) {
         return { x: origin.clientX, y: origin.clientY }
       }
@@ -86,14 +73,39 @@ export function resolveTransitionOrigin(origin?: ThemeTransitionOrigin): { x: nu
   }
 }
 
-function ensureTransitionStyle(): HTMLStyleElement {
+function setTransitionStyle(x: number, y: number, endRadius: number): HTMLStyleElement {
   let style = document.getElementById(STYLE_ID) as HTMLStyleElement | null
   if (!style) {
     style = document.createElement('style')
     style.id = STYLE_ID
-    style.textContent = VIEW_TRANSITION_CSS
     document.head.appendChild(style)
   }
+  style.textContent = `
+*, *::before, *::after {
+  transition: none !important;
+}
+@keyframes ilumea-theme-reveal {
+  from {
+    clip-path: circle(0px at ${x}px ${y}px);
+  }
+  to {
+    clip-path: circle(${endRadius}px at ${x}px ${y}px);
+  }
+}
+::view-transition-group(root) {
+  animation: none;
+}
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  z-index: 1;
+}
+::view-transition-new(root) {
+  animation: ilumea-theme-reveal ${THEME_TRANSITION_DURATION_MS}ms ${THEME_TRANSITION_EASING} both;
+  mix-blend-mode: normal;
+  z-index: 9999;
+}
+`
   return style
 }
 
@@ -140,31 +152,11 @@ export function runThemeTransition(
   )
 
   const transitionId = ++activeTransitionId
-  const style = ensureTransitionStyle()
+  const style = setTransitionStyle(x, y, endRadius)
 
   const transition = startViewTransition.call(document, () => {
     commitSync(update)
   })
-
-  transition.ready
-    .then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: THEME_TRANSITION_DURATION_MS,
-          easing: THEME_TRANSITION_EASING,
-          pseudoElement: '::view-transition-new(root)',
-        },
-      )
-    })
-    .catch(() => {
-      /* transição cancelada ou não suportada */
-    })
 
   transition.finished
     .catch(() => {
