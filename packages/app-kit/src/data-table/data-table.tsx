@@ -244,14 +244,18 @@ export function DataTable<T extends object>({
     const node = scrollRef.current
     if (!node) return
     const measure = () => {
-      const next = Math.max(1, Math.floor(node.clientHeight / rowHeight[density]))
-      setPageSize(next)
+      const headerH = node.querySelector('thead')?.getBoundingClientRect().height ?? 0
+      const available = Math.max(0, node.clientHeight - headerH)
+      const next = Math.max(1, Math.floor(available / rowHeight[density]))
+      setPageSize((prev) => (prev === next ? prev : next))
     }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(node)
     return () => observer.disconnect()
   }, [pageSizeMode, density, isLoading, data.length, alturaCheia])
+
+  const skeletonCount = Math.max(pageSize, 1)
 
   const columnDefs = useMemo<ColumnDef<T>[]>(() => {
     const defs: ColumnDef<T>[] = columns.map((column) => ({
@@ -631,11 +635,19 @@ export function DataTable<T extends object>({
                 {isLoading || rows.length > 0 ? (
                   <TableBody>
                     {isLoading
-                      ? Array.from({ length: 6 }, (_, index) => (
-                          <TableRow key={index}>
+                      ? Array.from({ length: skeletonCount }, (_, index) => (
+                          <TableRow key={index} style={{ height: rowHeight[density] }}>
                             {table.getVisibleLeafColumns().map((column) => (
-                              <TableCell key={column.id} className={gridCell}>
-                                <Skeleton className="h-4 w-full" />
+                              <TableCell
+                                key={column.id}
+                                className={cn('min-w-0', pad, gridCell)}
+                              >
+                                <Skeleton
+                                  className={cn(
+                                    'w-full',
+                                    density === 'compact' ? 'h-3' : 'h-4',
+                                  )}
+                                />
                               </TableCell>
                             ))}
                           </TableRow>
