@@ -67,7 +67,7 @@ export function formatCellValue(value: unknown, type: ColumnDataType): string {
 
     case 'number':
       return typeof value === 'number' && Number.isFinite(value)
-        ? value.toLocaleString('pt-BR')
+        ? value.toLocaleString('pt-BR', { useGrouping: false })
         : String(value)
 
     case 'multiSelect':
