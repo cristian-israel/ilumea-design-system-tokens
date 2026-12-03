@@ -10,6 +10,7 @@ import { ChevronsUpDown, LogOut } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
+import { formatNameAndSurname, getUserInitials } from '../lib/format-user'
 import type { LogoutPlacement, ShellHeaderMenuItem, ShellUserMenuItem } from '../navigation/types'
 
 export function SidebarBrand({
@@ -104,11 +105,16 @@ export function SidebarUserFooter({
   logoutPlacement?: LogoutPlacement
   collapsed?: boolean
 }) {
+  const displayTitle = formatNameAndSurname(title) || title
+  const displayInitials = initials
+    ? initials.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() || getUserInitials(title)
+    : getUserInitials(title)
+
   const avatar = photoUrl ? (
     <img src={photoUrl} alt="" className="size-8 shrink-0 rounded-lg object-cover" />
   ) : (
     <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-accent text-caption font-medium text-sidebar-accent-foreground">
-      {(initials ?? title).slice(0, 2).toUpperCase()}
+      {displayInitials}
     </span>
   )
 
@@ -122,7 +128,7 @@ export function SidebarUserFooter({
   const trigger = (
     <button
       type="button"
-      aria-label={collapsed ? title : undefined}
+      aria-label={collapsed ? displayTitle : undefined}
       className={cn(
         'flex items-center rounded-md text-left outline-none',
         collapsed ? 'mx-auto justify-center p-1.5' : 'w-full gap-2 p-2',
@@ -133,7 +139,7 @@ export function SidebarUserFooter({
       {!collapsed ? (
         <>
           <div className="grid min-w-0 flex-1 text-left text-caption leading-tight">
-            <span className="truncate font-medium text-sidebar-foreground">{title}</span>
+            <span className="truncate font-medium text-sidebar-foreground">{displayTitle}</span>
             {subtitle ? <span className="truncate text-muted-foreground">{subtitle}</span> : null}
           </div>
           {menuItems.length ? (
@@ -153,7 +159,7 @@ export function SidebarUserFooter({
             <div className="flex items-center gap-2 px-2 py-1.5 text-caption">
               {avatar}
               <div className="grid min-w-0 flex-1 leading-tight">
-                <span className="truncate font-medium">{title}</span>
+                <span className="truncate font-medium">{displayTitle}</span>
                 {subtitle ? (
                   <span className="truncate text-muted-foreground">{subtitle}</span>
                 ) : null}

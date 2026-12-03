@@ -78,6 +78,7 @@ export { RouteOverlayGate } from './interfaces/route-overlay'
 export type { RouteOverlayGateProps } from './interfaces/route-overlay'
 
 export { AppShell, PageContainer } from './layout/app-shell'
+export { formatNameAndSurname, getUserInitials } from './lib/format-user'
 export { LoginShell } from './auth/login-shell'
 export type { LoginLegalLink, LoginShellProps } from './auth/login-shell'
 export { AppKitProvider } from './provider/app-kit-provider'
