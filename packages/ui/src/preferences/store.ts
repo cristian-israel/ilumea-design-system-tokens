@@ -53,8 +53,8 @@ export const defaultPreferences: Preferences = {
   mode: 'system',
   toastPosition: 'top-center',
   tableDensity: 'comfortable',
-  tableGridVertical: true,
-  tableGridHorizontal: false,
+  tableGridVertical: false,
+  tableGridHorizontal: true,
   tableColumnLayout: 'auto',
   clearDraftOnSubmit: true,
 }
