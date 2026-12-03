@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 
+import { runThemeTransition, type ThemeTransitionOrigin } from './theme-transition'
+
 export const preferencesModes = ['system', 'light', 'dark'] as const
 export type PreferencesMode = (typeof preferencesModes)[number]
 
@@ -39,7 +41,13 @@ export type Preferences = {
 
 export type ResolvedMode = 'light' | 'dark'
 
-const STORAGE_KEY = 'ilumea:preferences:v1'
+export const PREFERENCES_STORAGE_KEY = 'ilumea:preferences:v1'
+
+/**
+ * Script inline bloqueante para colar no `<head>` do `index.html` dos apps.
+ * Aplica `.dark` antes da primeira pintura sem piscar.
+ */
+export const THEME_INIT_SCRIPT = `(function(){try{var r=localStorage.getItem('${PREFERENCES_STORAGE_KEY}');var m=r?JSON.parse(r).mode:'system';var d=m==='dark'||(m!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`
 
 export const defaultPreferences: Preferences = {
   mode: 'system',
@@ -84,8 +92,9 @@ function resolveGrid(parsed: StoredPreferences): Pick<Preferences, 'tableGridVer
 }
 
 function readStored(): Preferences {
+  if (typeof window === 'undefined') return defaultPreferences
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(PREFERENCES_STORAGE_KEY)
     if (!raw) return defaultPreferences
     const parsed = JSON.parse(raw) as StoredPreferences
     return {
@@ -114,6 +123,7 @@ function readStored(): Preferences {
 
 export function resolveMode(mode: PreferencesMode): ResolvedMode {
   if (mode === 'system') {
+    if (typeof window === 'undefined') return 'light'
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   }
   return mode
@@ -121,33 +131,61 @@ export function resolveMode(mode: PreferencesMode): ResolvedMode {
 
 export function applyMode(mode: PreferencesMode): ResolvedMode {
   const resolved = resolveMode(mode)
-  document.documentElement.classList.toggle('dark', resolved === 'dark')
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.toggle('dark', resolved === 'dark')
+  }
   return resolved
+}
+
+export type SetPreferencesOptions = {
+  /** Botão, evento de clique ou coordenadas de onde a transição circular de tema parte. */
+  transitionOrigin?: ThemeTransitionOrigin
+  /** Desativa a transição animada nesta chamada específica. */
+  skipTransition?: boolean
 }
 
 type PreferencesStore = {
   preferences: Preferences
   resolvedMode: ResolvedMode
-  setPreferences: (partial: Partial<Preferences>) => void
+  setPreferences: (partial: Partial<Preferences>, options?: SetPreferencesOptions) => void
   hydrate: () => void
 }
 
+const initialPreferences = readStored()
+const initialResolvedMode = applyMode(initialPreferences.mode)
+
 export const usePreferencesStore = create<PreferencesStore>((set, get) => ({
-  preferences: defaultPreferences,
-  resolvedMode: 'light',
+  preferences: initialPreferences,
+  resolvedMode: initialResolvedMode,
   hydrate: () => {
     const preferences = readStored()
     set({ preferences, resolvedMode: applyMode(preferences.mode) })
   },
-  setPreferences: (partial) => {
+  setPreferences: (partial, options) => {
+    const prevResolvedMode = get().resolvedMode
     const preferences = { ...get().preferences, ...partial }
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences))
+      localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(preferences))
     } catch {
       /* segue sem persistir */
     }
-    const resolvedMode =
-      partial.mode !== undefined ? applyMode(preferences.mode) : get().resolvedMode
-    set({ preferences, resolvedMode })
+
+    if (partial.mode === undefined) {
+      set({ preferences, resolvedMode: prevResolvedMode })
+      return
+    }
+
+    const nextResolvedMode = resolveMode(preferences.mode)
+    const commit = () => {
+      applyMode(preferences.mode)
+      set({ preferences, resolvedMode: nextResolvedMode })
+    }
+
+    if (options?.skipTransition || nextResolvedMode === prevResolvedMode) {
+      commit()
+      return
+    }
+
+    runThemeTransition(commit, options?.transitionOrigin)
   },
 }))

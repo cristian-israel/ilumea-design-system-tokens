@@ -132,6 +132,8 @@ export { useUIStore } from './overlay/store'
 export type { AlertConfig, DrawerConfig, ModalConfig, SheetConfig } from './overlay/store'
 export type { OverlaySize, SheetSize } from './overlay/size'
 export {
+  PREFERENCES_STORAGE_KEY,
+  THEME_INIT_SCRIPT,
   defaultPreferences,
   preferencesModes,
   tableColumnLayouts,
@@ -143,7 +145,17 @@ export type {
   Preferences,
   PreferencesMode,
   ResolvedMode,
+  SetPreferencesOptions,
   TableColumnLayout,
   TableDensity,
   ToastPosition,
 } from './preferences/store'
+export {
+  THEME_TRANSITION_DURATION_MS,
+  THEME_TRANSITION_EASING,
+  runThemeTransition,
+} from './preferences/theme-transition'
+export type {
+  ThemeTransitionEventLike,
+  ThemeTransitionOrigin,
+} from './preferences/theme-transition'

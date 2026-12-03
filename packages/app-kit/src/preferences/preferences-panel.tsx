@@ -59,7 +59,7 @@ export function PreferencesPanel() {
               size="sm"
               variant={preferences.mode === option.id ? 'default' : 'outline'}
               aria-pressed={preferences.mode === option.id}
-              onClick={() => setPreferences({ mode: option.id })}
+              onClick={(event) => setPreferences({ mode: option.id }, { transitionOrigin: event })}
             >
               {option.label}
             </Button>
