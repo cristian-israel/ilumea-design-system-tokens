@@ -229,15 +229,14 @@ export function DataTable<T extends object>({
     debouncedGlobalFilter,
   ])
 
+  // Altura cheia só no Dinâmico. Fixo (10/25/…) acompanha o conteúdo.
+  const alturaCheia = preencherAltura && pageSizeMode === 'dynamic'
+
   useLayoutEffect(() => {
-    // Dinâmico só com altura travada. Sem preencherAltura o miolo cresce com as
+    // Dinâmico só com altura travada. Sem alturaCheia o miolo cresce com as
     // linhas e o ResizeObserver entra em loop e estoura a mesa operacional.
-    if (!preencherAltura) {
+    if (!alturaCheia) {
       setPageSize(pageSizeMode === 'dynamic' ? 10 : pageSizeMode)
-      return
-    }
-    if (pageSizeMode !== 'dynamic') {
-      setPageSize(pageSizeMode)
       return
     }
     const node = scrollRef.current
@@ -250,7 +249,7 @@ export function DataTable<T extends object>({
     const observer = new ResizeObserver(measure)
     observer.observe(node)
     return () => observer.disconnect()
-  }, [pageSizeMode, density, isLoading, data.length, preencherAltura])
+  }, [pageSizeMode, density, isLoading, data.length, alturaCheia])
 
   const columnDefs = useMemo<ColumnDef<T>[]>(() => {
     const defs: ColumnDef<T>[] = columns.map((column) => ({
@@ -405,7 +404,7 @@ export function DataTable<T extends object>({
   }
 
   return (
-    <div className={preencherAltura ? 'flex h-full min-h-0 flex-col gap-3' : 'flex flex-col gap-3'}>
+    <div className={alturaCheia ? 'flex h-full min-h-0 flex-col gap-3' : 'flex flex-col gap-3'}>
       <div className="flex min-h-control-sm flex-wrap items-center gap-2">
         <Input
           value={globalFilter}
@@ -498,7 +497,7 @@ export function DataTable<T extends object>({
       <div
         ref={scrollRef}
         className={
-          preencherAltura
+          alturaCheia
             ? 'min-h-0 flex-1 overflow-auto overscroll-contain rounded-lg border border-border'
             : 'overflow-x-auto rounded-lg border border-border'
         }
