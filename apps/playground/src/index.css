@@ -38,6 +38,12 @@
   --sidebar-accent-foreground: var(--brand-deep);
 }
 
+:root:not(.dark) {
+  /* Sidebar no claro: névoa suave distinta da mesa (sem sobrescrever .dark do @ilumea/tokens). */
+  --sidebar: color-mix(in srgb, var(--brand-mist) 55%, var(--brand-wash));
+  --sidebar-border: color-mix(in srgb, var(--brand-deep) 14%, var(--brand-mist));
+}
+
 .dark {
   /* Escuro: steel ainda pastel e legível; hover sobe pro mist. */
   --primary: var(--brand-steel);
