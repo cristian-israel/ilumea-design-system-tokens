@@ -26,6 +26,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   EmptyState,
+  iconClassName,
   Input,
   Popover,
   PopoverContent,
@@ -60,6 +61,7 @@ import {
   Copy,
   Eraser,
   Filter,
+  Inbox,
   MoreHorizontal,
   RefreshCw,
   Rows3,
@@ -371,7 +373,6 @@ export function DataTable<T extends object>({
   const hasTableContextMenu = hasRowContextMenu || canContextReload
   const pad = density === 'compact' ? 'py-1' : 'py-2.5'
   const visibleLeafColumns = table.getVisibleLeafColumns()
-  const colCount = visibleLeafColumns.length
   const stableColumnWidths =
     tableColumnLayout === 'stable'
       ? visibleLeafColumns.map((column) => {
@@ -402,6 +403,27 @@ export function DataTable<T extends object>({
     setRowSelection({})
     setPageIndex(0)
   }
+
+  const showStatusPanel = !isLoading && (Boolean(error) || rows.length === 0)
+  const emptyPanel = error ? (
+    <EmptyState
+      icon={<Inbox className={iconClassName.lg} aria-hidden />}
+      title="Não foi possível carregar"
+      description={error}
+    />
+  ) : typeof emptyState === 'string' || emptyState == null ? (
+    <EmptyState
+      icon={<Inbox className={iconClassName.lg} aria-hidden />}
+      title={typeof emptyState === 'string' ? emptyState : 'Nenhum registro'}
+      description="Ajuste os filtros ou recarregue a lista."
+    />
+  ) : (
+    <EmptyState
+      icon={<Inbox className={iconClassName.lg} aria-hidden />}
+      title="Nenhum registro"
+      description={emptyState}
+    />
+  )
 
   return (
     <div className={alturaCheia ? 'flex h-full min-h-0 flex-col gap-3' : 'flex flex-col gap-3'}>
@@ -498,270 +520,280 @@ export function DataTable<T extends object>({
         ref={scrollRef}
         className={
           alturaCheia
-            ? 'min-h-0 flex-1 overflow-auto overscroll-contain rounded-lg border border-border'
+            ? 'flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain rounded-lg border border-border'
             : 'overflow-x-auto rounded-lg border border-border'
         }
       >
-        <Table
-          className={cn(
-            'border-separate border-spacing-0',
-            tableColumnLayout === 'stable' && 'table-fixed min-w-full',
-          )}
-          style={
-            tableColumnLayout === 'stable' && stableTableMinWidth > 0
-              ? { width: `max(100%, ${stableTableMinWidth}px)` }
-              : undefined
-          }
+        <ContextMenu
+          onOpenChange={(open) => {
+            if (!open) setContextTarget(null)
+          }}
         >
-          <TableHeader className="sticky top-0 z-10">
-            {table.getHeaderGroups().map((group) => (
-              <TableRow key={group.id}>
-                {group.headers.map((header, headerIndex) => {
-                  const column = columns.find((item) => item.accessorKey === header.column.id)
-                  const stableWidth = stableColumnWidths?.[headerIndex]
-                  return (
-                    <TableHead
-                      key={header.id}
-                      className={cn('min-w-0 bg-muted/50 backdrop-blur-sm', gridCell)}
-                      style={
-                        stableWidth != null
-                          ? { width: stableWidth, minWidth: stableWidth }
-                          : undefined
-                      }
-                    >
-                      {header.isPlaceholder ? null : (
-                        <div className="flex min-h-control-xs items-center gap-0.5">
-                          {header.column.getCanSort() ? (
-                            <button
-                              type="button"
-                              className="inline-flex h-control-xs max-w-full items-center gap-1 rounded-md px-1 text-label text-muted-foreground hover:bg-muted hover:text-foreground"
-                              onClick={header.column.getToggleSortingHandler()}
-                            >
-                              <span className="truncate">
-                                {flexRender(header.column.columnDef.header, header.getContext())}
-                              </span>
-                              {header.column.getIsSorted() === 'asc' ? (
-                                <ArrowUp className={cn(dataTableIconClassName, 'shrink-0')} aria-hidden />
-                              ) : header.column.getIsSorted() === 'desc' ? (
-                                <ArrowDown className={cn(dataTableIconClassName, 'shrink-0')} aria-hidden />
-                              ) : (
-                                <ArrowUpDown
-                                  className={cn(dataTableIconClassName, 'shrink-0 opacity-60')}
-                                  aria-hidden
-                                />
-                              )}
-                            </button>
-                          ) : (
-                            <span className="truncate px-1 text-label">
-                              {flexRender(header.column.columnDef.header, header.getContext())}
-                            </span>
-                          )}
-                          {header.column.getCanFilter() && column ? (
-                            <Popover>
-                              <PopoverTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon-sm"
-                                  aria-label={`Filtrar ${column.title}`}
-                                  className={header.column.getIsFiltered() ? 'text-foreground' : 'text-muted-foreground'}
-                                >
-                                  <Filter className={dataTableIconClassName} aria-hidden />
-                                </Button>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-64">
-                                <DataTableColumnFilter
-                                  column={column}
-                                  tableColumn={header.column}
-                                  onFilterApplied={() => setPageIndex(0)}
-                                />
-                              </PopoverContent>
-                            </Popover>
-                          ) : null}
-                        </div>
-                      )}
-                    </TableHead>
-                  )
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <ContextMenu
-            onOpenChange={(open) => {
-              if (!open) setContextTarget(null)
+          <ContextMenuTrigger
+            asChild
+            disabled={!hasTableContextMenu}
+            onContextMenu={(event) => {
+              if (hasTableContextMenu) event.stopPropagation()
             }}
           >
-            <ContextMenuTrigger
-              asChild
-              disabled={!hasTableContextMenu}
-              onContextMenu={(event) => {
-                if (hasTableContextMenu) event.stopPropagation()
-              }}
+            <div
+              className={cn(
+                (alturaCheia || showStatusPanel) && 'flex min-h-0 flex-1 flex-col',
+              )}
             >
-              <TableBody>
-                {isLoading ? (
-                  Array.from({ length: 6 }, (_, index) => (
-                    <TableRow key={index}>
-                      {table.getVisibleLeafColumns().map((column) => (
-                        <TableCell key={column.id} className={gridCell}>
-                          <Skeleton className="h-4 w-full" />
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))
-                ) : error ? (
-                  <TableRow>
-                    <TableCell colSpan={colCount} className={gridCell}>
-                      <EmptyState title="Não foi possível carregar" description={error} />
-                    </TableCell>
-                  </TableRow>
-                ) : rows.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={colCount} className={gridCell}>
-                      {typeof emptyState === 'string' || emptyState == null ? (
-                        <EmptyState
-                          title={typeof emptyState === 'string' ? emptyState : 'Nenhum registro'}
-                          description="Ajuste os filtros ou recarregue a lista."
-                        />
-                      ) : (
-                        emptyState
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  rows.map((row) => (
-                    <TableRow
-                      key={row.id}
-                      data-state={row.getIsSelected() ? 'selected' : undefined}
-                      className={cn(contextTarget?.rowId === row.id && 'bg-muted/60')}
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell
-                          key={cell.id}
-                          className={cn('min-w-0 overflow-hidden', pad, gridCell)}
-                          onContextMenu={(event) => {
-                            const config = columns.find((item) => item.accessorKey === cell.column.id)
-                            const isDataColumn = Boolean(config && config.type !== 'action')
-                            let cellValue = ''
-                            if (isDataColumn && config) {
-                              cellValue = formatCellValue(cell.getValue(), config.type).trim()
-                              if (!cellValue) {
-                                cellValue = event.currentTarget.textContent?.trim() ?? ''
-                              }
-                            }
-                            setContextTarget({
-                              rowId: row.id,
-                              row,
-                              cellValue,
-                              columnTitle: isDataColumn ? config?.title : undefined,
-                            })
-                          }}
-                        >
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))
+              <Table
+                className={cn(
+                  'border-separate border-spacing-0',
+                  tableColumnLayout === 'stable' && 'table-fixed min-w-full',
                 )}
-              </TableBody>
-            </ContextMenuTrigger>
-            {contextTarget || canContextReload ? (
-              <ContextMenuContent className="w-56">
-                {contextTarget ? (
-                  <>
-                    {rowActions.length > 0 ? (
-                      <>
-                        <ContextMenuLabel>Ações do registro</ContextMenuLabel>
-                        {rowActions.map((action) => (
-                          <ContextMenuItem
-                            key={action.title}
-                            onSelect={() => action.onClick(contextTarget.row.original)}
+                style={
+                  tableColumnLayout === 'stable' && stableTableMinWidth > 0
+                    ? { width: `max(100%, ${stableTableMinWidth}px)` }
+                    : undefined
+                }
+              >
+                <TableHeader className="sticky top-0 z-10">
+                  {table.getHeaderGroups().map((group) => (
+                    <TableRow key={group.id}>
+                      {group.headers.map((header, headerIndex) => {
+                        const column = columns.find((item) => item.accessorKey === header.column.id)
+                        const stableWidth = stableColumnWidths?.[headerIndex]
+                        return (
+                          <TableHead
+                            key={header.id}
+                            className={cn('min-w-0 bg-muted/50 backdrop-blur-sm', gridCell)}
+                            style={
+                              stableWidth != null
+                                ? { width: stableWidth, minWidth: stableWidth }
+                                : undefined
+                            }
                           >
-                            {action.title}
-                          </ContextMenuItem>
+                            {header.isPlaceholder ? null : (
+                              <div className="flex min-h-control-xs items-center gap-0.5">
+                                {header.column.getCanSort() ? (
+                                  <button
+                                    type="button"
+                                    className="inline-flex h-control-xs max-w-full items-center gap-1 rounded-md px-1 text-label text-muted-foreground hover:bg-muted hover:text-foreground"
+                                    onClick={header.column.getToggleSortingHandler()}
+                                  >
+                                    <span className="truncate">
+                                      {flexRender(header.column.columnDef.header, header.getContext())}
+                                    </span>
+                                    {header.column.getIsSorted() === 'asc' ? (
+                                      <ArrowUp className={cn(dataTableIconClassName, 'shrink-0')} aria-hidden />
+                                    ) : header.column.getIsSorted() === 'desc' ? (
+                                      <ArrowDown className={cn(dataTableIconClassName, 'shrink-0')} aria-hidden />
+                                    ) : (
+                                      <ArrowUpDown
+                                        className={cn(dataTableIconClassName, 'shrink-0 opacity-60')}
+                                        aria-hidden
+                                      />
+                                    )}
+                                  </button>
+                                ) : (
+                                  <span className="truncate px-1 text-label">
+                                    {flexRender(header.column.columnDef.header, header.getContext())}
+                                  </span>
+                                )}
+                                {header.column.getCanFilter() && column ? (
+                                  <Popover>
+                                    <PopoverTrigger asChild>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        aria-label={`Filtrar ${column.title}`}
+                                        className={
+                                          header.column.getIsFiltered()
+                                            ? 'text-foreground'
+                                            : 'text-muted-foreground'
+                                        }
+                                      >
+                                        <Filter className={dataTableIconClassName} aria-hidden />
+                                      </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-64">
+                                      <DataTableColumnFilter
+                                        column={column}
+                                        tableColumn={header.column}
+                                        onFilterApplied={() => setPageIndex(0)}
+                                      />
+                                    </PopoverContent>
+                                  </Popover>
+                                ) : null}
+                              </div>
+                            )}
+                          </TableHead>
+                        )
+                      })}
+                    </TableRow>
+                  ))}
+                </TableHeader>
+                {isLoading || rows.length > 0 ? (
+                  <TableBody>
+                    {isLoading
+                      ? Array.from({ length: 6 }, (_, index) => (
+                          <TableRow key={index}>
+                            {table.getVisibleLeafColumns().map((column) => (
+                              <TableCell key={column.id} className={gridCell}>
+                                <Skeleton className="h-4 w-full" />
+                              </TableCell>
+                            ))}
+                          </TableRow>
+                        ))
+                      : rows.map((row) => (
+                          <TableRow
+                            key={row.id}
+                            data-state={row.getIsSelected() ? 'selected' : undefined}
+                            className={cn(contextTarget?.rowId === row.id && 'bg-muted/60')}
+                          >
+                            {row.getVisibleCells().map((cell) => (
+                              <TableCell
+                                key={cell.id}
+                                className={cn('min-w-0 overflow-hidden', pad, gridCell)}
+                                onContextMenu={(event) => {
+                                  const config = columns.find(
+                                    (item) => item.accessorKey === cell.column.id,
+                                  )
+                                  const isDataColumn = Boolean(config && config.type !== 'action')
+                                  let cellValue = ''
+                                  if (isDataColumn && config) {
+                                    cellValue = formatCellValue(cell.getValue(), config.type).trim()
+                                    if (!cellValue) {
+                                      cellValue = event.currentTarget.textContent?.trim() ?? ''
+                                    }
+                                  }
+                                  setContextTarget({
+                                    rowId: row.id,
+                                    row,
+                                    cellValue,
+                                    columnTitle: isDataColumn ? config?.title : undefined,
+                                  })
+                                }}
+                              >
+                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                              </TableCell>
+                            ))}
+                          </TableRow>
                         ))}
-                        <ContextMenuSeparator />
-                      </>
-                    ) : null}
-                    {contextTarget.cellValue ? (
-                      <ContextMenuItem
-                        onSelect={() => {
-                          void copyTextToClipboard(contextTarget.cellValue).then((ok) => {
-                            if (ok) toast.success('Dado copiado')
-                          })
-                        }}
-                      >
-                        <Copy className={dataTableIconClassName} aria-hidden />
-                        <span className="truncate">
-                          {contextTarget.columnTitle ? `Copiar ${contextTarget.columnTitle}` : 'Copiar dado'}
-                        </span>
-                      </ContextMenuItem>
-                    ) : null}
-                    <ContextMenuItem
-                      onSelect={() => {
-                        const rowText = table
-                          .getVisibleLeafColumns()
-                          .flatMap((column) => {
-                            const config = columns.find((item) => item.accessorKey === column.id)
-                            if (!config || config.type === 'action') return []
-                            return [
-                              formatCellValue(
-                                (contextTarget.row.original as Record<string, unknown>)[config.accessorKey],
-                                config.type,
-                              ),
-                            ]
-                          })
-                          .join('\t')
-                        void copyTextToClipboard(rowText).then((ok) => {
-                          if (ok) toast.success('Linha copiada')
-                        })
-                      }}
-                    >
-                      <Rows3 className={dataTableIconClassName} aria-hidden />
-                      Copiar linha
-                    </ContextMenuItem>
-                    <ContextMenuItem
-                      onSelect={() => {
-                        void copyTextToClipboard(
-                          JSON.stringify(contextTarget.row.original, null, 2),
-                        ).then((ok) => {
-                          if (ok) toast.success('Linha copiada (JSON)')
-                        })
-                      }}
-                    >
-                      <Braces className={dataTableIconClassName} aria-hidden />
-                      Copiar linha (JSON)
-                    </ContextMenuItem>
-                    {enableSelection ? (
-                      <>
-                        <ContextMenuSeparator />
-                        <ContextMenuItem onSelect={() => contextTarget.row.toggleSelected()}>
-                          {contextTarget.row.getIsSelected() ? (
-                            <Square className={dataTableIconClassName} aria-hidden />
-                          ) : (
-                            <CheckSquare className={dataTableIconClassName} aria-hidden />
-                          )}
-                          {contextTarget.row.getIsSelected() ? 'Desmarcar linha' : 'Selecionar linha'}
+                  </TableBody>
+                ) : null}
+              </Table>
+              {showStatusPanel ? (
+                <div
+                  role="status"
+                  className={cn(
+                    'flex items-center justify-center px-4',
+                    alturaCheia ? 'min-h-0 flex-1' : 'min-h-48',
+                  )}
+                >
+                  {emptyPanel}
+                </div>
+              ) : null}
+            </div>
+          </ContextMenuTrigger>
+          {contextTarget || canContextReload ? (
+            <ContextMenuContent className="w-56">
+              {contextTarget ? (
+                <>
+                  {rowActions.length > 0 ? (
+                    <>
+                      <ContextMenuLabel>Ações do registro</ContextMenuLabel>
+                      {rowActions.map((action) => (
+                        <ContextMenuItem
+                          key={action.title}
+                          onSelect={() => action.onClick(contextTarget.row.original)}
+                        >
+                          {action.title}
                         </ContextMenuItem>
-                      </>
-                    ) : null}
-                  </>
-                ) : null}
-                {canContextReload ? (
-                  <>
-                    {contextTarget ? <ContextMenuSeparator /> : null}
+                      ))}
+                      <ContextMenuSeparator />
+                    </>
+                  ) : null}
+                  {contextTarget.cellValue ? (
                     <ContextMenuItem
-                      disabled={reload?.disabled || isLoading}
-                      onSelect={() => reload?.onClick()}
+                      onSelect={() => {
+                        void copyTextToClipboard(contextTarget.cellValue).then((ok) => {
+                          if (ok) toast.success('Dado copiado')
+                        })
+                      }}
                     >
-                      <RefreshCw className={dataTableIconClassName} aria-hidden />
-                      Recarregar
+                      <Copy className={dataTableIconClassName} aria-hidden />
+                      <span className="truncate">
+                        {contextTarget.columnTitle
+                          ? `Copiar ${contextTarget.columnTitle}`
+                          : 'Copiar dado'}
+                      </span>
                     </ContextMenuItem>
-                  </>
-                ) : null}
-              </ContextMenuContent>
-            ) : null}
-          </ContextMenu>
-        </Table>
+                  ) : null}
+                  <ContextMenuItem
+                    onSelect={() => {
+                      const rowText = table
+                        .getVisibleLeafColumns()
+                        .flatMap((column) => {
+                          const config = columns.find((item) => item.accessorKey === column.id)
+                          if (!config || config.type === 'action') return []
+                          return [
+                            formatCellValue(
+                              (contextTarget.row.original as Record<string, unknown>)[
+                                config.accessorKey
+                              ],
+                              config.type,
+                            ),
+                          ]
+                        })
+                        .join('\t')
+                      void copyTextToClipboard(rowText).then((ok) => {
+                        if (ok) toast.success('Linha copiada')
+                      })
+                    }}
+                  >
+                    <Rows3 className={dataTableIconClassName} aria-hidden />
+                    Copiar linha
+                  </ContextMenuItem>
+                  <ContextMenuItem
+                    onSelect={() => {
+                      void copyTextToClipboard(
+                        JSON.stringify(contextTarget.row.original, null, 2),
+                      ).then((ok) => {
+                        if (ok) toast.success('Linha copiada (JSON)')
+                      })
+                    }}
+                  >
+                    <Braces className={dataTableIconClassName} aria-hidden />
+                    Copiar linha (JSON)
+                  </ContextMenuItem>
+                  {enableSelection ? (
+                    <>
+                      <ContextMenuSeparator />
+                      <ContextMenuItem onSelect={() => contextTarget.row.toggleSelected()}>
+                        {contextTarget.row.getIsSelected() ? (
+                          <Square className={dataTableIconClassName} aria-hidden />
+                        ) : (
+                          <CheckSquare className={dataTableIconClassName} aria-hidden />
+                        )}
+                        {contextTarget.row.getIsSelected()
+                          ? 'Desmarcar linha'
+                          : 'Selecionar linha'}
+                      </ContextMenuItem>
+                    </>
+                  ) : null}
+                </>
+              ) : null}
+              {canContextReload ? (
+                <>
+                  {contextTarget ? <ContextMenuSeparator /> : null}
+                  <ContextMenuItem
+                    disabled={reload?.disabled || isLoading}
+                    onSelect={() => reload?.onClick()}
+                  >
+                    <RefreshCw className={dataTableIconClassName} aria-hidden />
+                    Recarregar
+                  </ContextMenuItem>
+                </>
+              ) : null}
+            </ContextMenuContent>
+          ) : null}
+        </ContextMenu>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-muted-foreground">
