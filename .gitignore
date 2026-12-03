@@ -3,3 +3,6 @@ dist
 storybook-static
 .DS_Store
 *.tsbuildinfo
+.impeccable/shots
+.impeccable/review
+.impeccable/hook.cache.json
