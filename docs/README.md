@@ -10,15 +10,18 @@ Configs locais (ler antes de editar a área): `packages/*/src/**/.config.md`.
 | Uso | Tipos (entrada) | Doc | Config agente |
 |---|---|---|---|
 | Tokens / tema | CSS + `@theme` | [DESIGN.md](../DESIGN.md), Storybook Foundation | identidade |
-| Button, Badge, Input… | `ButtonProps`, `BadgeProps`, … em `@ilumea/ui` | [ui/base.md](./ui/base.md), Storybook `UI/*` | identidade |
+| Button, Badge, Input, FloatingBar… | `ButtonProps`, `FloatingBarProps`, … em `@ilumea/ui` | [ui/base.md](./ui/base.md), Storybook `UI/*` | identidade |
 | Select / Multi / debounce | `SingleSelectProps`, `MultiSelectProps` | [ui/select.md](./ui/select.md), [ui/busca-debounce.md](./ui/busca-debounce.md) | — |
 | Switch vs Checkbox | — | [ui/switch.md](./ui/switch.md) | — |
 | Overlays (modal/sheet/drawer/alert) | `ModalConfig`, `SheetConfig`, `DrawerConfig`, `AlertConfig` | [feedback/overlays.md](./feedback/overlays.md) | [overlay](../.cursor/rules/overlay.mdc) |
-| Preferências | `Preferences` | Preferências no playground | — |
+| Preferências | `Preferences` (grade padrão: horizontal ativa, vertical off) | Preferências no playground | — |
 | DataTable | `DataTableProps`, `ColumnConfig`, … | [data-table/contrato.md](./data-table/contrato.md) | [data-table](../.cursor/rules/data-table.mdc) |
 | Formulário / draft / RHF | `UseFormWithDraftOptions`, `FormActionsProps`, … | [form/contrato.md](./form/contrato.md) | [form](../.cursor/rules/form.mdc) |
 | Action / Confirm | `ActionState`, `ConfirmOptions` | [feedback/overlays.md](./feedback/overlays.md) | [action-dialog](../.cursor/rules/action-dialog.mdc) |
 | Shell / nav / atalhos | `AppShellProps`, `NavGroup`, `Shortcut` | [shell/](./shell/) | — |
+| Preloader global | `PreloaderProviderProps`, `PreloaderController` | [shell/preloader.md](./shell/preloader.md) | — |
+| Permissões | `PermissionsProviderProps`, `RequirePermissionProps`, `CanProps` | [shell/permissoes.md](./shell/permissoes.md) | — |
+| Páginas de status (403 / 404) | `StatusPageProps`, `NotFoundPageProps`, `ForbiddenPageProps` | [shell/paginas-status.md](./shell/paginas-status.md) | — |
 | Rotas / cascas | `ResourceRoutesProps`, `FormPageShellProps` | [interfaces/rotas-overlays.md](./interfaces/rotas-overlays.md) | — |
 | Plano geral | — | [design-system-plano-v4.md](./design-system-plano-v4.md) | — |
 
