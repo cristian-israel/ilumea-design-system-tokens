@@ -52,6 +52,7 @@ export function ServidorSection() {
         isLoading={loading}
         error={error}
         onStateChange={load}
+        preencherAltura={false}
         origem={consulta(LAST_UPDATED_KEY)}
         reload={{
           onClick: () => {

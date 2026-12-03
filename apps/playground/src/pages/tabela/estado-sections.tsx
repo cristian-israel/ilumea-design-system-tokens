@@ -39,6 +39,7 @@ export function EstadoSections() {
           isLoading={modoEstado === 'carregando'}
           error={modoEstado === 'erro' ? 'Falha simulada na API.' : null}
           emptyState="Nenhum cliente encontrado"
+          preencherAltura={false}
           origem={consulta('pg-estados')}
         />
       </Section>

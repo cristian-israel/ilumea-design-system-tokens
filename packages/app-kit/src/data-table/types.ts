@@ -162,6 +162,12 @@ export type DataTableProps<T extends object> = {
   isLoading?: boolean
   error?: string | null
   emptyState?: ReactNode
+  /**
+   * Permite preencher a altura restante do pai (padrão `true`).
+   * Só ocupa o espaço vertical quando `pageSizeMode` é `dynamic`;
+   * em 10/25/50/100 a casca acompanha o conteúdo.
+   * Passe `false` em embeds (card/playground) sem cadeia de altura.
+   */
   preencherAltura?: boolean
   enableSelection?: boolean
   idKey?: string

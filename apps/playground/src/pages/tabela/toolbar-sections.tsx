@@ -55,6 +55,7 @@ export function ToolbarSections() {
           columns={clienteColumns}
           data={clientes}
           download
+          preencherAltura={false}
           origem={consulta('pg-toolbar-baixar')}
         />
       </Section>
@@ -67,6 +68,7 @@ export function ToolbarSections() {
           tableId="pg-toolbar-extras"
           columns={clienteColumns}
           data={clientes}
+          preencherAltura={false}
           extras={[
             {
               id: 'arquivar',
@@ -89,6 +91,7 @@ export function ToolbarSections() {
           data={rows}
           isLoading={loadingRefresh}
           reload={reload}
+          preencherAltura={false}
           origem={consulta('pg-toolbar-reload')}
         />
       </Section>
@@ -103,6 +106,7 @@ export function ToolbarSections() {
           data={clientes}
           reload={reload}
           dependencies={dependencies}
+          preencherAltura={false}
           origem={consulta('pg-toolbar-deps')}
         />
       </Section>
@@ -116,6 +120,7 @@ export function ToolbarSections() {
           columns={clienteColumns}
           data={clientes}
           novo={{ onClick: openNovoCliente }}
+          preencherAltura={false}
           origem={consulta('pg-toolbar-novo')}
         />
       </Section>
@@ -128,6 +133,7 @@ export function ToolbarSections() {
           tableId="pg-toolbar-info"
           columns={clienteColumns}
           data={clientes}
+          preencherAltura={false}
           info={{
             title: 'Como ler esta lista',
             content:
@@ -146,6 +152,7 @@ export function ToolbarSections() {
           columns={clienteColumns}
           data={clientes}
           download
+          preencherAltura={false}
           extras={[
             {
               id: 'arquivar',

@@ -51,7 +51,13 @@ export function OrigemSection() {
           Registrar carga
         </Button>
       </div>
-      <DataTable tableId="pg-origem" columns={clienteColumns} data={clientes} origem={origem} />
+      <DataTable
+        tableId="pg-origem"
+        columns={clienteColumns}
+        data={clientes}
+        preencherAltura={false}
+        origem={origem}
+      />
     </Section>
   )
 }

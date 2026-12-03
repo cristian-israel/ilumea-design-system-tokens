@@ -20,6 +20,7 @@ export function BasicaSections({ data }: BasicaSectionsProps) {
           tableId="pg-basica"
           columns={clienteColumns}
           data={data}
+          preencherAltura={false}
           origem={consulta('pg-basica')}
           info={{
             title: 'Como ler esta lista',
@@ -35,6 +36,7 @@ export function BasicaSections({ data }: BasicaSectionsProps) {
           columns={clienteColumns}
           data={data}
           enableSelection
+          preencherAltura={false}
           origem={consulta('pg-selecao')}
         />
       </Section>

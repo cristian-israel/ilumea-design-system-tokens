@@ -52,6 +52,10 @@ import {
   ArrowUpDown,
   Braces,
   CheckSquare,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   Columns3,
   Copy,
   Eraser,
@@ -119,7 +123,7 @@ export function DataTable<T extends object>({
   isLoading,
   error,
   emptyState,
-  preencherAltura,
+  preencherAltura = true,
   enableSelection,
   idKey = 'id',
   storage,
@@ -788,14 +792,46 @@ export function DataTable<T extends object>({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="outline" size="sm" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>
-            Anterior
+          <Button
+            variant="outline"
+            size="icon-sm"
+            className="hidden lg:inline-flex"
+            disabled={!table.getCanPreviousPage()}
+            aria-label="Ir para a primeira página"
+            onClick={() => table.setPageIndex(0)}
+          >
+            <ChevronsLeft className={dataTableIconClassName} aria-hidden />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            disabled={!table.getCanPreviousPage()}
+            aria-label="Página anterior"
+            onClick={() => table.previousPage()}
+          >
+            <ChevronLeft className={dataTableIconClassName} aria-hidden />
           </Button>
           <span>
             {table.getState().pagination.pageIndex + 1} / {Math.max(table.getPageCount(), 1)}
           </span>
-          <Button variant="outline" size="sm" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}>
-            Próxima
+          <Button
+            variant="outline"
+            size="icon-sm"
+            disabled={!table.getCanNextPage()}
+            aria-label="Próxima página"
+            onClick={() => table.nextPage()}
+          >
+            <ChevronRight className={dataTableIconClassName} aria-hidden />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            className="hidden lg:inline-flex"
+            disabled={!table.getCanNextPage()}
+            aria-label="Ir para a última página"
+            onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+          >
+            <ChevronsRight className={dataTableIconClassName} aria-hidden />
           </Button>
         </div>
       </div>
