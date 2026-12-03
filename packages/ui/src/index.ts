@@ -67,6 +67,13 @@ export { DatePicker } from './components/date-picker'
 export type { DatePickerProps } from './components/date-picker'
 export { Input } from './components/input'
 export type { InputProps } from './components/input'
+export { ArrayInput } from './components/array-input'
+export type {
+  ArrayInputProps,
+  ArrayInputVariant,
+  NumberArrayInputProps,
+  TextArrayInputProps,
+} from './components/array-input'
 export { Label } from './components/label'
 export type { LabelProps } from './components/label'
 export { Textarea } from './components/textarea'

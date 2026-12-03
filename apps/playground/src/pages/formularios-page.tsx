@@ -6,6 +6,7 @@ import {
   FormSheetLayout,
   closeFormModal,
   openFormModal,
+  RHFArrayInput,
   RHFInput,
   RHFSingleSelect,
   RHFSwitch,
@@ -39,6 +40,7 @@ const schema = z.object({
   cidade: z.string().min(1, 'Informe a cidade'),
   ativo: z.boolean(),
   canal: z.string().min(1, 'Escolha o canal'),
+  tags: z.array(z.string()),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -50,6 +52,7 @@ const defaultValues: FormValues = {
   cidade: '',
   ativo: true,
   canal: '',
+  tags: [],
 }
 
 const canalOptions = [
@@ -94,6 +97,13 @@ function DemoFields({
         options={canalOptions}
         required
         placeholder="Selecione"
+      />
+      <RHFArrayInput
+        formId={formId}
+        control={control}
+        name="tags"
+        label="Etiquetas"
+        placeholder="Digite e pressione Enter…"
       />
       <RHFSwitch formId={formId} control={control} name="ativo" label="Cliente ativo" />
     </>
