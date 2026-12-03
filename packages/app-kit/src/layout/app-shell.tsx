@@ -9,6 +9,7 @@ import { useMemo, useState } from 'react'
 import { cn } from '../lib/cn'
 import { filterNavGroups } from '../navigation/filter-nav'
 import type { AppShellProps } from '../navigation/types'
+import { useOptionalPermissions } from '../permissions/permissions-provider'
 import { ShortcutsProvider } from '../shortcuts/shortcuts-provider'
 import { AppContextMenu } from './app-context-menu'
 import { PageContainer } from './page-container'
@@ -96,7 +97,9 @@ export function AppShell({
 }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(defaultSidebarOpen)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const groups = useMemo(() => filterNavGroups(nav, can), [nav, can])
+  const permissionsCtx = useOptionalPermissions()
+  const resolvedCan = can ?? permissionsCtx?.can ?? (() => true)
+  const groups = useMemo(() => filterNavGroups(nav, resolvedCan), [nav, resolvedCan])
 
   const navigate = (href: string) => {
     onNavigate(href)
@@ -105,7 +108,7 @@ export function AppShell({
 
   return (
     <ShortcutsProvider
-      can={can}
+      can={resolvedCan}
       onToggleSidebar={hideSidebar ? undefined : () => setSidebarOpen((value) => !value)}
     >
       <AppContextMenu

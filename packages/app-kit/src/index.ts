@@ -89,6 +89,8 @@ export type {
   PreloaderState,
 } from './preloader/types'
 
+export { ForbiddenPage } from './status/forbidden-page'
+export type { ForbiddenPageProps } from './status/forbidden-page'
 export { NotFoundPage } from './status/not-found-page'
 export type { NotFoundPageProps } from './status/not-found-page'
 export { StatusPage } from './status/status-page'
@@ -98,8 +100,27 @@ export type {
   StatusPageProps,
 } from './status/status-page'
 
+export { Can } from './permissions/can'
+export type { CanProps } from './permissions/can'
+export {
+  evaluatePermission,
+  PermissionsProvider,
+  useOptionalPermissions,
+  usePermissions,
+} from './permissions/permissions-provider'
+export type { PermissionsProviderProps } from './permissions/permissions-provider'
+export { RequirePermission } from './permissions/require-permission'
+export type { RequirePermissionProps } from './permissions/require-permission'
+export type {
+  PermissionCheck,
+  PermissionMode,
+  PermissionRequirement,
+  PermissionsContextValue,
+} from './permissions/types'
+
 export { PreferencesPanel } from './preferences/preferences-panel'
 export { filterNavGroups, filterNavItems } from './navigation/filter-nav'
+export { getPermissionForPath } from './navigation/find-nav-permission'
 export { flattenNavItems, filterNavByQuery } from './navigation/flatten-nav'
 export { createFavoritesStore } from './navigation/favorites'
 export {

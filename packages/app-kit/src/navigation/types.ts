@@ -62,7 +62,8 @@ export type LogoutPlacement = 'menu' | 'footer'
 
 export type AppShellProps = {
   nav: NavGroup[]
-  can: (permission: string) => boolean
+  /** Checagem de permissão; se omitida, usa `PermissionsProvider` (ou libera tudo). */
+  can?: (permission: string) => boolean
   currentPath: string
   onNavigate: (href: string) => void
   children: ReactNode

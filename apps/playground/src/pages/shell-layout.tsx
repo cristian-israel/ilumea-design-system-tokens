@@ -1,10 +1,10 @@
-import { AppShell, PageContainer } from '@ilumea/app-kit'
+import { AppShell, getPermissionForPath, PageContainer, RequirePermission } from '@ilumea/app-kit'
 import { toast } from '@ilumea/ui'
 import { useMemo, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 
 import { usePlaygroundShortcuts } from '../hooks/use-playground-shortcuts'
-import { canDemo, navGrupos, navSimples } from '../mocks/nav'
+import { navGrupos, navSimples } from '../mocks/nav'
 
 export type NavMode = 'simples' | 'grupos'
 
@@ -20,6 +20,10 @@ export function ShellLayout() {
   usePlaygroundShortcuts()
 
   const nav = mode === 'simples' ? navSimples : navGrupos
+  const navPermission = useMemo(
+    () => getPermissionForPath(nav, location.pathname),
+    [nav, location.pathname],
+  )
   const breadcrumbs = useMemo(() => {
     const parts = location.pathname.split('/').filter(Boolean)
     if (parts.length === 0) return [{ label: 'Início' }]
@@ -36,7 +40,6 @@ export function ShellLayout() {
     <AppShell
       brandName="Ilumea"
       nav={nav}
-      can={canDemo}
       currentPath={location.pathname}
       onNavigate={(href) => navigate(href)}
       breadcrumbs={breadcrumbs}
@@ -107,7 +110,14 @@ export function ShellLayout() {
       }}
     >
       <PageContainer size="full">
-        <Outlet context={{ mode, setMode } satisfies ShellNavContext} />
+        <RequirePermission
+          permission={navPermission}
+          path={location.pathname}
+          onGoHome={() => navigate('/')}
+          onGoBack={() => navigate(-1)}
+        >
+          <Outlet context={{ mode, setMode } satisfies ShellNavContext} />
+        </RequirePermission>
       </PageContainer>
     </AppShell>
   )

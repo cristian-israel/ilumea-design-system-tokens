@@ -67,7 +67,12 @@ export const navGrupos: NavGroup[] = [
         icon: Building2,
         children: [
           { id: 'filiais-lista', label: 'Lista', href: '/filiais' },
-          { id: 'filiais-regioes', label: 'Regiões', href: '/filiais/regioes' },
+          {
+            id: 'filiais-regioes',
+            label: 'Regiões',
+            href: '/filiais/regioes',
+            permission: 'filiais:regioes',
+          },
         ],
       },
     ],
@@ -88,6 +93,12 @@ export const navGrupos: NavGroup[] = [
     ],
   },
 ]
+
+export const demoPermissionCatalog = [
+  { key: 'filiais:regioes', label: 'Filiais → Regiões', route: '/filiais/regioes' },
+  { key: 'financeiro:ver', label: 'Ordens → Financeiro', route: '/ordens/financeiro' },
+  { key: 'admin:ver', label: 'Sistema → Painel admin', route: '/admin' },
+] as const
 
 export const permissoesUsuario = new Set(['clientes:ver'])
 

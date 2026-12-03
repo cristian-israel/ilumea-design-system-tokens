@@ -2,11 +2,22 @@ import {
   ActionDialogProvider,
   FileViewerProvider,
   NotFoundPage,
+  PermissionsProvider,
   PreloaderProvider,
+  RequirePermission,
   usePreloader,
 } from '@ilumea/app-kit'
 import { UIProvider } from '@ilumea/ui'
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 
 import {
@@ -29,11 +40,25 @@ type PlaygroundBootContextValue = {
   triggerScenario: (scenario: BootScenario) => void
 }
 
+type PlaygroundPermissionsContextValue = {
+  permissions: ReadonlySet<string>
+  togglePermission: (permission: string) => void
+  grantAll: () => void
+  resetDefault: () => void
+}
+
 const PlaygroundBootContext = createContext<PlaygroundBootContextValue | null>(null)
+const PlaygroundPermissionsContext = createContext<PlaygroundPermissionsContextValue | null>(null)
 
 export function usePlaygroundBoot() {
   const ctx = useContext(PlaygroundBootContext)
   if (!ctx) throw new Error('usePlaygroundBoot deve ser usado dentro de AppProviders')
+  return ctx
+}
+
+export function usePlaygroundPermissions() {
+  const ctx = useContext(PlaygroundPermissionsContext)
+  if (!ctx) throw new Error('usePlaygroundPermissions deve ser usado dentro de AppProviders')
   return ctx
 }
 
@@ -62,6 +87,31 @@ function AppProviders({ children }: { children: ReactNode }) {
   const location = useLocation()
   const [scenario, setScenario] = useState<BootScenario>(() => getBootScenario())
   const [runId, setRunId] = useState(0)
+  const [permissions, setPermissions] = useState<Set<string>>(() => new Set(['clientes:ver']))
+
+  const can = useCallback((permission: string) => permissions.has(permission), [permissions])
+
+  const togglePermission = useCallback((permission: string) => {
+    setPermissions((prev) => {
+      const next = new Set(prev)
+      if (next.has(permission)) next.delete(permission)
+      else next.add(permission)
+      return next
+    })
+  }, [])
+
+  const grantAll = useCallback(() => {
+    setPermissions(new Set(['clientes:ver', 'filiais:regioes', 'financeiro:ver', 'admin:ver']))
+  }, [])
+
+  const resetDefault = useCallback(() => {
+    setPermissions(new Set(['clientes:ver']))
+  }, [])
+
+  const permissionsControl = useMemo<PlaygroundPermissionsContextValue>(
+    () => ({ permissions, togglePermission, grantAll, resetDefault }),
+    [permissions, togglePermission, grantAll, resetDefault],
+  )
 
   const triggerScenario = useCallback((next: BootScenario) => {
     setBootScenario(next)
@@ -77,22 +127,40 @@ function AppProviders({ children }: { children: ReactNode }) {
 
   return (
     <UIProvider onOverlayRedirect={(path) => navigate(path, { replace: true })}>
-      <PreloaderProvider
-        brandName="Ilumea"
-        defaultMessage="Conferindo autenticação..."
-        currentPath={location.pathname}
-        onNavigate={(to, options) => navigate(to, { replace: options?.replace ?? true })}
-        minDurationMs={320}
-        timeoutMs={scenario === 'timeout' ? 2500 : 12000}
-        onRetry={handleRetry}
-      >
-        <PlaygroundBootContext.Provider value={{ triggerScenario }}>
-          <BootOrchestrator scenario={scenario} runId={runId}>
-            <FileViewerProvider>{children}</FileViewerProvider>
-          </BootOrchestrator>
-        </PlaygroundBootContext.Provider>
-      </PreloaderProvider>
+      <PermissionsProvider can={can}>
+        <PlaygroundPermissionsContext.Provider value={permissionsControl}>
+          <PreloaderProvider
+            brandName="Ilumea"
+            defaultMessage="Conferindo autenticação..."
+            currentPath={location.pathname}
+            onNavigate={(to, options) => navigate(to, { replace: options?.replace ?? true })}
+            minDurationMs={320}
+            timeoutMs={scenario === 'timeout' ? 2500 : 12000}
+            onRetry={handleRetry}
+          >
+            <PlaygroundBootContext.Provider value={{ triggerScenario }}>
+              <BootOrchestrator scenario={scenario} runId={runId}>
+                <FileViewerProvider>{children}</FileViewerProvider>
+              </BootOrchestrator>
+            </PlaygroundBootContext.Provider>
+          </PreloaderProvider>
+        </PlaygroundPermissionsContext.Provider>
+      </PermissionsProvider>
     </UIProvider>
+  )
+}
+
+function ProtectedRegioesPage() {
+  const navigate = useNavigate()
+  return (
+    <RequirePermission
+      permission="filiais:regioes"
+      path="/filiais/regioes"
+      onGoHome={() => navigate('/')}
+      onGoBack={() => navigate(-1)}
+    >
+      <PlaceholderPage title="Regiões" />
+    </RequirePermission>
   )
 }
 
@@ -143,7 +211,7 @@ export function App() {
               <Route path="ordens/fechadas" element={<PlaceholderPage title="Ordens fechadas" />} />
               <Route path="ordens/financeiro" element={<PlaceholderPage title="Financeiro" />} />
               <Route path="filiais" element={<PlaceholderPage title="Filiais" />} />
-              <Route path="filiais/regioes" element={<PlaceholderPage title="Regiões" />} />
+              <Route path="filiais/regioes" element={<ProtectedRegioesPage />} />
               <Route path="admin" element={<PlaceholderPage title="Admin" />} />
               <Route path="*" element={<EmbeddedNotFound />} />
             </Route>

@@ -1,8 +1,9 @@
-import { useActionDialog, useConfirmDialog, useOpenFileViewer } from '@ilumea/app-kit'
-import { Button, toast } from '@ilumea/ui'
+import { Can, useActionDialog, useConfirmDialog, useOpenFileViewer } from '@ilumea/app-kit'
+import { Badge, Button, Switch, toast } from '@ilumea/ui'
 import { useNavigate } from 'react-router'
 
-import { usePlaygroundBoot } from '../../app'
+import { usePlaygroundBoot, usePlaygroundPermissions } from '../../app'
+import { demoPermissionCatalog } from '../../mocks/nav'
 import { ComponentSection } from './section'
 
 const sampleSvg = `data:image/svg+xml,${encodeURIComponent(
@@ -14,6 +15,7 @@ export function FeedbackSections() {
   const { confirm } = useConfirmDialog()
   const openFiles = useOpenFileViewer()
   const { triggerScenario } = usePlaygroundBoot()
+  const { permissions, togglePermission, grantAll, resetDefault } = usePlaygroundPermissions()
   const navigate = useNavigate()
 
   return (
@@ -100,6 +102,60 @@ export function FeedbackSections() {
           <Button variant="destructive" onClick={() => triggerScenario('timeout')}>
             Falha por timeout
           </Button>
+        </div>
+      </ComponentSection>
+
+      <ComponentSection
+        title="Permissões e 403 (ForbiddenPage)"
+        description="Alterne permissões simuladas para ver a sidebar reagir em tempo real e teste o acesso direto via URL protegida por RequirePermission."
+      >
+        <div className="grid gap-4">
+          <div className="grid gap-2">
+            {demoPermissionCatalog.map((item) => {
+              const active = permissions.has(item.key)
+              return (
+                <div
+                  key={item.key}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      checked={active}
+                      onCheckedChange={() => togglePermission(item.key)}
+                      aria-label={`Alternar permissão ${item.key}`}
+                    />
+                    <span className="text-body text-foreground">{item.label}</span>
+                    <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-caption text-muted-foreground">
+                      {item.key}
+                    </code>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => navigate(item.route)}
+                  >
+                    Abrir {item.route}
+                  </Button>
+                </div>
+              )
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={grantAll}>
+              Liberar todas
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={resetDefault}>
+              Restaurar padrão
+            </Button>
+            <Can
+              permission="filiais:regioes"
+              fallback={<Badge variant="destructive">Sem permissão filiais:regioes</Badge>}
+            >
+              <Badge variant="success">Com permissão filiais:regioes</Badge>
+            </Can>
+          </div>
         </div>
       </ComponentSection>
 
