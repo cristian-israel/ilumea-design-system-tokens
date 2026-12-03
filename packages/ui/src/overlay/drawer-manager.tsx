@@ -1,3 +1,4 @@
+import { cn } from '../lib/cn'
 import {
   Drawer,
   DrawerContent,
@@ -25,15 +26,18 @@ export function DrawerManager() {
           dismissible={!drawer.preventDismiss}
         >
           <DrawerContent
+            className="overflow-hidden"
             onEscapeKeyDown={(event) => {
               if (drawer.preventDismiss) event.preventDefault()
             }}
           >
-            <DrawerHeader>
+            <DrawerHeader className="shrink-0">
               <DrawerTitle>{drawer.title}</DrawerTitle>
               {drawer.description ? <DrawerDescription>{drawer.description}</DrawerDescription> : null}
             </DrawerHeader>
-            {drawer.content}
+            <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain')}>
+              {drawer.content}
+            </div>
           </DrawerContent>
         </Drawer>
       ))}

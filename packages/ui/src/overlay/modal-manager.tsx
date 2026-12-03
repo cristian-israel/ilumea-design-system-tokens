@@ -43,15 +43,18 @@ export function ModalManager() {
                 if (blocked) event.preventDefault()
               }}
             >
-              <DialogHeader>
+              <DialogHeader className="shrink-0">
                 <DialogTitle>{modal.title}</DialogTitle>
                 {modal.description ? <DialogDescription>{modal.description}</DialogDescription> : null}
               </DialogHeader>
-              {modal.contentClassName ? (
-                <div className={cn(modal.contentClassName)}>{modal.content}</div>
-              ) : (
-                modal.content
-              )}
+              <div
+                className={cn(
+                  'min-h-0 flex-1 overflow-y-auto overscroll-contain',
+                  modal.contentClassName,
+                )}
+              >
+                {modal.content}
+              </div>
             </DialogContent>
           </Dialog>
         )

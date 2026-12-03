@@ -1,3 +1,4 @@
+import { cn } from '../lib/cn'
 import {
   Sheet,
   SheetContent,
@@ -27,6 +28,7 @@ export function SheetManager() {
           <SheetContent
             side={sheet.side ?? 'right'}
             size={sheet.size ?? 'md'}
+            className="overflow-hidden"
             onEscapeKeyDown={(event) => {
               if (sheet.preventDismiss) event.preventDefault()
             }}
@@ -34,11 +36,13 @@ export function SheetManager() {
               if (sheet.preventDismiss) event.preventDefault()
             }}
           >
-            <SheetHeader>
+            <SheetHeader className="shrink-0">
               <SheetTitle>{sheet.title}</SheetTitle>
               {sheet.description ? <SheetDescription>{sheet.description}</SheetDescription> : null}
             </SheetHeader>
-            {sheet.content}
+            <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain')}>
+              {sheet.content}
+            </div>
           </SheetContent>
         </Sheet>
       ))}
