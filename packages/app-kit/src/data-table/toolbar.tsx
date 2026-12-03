@@ -15,7 +15,14 @@ import { Download, Info, Link2, Plus, RefreshCw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
-import type { ExportFormat, TableInfo, ToolbarAction, ToolbarDependency, ToolbarNovo } from './types'
+import type {
+  ExportFormat,
+  TableDownloadCustomItem,
+  TableInfo,
+  ToolbarAction,
+  ToolbarDependency,
+  ToolbarNovo,
+} from './types'
 
 /** Glifo único do chrome da DataTable (toolbar + header). */
 export const dataTableIconClassName = iconClassName.sm
@@ -120,6 +127,7 @@ function NovoButton({ novo }: { novo: ToolbarNovo }) {
 export function DataTableToolbarActions({
   downloadFormats,
   onDownload,
+  downloadCustomItems,
   extras,
   reload,
   reloadDisabled,
@@ -130,6 +138,7 @@ export function DataTableToolbarActions({
 }: {
   downloadFormats?: ExportFormat[]
   onDownload?: (format: ExportFormat) => void
+  downloadCustomItems?: TableDownloadCustomItem[]
   extras?: ToolbarAction[]
   reload?: () => void
   reloadDisabled?: boolean
@@ -140,10 +149,13 @@ export function DataTableToolbarActions({
 }) {
   const enabledDependencies = (dependencies ?? []).filter((item) => !item.disabled)
   const hasList = Boolean(reload || (dependencies && dependencies.length > 0) || novo)
+  const hasBuiltInDownload = Boolean(downloadFormats && downloadFormats.length > 0 && onDownload)
+  const hasCustomDownload = Boolean(downloadCustomItems && downloadCustomItems.length > 0)
+  const hasDownload = hasBuiltInDownload || hasCustomDownload
 
   const sections: ReactNode[] = []
 
-  if (downloadFormats && downloadFormats.length > 0 && onDownload) {
+  if (hasDownload) {
     sections.push(
       <ToolbarSection key="baixar">
         <DropdownMenu>
@@ -154,11 +166,28 @@ export function DataTableToolbarActions({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {downloadFormats.map((format) => (
-              <DropdownMenuItem key={format} onSelect={() => onDownload(format)}>
-                {exportLabels[format]}
-              </DropdownMenuItem>
-            ))}
+            {hasBuiltInDownload
+              ? downloadFormats!.map((format) => (
+                  <DropdownMenuItem key={format} onSelect={() => onDownload!(format)}>
+                    {exportLabels[format]}
+                  </DropdownMenuItem>
+                ))
+              : null}
+            {hasBuiltInDownload && hasCustomDownload ? <DropdownMenuSeparator /> : null}
+            {hasCustomDownload
+              ? downloadCustomItems!.map((item) => (
+                  <DropdownMenuItem
+                    key={item.id}
+                    disabled={item.disabled}
+                    onSelect={() => {
+                      if (item.disabled) return
+                      item.onClick()
+                    }}
+                  >
+                    {item.label}
+                  </DropdownMenuItem>
+                ))
+              : null}
           </DropdownMenuContent>
         </DropdownMenu>
       </ToolbarSection>,

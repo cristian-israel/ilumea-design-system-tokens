@@ -17,6 +17,7 @@ A tabela **não busca dado**. Recebe `data`, mostra chrome (toolbar, filtros, pa
 | `origem` | Texto do rodapé (`socket` \| `consulta` + `lastUpdatedKey` \| `personalizado`) |
 | `mode` | `client` (padrão) ou `server` + `onStateChange` + `rowCount` |
 | `reload` / `novo` / `dependencies` / `extras` / `download` / `info` | Toolbar |
+| `download.customItems` | Itens extras no dropdown Baixar (host `onClick`; não misturar com json/csv/excel) |
 | `enableSelection` / `idKey` | Seleção de linhas (`Checkbox` na coluna `_selecao`) |
 
 ## Coluna

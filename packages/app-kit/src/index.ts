@@ -26,6 +26,7 @@ export type {
   PageSizeMode,
   RowAction,
   TableDownload,
+  TableDownloadCustomItem,
   TableInfo,
   TableStorage,
   ToolbarAction,

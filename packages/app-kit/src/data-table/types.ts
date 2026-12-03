@@ -99,11 +99,21 @@ export type ToolbarNovo = {
 export const exportFormats = ['json', 'csv', 'excel'] as const
 export type ExportFormat = (typeof exportFormats)[number]
 
+/** Item extra no dropdown Baixar (ex.: PDF personalizado). Host decide o onClick. */
+export type TableDownloadCustomItem = {
+  id: string
+  label: string
+  onClick: () => void
+  disabled?: boolean
+}
+
 export type TableDownload = {
-  /** Ausente = JSON, CSV e Excel. */
+  /** Ausente = JSON, CSV e Excel. Passe `[]` para só `customItems`. */
   formats?: ExportFormat[]
   /** Nome do arquivo, sem extensão. Padrão: `tableId`. */
   filename?: string
+  /** Itens após os formatos built-in (com separador). */
+  customItems?: TableDownloadCustomItem[]
 }
 
 export type ToolbarDependency = {

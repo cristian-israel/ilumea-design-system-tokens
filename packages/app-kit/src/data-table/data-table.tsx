@@ -506,25 +506,35 @@ export function DataTable<T extends object>({
             download
               ? download === true
                 ? [...exportFormats]
-                : download.formats?.length
+                : download.formats
                   ? download.formats
                   : [...exportFormats]
               : undefined
           }
-          onDownload={(format: ExportFormat) => {
-            const exportColumns: ExportColumn[] = table.getVisibleLeafColumns().flatMap((column) => {
-              const config = columns.find((item) => item.accessorKey === column.id)
-              if (!config || config.type === 'action') return []
-              return [{ key: config.accessorKey, title: config.title, type: config.type }]
-            })
-            const filename = download && download !== true ? download.filename ?? tableId : tableId
-            const exportRows = isServer
-              ? data.map((row) => row as Record<string, unknown>)
-              : table
-                  .getFilteredRowModel()
-                  .rows.map((row) => row.original as Record<string, unknown>)
-            downloadTable(format, filename, exportColumns, exportRows)
-          }}
+          onDownload={
+            download
+              ? (format: ExportFormat) => {
+                  const exportColumns: ExportColumn[] = table
+                    .getVisibleLeafColumns()
+                    .flatMap((column) => {
+                      const config = columns.find((item) => item.accessorKey === column.id)
+                      if (!config || config.type === 'action') return []
+                      return [{ key: config.accessorKey, title: config.title, type: config.type }]
+                    })
+                  const filename =
+                    download && download !== true ? (download.filename ?? tableId) : tableId
+                  const exportRows = isServer
+                    ? data.map((row) => row as Record<string, unknown>)
+                    : table
+                        .getFilteredRowModel()
+                        .rows.map((row) => row.original as Record<string, unknown>)
+                  downloadTable(format, filename, exportColumns, exportRows)
+                }
+              : undefined
+          }
+          downloadCustomItems={
+            download && download !== true ? download.customItems : undefined
+          }
           extras={extras}
           reload={reload?.onClick}
           reloadDisabled={reload?.disabled || isLoading}
