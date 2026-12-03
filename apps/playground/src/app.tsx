@@ -33,6 +33,7 @@ import { FormulariosPage } from './pages/formularios-page'
 import { HomePage, PlaceholderPage } from './pages/home-page'
 import { LoginPage } from './pages/login-page'
 import { PreferenciasPage } from './pages/preferencias-page'
+import { SaudePage } from './pages/saude-page'
 import { ShellLayout } from './pages/shell-layout'
 import { TabelaPage } from './pages/tabela/tabela-page'
 
@@ -206,6 +207,7 @@ export function App() {
               <Route path="design" element={<DesignPage />} />
               <Route path="navegacao" element={<Navigate to="/design" replace />} />
               <Route path="preferencias" element={<PreferenciasPage />} />
+              <Route path="saude" element={<SaudePage />} />
               <Route path="config" element={<PlaceholderPage title="Configurações" />} />
               <Route path="ordens/abertas" element={<PlaceholderPage title="Ordens abertas" />} />
               <Route path="ordens/fechadas" element={<PlaceholderPage title="Ordens fechadas" />} />

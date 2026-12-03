@@ -1,5 +1,6 @@
 import type { NavGroup } from '@ilumea/app-kit'
 import {
+  Activity,
   Building2,
   ClipboardList,
   FileText,
@@ -23,6 +24,7 @@ export const navSimples: NavGroup[] = [
       { id: 'formularios', label: 'Formulários', href: '/formularios', icon: FileText },
       { id: 'design', label: 'Design', href: '/design', icon: PanelLeft },
       { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
+      { id: 'saude', label: 'Saúde', href: '/saude', icon: Activity },
       { id: 'config', label: 'Configurações', href: '/config', icon: Settings },
     ],
   },
@@ -83,6 +85,7 @@ export const navGrupos: NavGroup[] = [
     items: [
       { id: 'design', label: 'Design', href: '/design', icon: PanelLeft },
       { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
+      { id: 'saude', label: 'Saúde', href: '/saude', icon: Activity },
       {
         id: 'admin',
         label: 'Painel admin',

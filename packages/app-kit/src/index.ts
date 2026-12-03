@@ -121,6 +121,15 @@ export type {
 } from './permissions/types'
 
 export { PreferencesPanel } from './preferences/preferences-panel'
+export { SystemHealthPanel } from './health/system-health-panel'
+export type {
+  ApiHealthClient,
+  HealthCheckResult,
+  HealthStatus,
+  SocketConnectionStatus,
+  SocketHealthClient,
+  SystemHealthPanelProps,
+} from './health/types'
 export { filterNavGroups, filterNavItems } from './navigation/filter-nav'
 export { getPermissionForPath } from './navigation/find-nav-permission'
 export { flattenNavItems, filterNavByQuery } from './navigation/flatten-nav'
