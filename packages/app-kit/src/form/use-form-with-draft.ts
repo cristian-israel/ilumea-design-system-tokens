@@ -120,24 +120,16 @@ export function useFormWithDraft<T extends object>({
           return onValid(data, event)
         }
 
+        const result = await onValid(data, event)
         discardDraft()
         try {
-          const result = await onValid(data, event)
-          discardDraft()
           form.reset(defaults)
-          return result
         } finally {
           syncingRef.current = true
         }
+        return result
       },
-      (errors, event) => {
-        const clearOnSubmit = usePreferencesStore.getState().preferences.clearDraftOnSubmit
-        if (draft && clearOnSubmit) {
-          discardDraft()
-          syncingRef.current = true
-        }
-        return onInvalid?.(errors, event)
-      },
+      onInvalid,
     )
   }
 
