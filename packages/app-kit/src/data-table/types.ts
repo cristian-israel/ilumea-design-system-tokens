@@ -1,9 +1,13 @@
 import type { ColumnFiltersState, SortingState } from '@tanstack/react-table'
 import type { ComponentType, ReactNode, SVGProps } from 'react'
 
+import type { PermissionMode, PermissionRequirement } from '../permissions/types'
+
 export type RowAction<T> = {
   title: string
   onClick: (row: T) => void
+  permission?: PermissionRequirement
+  permissionMode?: PermissionMode
 }
 
 export type ColumnDataType =
@@ -38,6 +42,8 @@ export type ColumnConfig<T> = {
   defaultDateFilterMode?: 'exact' | 'range'
   onRenderCell?: (value: unknown, row: T) => ReactNode
   actions?: RowAction<T>[]
+  permission?: PermissionRequirement
+  permissionMode?: PermissionMode
 }
 
 /** Valores tipados do filtro de coluna (persistidos no storage). */
@@ -70,6 +76,8 @@ export type ToolbarAction = {
   href?: string
   variant?: 'default' | 'outline' | 'ghost' | 'secondary'
   disabled?: boolean
+  permission?: PermissionRequirement
+  permissionMode?: PermissionMode
 }
 
 export type ToolbarReload = {
@@ -82,6 +90,8 @@ export type ToolbarNovo = {
   onClick?: () => void
   href?: string
   disabled?: boolean
+  permission?: PermissionRequirement
+  permissionMode?: PermissionMode
 }
 
 export const exportFormats = ['json', 'csv', 'excel'] as const
@@ -99,6 +109,8 @@ export type ToolbarDependency = {
   label: string
   onClick: () => void
   disabled?: boolean
+  permission?: PermissionRequirement
+  permissionMode?: PermissionMode
 }
 
 /** Instrução desta tabela. O botão abre um modal; a tabela não decide o texto. */

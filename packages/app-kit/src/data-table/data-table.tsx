@@ -64,6 +64,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { copyTextToClipboard } from '../lib/clipboard'
 import { cn } from '../lib/cn'
+import { evaluatePermission, useOptionalPermissions } from '../permissions/permissions-provider'
+import type { PermissionMode, PermissionRequirement } from '../permissions/types'
 import { createColumnFilterFn } from './column-filter-fns'
 import { DataTableColumnFilter } from './data-table-column-filter'
 import { OrigemNote } from './data-source'
@@ -108,7 +110,7 @@ function columnMinWidthPx(columnId: string, type?: ColumnDataType): number {
 
 export function DataTable<T extends object>({
   tableId,
-  columns,
+  columns: rawColumns,
   data,
   mode = 'client',
   rowCount,
@@ -121,13 +123,50 @@ export function DataTable<T extends object>({
   idKey = 'id',
   storage,
   download,
-  extras,
+  extras: rawExtras,
   reload,
-  dependencies,
-  novo,
+  dependencies: rawDependencies,
+  novo: rawNovo,
   info,
   origem,
 }: DataTableProps<T>) {
+  const permissionsCtx = useOptionalPermissions()
+  const isAllowed = useMemo(() => {
+    const check = permissionsCtx?.can ?? (() => true)
+    return (requirement?: PermissionRequirement, permMode?: PermissionMode) =>
+      evaluatePermission(check, requirement, permMode)
+  }, [permissionsCtx])
+
+  const columns = useMemo(
+    () =>
+      rawColumns.flatMap((column) => {
+        if (!isAllowed(column.permission, column.permissionMode)) return []
+        if (column.type === 'action') {
+          const allowedActions = (column.actions ?? []).filter((action) =>
+            isAllowed(action.permission, action.permissionMode),
+          )
+          if (allowedActions.length === 0) return []
+          return [{ ...column, actions: allowedActions }]
+        }
+        return [column]
+      }),
+    [rawColumns, isAllowed],
+  )
+
+  const extras = useMemo(
+    () => rawExtras?.filter((item) => isAllowed(item.permission, item.permissionMode)),
+    [rawExtras, isAllowed],
+  )
+
+  const dependencies = useMemo(
+    () => rawDependencies?.filter((item) => isAllowed(item.permission, item.permissionMode)),
+    [rawDependencies, isAllowed],
+  )
+
+  const novo = useMemo(
+    () => (rawNovo && isAllowed(rawNovo.permission, rawNovo.permissionMode) ? rawNovo : undefined),
+    [rawNovo, isAllowed],
+  )
   const isServer = mode === 'server'
   const store = useMemo(() => storage ?? browserStorage(), [storage])
   const saved = useMemo(() => readTableState(store, tableId), [store, tableId])
