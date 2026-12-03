@@ -29,6 +29,8 @@ export type UseFormWithDraftOptions<T extends object> = UseFormProps<T> & {
   draftMode?: DraftMode
   draftSchema?: ZodTypeAny
   excludeFields?: (keyof T)[]
+  /** Override da preferência global `clearDraftOnSubmit`. `false` preserva o rascunho no submit (ex.: filtros). */
+  clearDraftOnSubmit?: boolean
 }
 
 function shouldKeepDraftValue(value: unknown): boolean {
@@ -41,6 +43,7 @@ export function useFormWithDraft<T extends object>({
   draftMode = 'cache',
   draftSchema,
   excludeFields = [],
+  clearDraftOnSubmit,
   ...useFormProps
 }: UseFormWithDraftOptions<T>): UseFormWithDraftResult<T> {
   const storeOptions = { mode: draftMode, schema: draftSchema }
@@ -115,8 +118,9 @@ export function useFormWithDraft<T extends object>({
   const handleSubmit: typeof form.handleSubmit = (onValid, onInvalid) => {
     return form.handleSubmit(
       async (data, event) => {
-        const clearOnSubmit = usePreferencesStore.getState().preferences.clearDraftOnSubmit
-        if (!draft || !clearOnSubmit) {
+        const shouldClear =
+          clearDraftOnSubmit ?? usePreferencesStore.getState().preferences.clearDraftOnSubmit
+        if (!draft || !shouldClear) {
           return onValid(data, event)
         }
 

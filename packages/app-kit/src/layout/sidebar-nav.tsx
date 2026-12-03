@@ -11,7 +11,7 @@ import {
   TooltipTrigger,
   useDebouncedValue,
 } from '@ilumea/ui'
-import { ChevronDown, Star } from 'lucide-react'
+import { ChevronDown, ChevronRight, Star } from 'lucide-react'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 
 import { cn } from '../lib/cn'
@@ -213,6 +213,71 @@ function BranchItem({
   )
 }
 
+function PopoverBranchItem({
+  item,
+  currentPath,
+  onNavigate,
+  favoriteIds,
+  onToggleFavorite,
+  navHrefs,
+}: {
+  item: NavItem
+  currentPath: string
+  onNavigate: (href: string) => void
+  favoriteIds: string[]
+  onToggleFavorite: (id: string) => void
+  navHrefs: readonly string[]
+}) {
+  const [popoverOpen, setPopoverOpen] = useState(false)
+  const Icon = item.icon
+  const active = itemOrChildActive(item, currentPath, navHrefs)
+  const children = item.children ?? []
+
+  return (
+    <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          data-active={active ? 'true' : undefined}
+          aria-expanded={popoverOpen}
+          className={cn(
+            'h-8 w-full justify-start gap-2 px-2 text-caption focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
+            active
+              ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent'
+              : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent',
+          )}
+        >
+          {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
+          <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
+          <NavBadge value={item.badge} tone={active ? 'accent' : undefined} />
+          <ChevronRight className="size-3 shrink-0 text-muted-foreground" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent side="right" align="start" sideOffset={8} className="w-56 p-1.5">
+        <div className="px-2 py-1 text-caption font-medium text-muted-foreground">{item.label}</div>
+        <div className="grid gap-0.5">
+          {children.map((child) => (
+            <NavItemNode
+              key={child.id}
+              item={child}
+              currentPath={currentPath}
+              onNavigate={(href) => {
+                setPopoverOpen(false)
+                onNavigate(href)
+              }}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={onToggleFavorite}
+              navHrefs={navHrefs}
+            />
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 function NavItemNode({
   item,
   currentPath,
@@ -238,6 +303,19 @@ function NavItemNode({
   }, [forceOpen, branchActive, currentPath])
 
   if (item.children?.length) {
+    if (item.childrenPresentation === 'popover' && !forceOpen) {
+      return (
+        <PopoverBranchItem
+          item={item}
+          currentPath={currentPath}
+          onNavigate={onNavigate}
+          favoriteIds={favoriteIds}
+          onToggleFavorite={onToggleFavorite}
+          navHrefs={navHrefs}
+        />
+      )
+    }
+
     return (
       <BranchItem
         item={item}

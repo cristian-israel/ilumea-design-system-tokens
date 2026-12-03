@@ -10,6 +10,8 @@ export type NavItem = {
   permission?: string
   badge?: string | number
   children?: NavItem[]
+  /** Como os filhos abrem na sidebar expandida: 'inline' (padrão) ou 'popover' (menu lateral). */
+  childrenPresentation?: 'inline' | 'popover'
 }
 
 export type NavGroup = {
