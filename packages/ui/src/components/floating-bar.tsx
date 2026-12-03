@@ -37,7 +37,7 @@ export function FloatingBar({
       className={cn(
         'flex w-full',
         alignClasses[align],
-        sticky && 'pointer-events-none sticky bottom-4 z-30 mt-4 px-2',
+        sticky && 'pointer-events-none sticky bottom-4 z-30 mt-auto px-2 pt-4',
       )}
     >
       <div

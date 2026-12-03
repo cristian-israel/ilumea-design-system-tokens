@@ -18,7 +18,7 @@ export type PageContainerProps = {
 
 export function PageContainer({ children, className, size = 'full' }: PageContainerProps) {
   return (
-    <div className={cn('mx-auto w-full px-4 py-4', widths[size], className)}>
+    <div className={cn('mx-auto flex min-h-full w-full flex-col px-4 py-4', widths[size], className)}>
       {children}
     </div>
   )

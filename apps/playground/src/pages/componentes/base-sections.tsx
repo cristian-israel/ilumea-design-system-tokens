@@ -172,7 +172,7 @@ export function BaseSections() {
                 Seção: <strong className="font-medium text-foreground">{ticketTab}</strong>
               </span>
             </div>
-            <div className="h-44 overflow-y-auto rounded-md border border-border bg-background p-4">
+            <div className="flex h-44 flex-col overflow-y-auto rounded-md border border-border bg-background p-4">
               <div className="grid gap-2 text-body text-muted-foreground">
                 <p className="font-medium text-foreground">Ticket #1042 — Ajuste de integração</p>
                 <p>
