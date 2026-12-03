@@ -85,7 +85,19 @@ import { formatCellValue } from './format-cell'
 import { exportFormats } from './types'
 
 const pageSizes: PageSizeMode[] = ['dynamic', 10, 25, 50, 100]
-const rowHeight: Record<TableDensity, number> = { comfortable: 44, compact: 32 }
+/** Fallback só sem `<tr>` renderizado (vazio / 1ª pintura). Com dados, mede a linha real. */
+const rowHeightFallback: Record<TableDensity, number> = { comfortable: 40, compact: 32 }
+
+function measureDynamicPageSize(shell: HTMLElement, density: TableDensity): number {
+  const headerH = shell.querySelector('thead')?.getBoundingClientRect().height ?? 0
+  const available = Math.max(0, shell.clientHeight - headerH)
+  if (available <= 0) return 1
+
+  const sampleRow = shell.querySelector<HTMLElement>('tbody tr[data-table-row]')
+  const measured = sampleRow?.getBoundingClientRect().height ?? 0
+  const rowH = measured > 0 ? measured : rowHeightFallback[density]
+  return Math.max(1, Math.floor(available / rowH))
+}
 
 type RowContextTarget<T> = {
   rowId: string
@@ -244,15 +256,18 @@ export function DataTable<T extends object>({
     const node = scrollRef.current
     if (!node) return
     const measure = () => {
-      const headerH = node.querySelector('thead')?.getBoundingClientRect().height ?? 0
-      const available = Math.max(0, node.clientHeight - headerH)
-      const next = Math.max(1, Math.floor(available / rowHeight[density]))
+      const next = measureDynamicPageSize(node, density)
       setPageSize((prev) => (prev === next ? prev : next))
     }
     measure()
+    // Remede após layout das linhas reais (altura do fallback ≠ altura pintada).
+    const raf = requestAnimationFrame(measure)
     const observer = new ResizeObserver(measure)
     observer.observe(node)
-    return () => observer.disconnect()
+    return () => {
+      cancelAnimationFrame(raf)
+      observer.disconnect()
+    }
   }, [pageSizeMode, density, isLoading, data.length, alturaCheia])
 
   const skeletonCount = Math.max(pageSize, 1)
@@ -636,7 +651,11 @@ export function DataTable<T extends object>({
                   <TableBody>
                     {isLoading
                       ? Array.from({ length: skeletonCount }, (_, index) => (
-                          <TableRow key={index} style={{ height: rowHeight[density] }}>
+                          <TableRow
+                            key={index}
+                            data-table-row=""
+                            style={{ height: rowHeightFallback[density] }}
+                          >
                             {table.getVisibleLeafColumns().map((column) => (
                               <TableCell
                                 key={column.id}
@@ -655,6 +674,7 @@ export function DataTable<T extends object>({
                       : rows.map((row) => (
                           <TableRow
                             key={row.id}
+                            data-table-row=""
                             data-state={row.getIsSelected() ? 'selected' : undefined}
                             className={cn(contextTarget?.rowId === row.id && 'bg-muted/60')}
                           >
