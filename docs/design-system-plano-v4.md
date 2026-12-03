@@ -805,7 +805,7 @@ Dados, requisições e socket ficam no código do projeto, e os componentes só 
 - [x] Configurar monorepo interno (pnpm workspaces): `packages/tokens`, `packages/ui`, `packages/app-kit`, `apps/storybook`, `apps/playground`
 - [x] Marcar `apps/*` com `"private": true` e definir `files` em cada pacote
 - [x] Criar `.cursor/rules/identidade.mdc` (seção 15)
-- [ ] **Escolher o projeto piloto:** um dos 4 pesados, o menos crítico
+- [x] **Escolher o projeto piloto:** `giga-tools` (`apps/web-new` do zero)
 
 ### Fase 1: Tokens
 - [x] Criar o CSS com cinzas, semânticos (light e dark), status e estruturais (seção 8)
@@ -833,7 +833,7 @@ Dados, requisições e socket ficam no código do projeto, e os componentes só 
 
 ### Fase 4: Teste como pacote e primeira publicação
 - [x] Conferir o conteúdo de cada pacote com `pack --dry-run` (sem mocks, stories ou testes) — `pnpm pack:check`
-- [ ] Testar via `link` ou `file:` num projeto real e, se quiser, via Verdaccio
+- [x] Testar via `link` ou `file:` num projeto real (`giga-tools/apps/web-new`) e, se quiser, via Verdaccio
 - [x] Configurar versionamento (Changesets em `.changeset/`); publicação no registry privado aguarda org (§19)
 - [ ] Publicar `0.1.0` no registry privado (pacotes já em `0.1.0` + CHANGELOG; bloqueado pela org)
 
@@ -874,7 +874,7 @@ Dados, requisições e socket ficam no código do projeto, e os componentes só 
 
 ## 19. Pontos em aberto
 
-1. Qual dos 4 projetos pesados será o piloto.
+1. ~~Qual dos 4 projetos pesados será o piloto.~~ Definido: `giga-tools` (`apps/web-new`).
 2. Versão do Tailwind em uso (v3 ou v4).
 3. Fonte definitiva (corpo e, se houver, títulos).
 4. Nome do pacote e da organização no registry privado. **Bloqueia o publish de `0.1.0`.** Pacotes já versionados em `0.1.0` com Changesets + `pack:check` ok; falta só o destino de publish.
