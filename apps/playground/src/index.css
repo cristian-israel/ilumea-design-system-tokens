@@ -48,14 +48,12 @@
   --ring: var(--brand-steel);
   --brand: var(--brand-deep);
   --brand-foreground: var(--brand-wash);
-  /* Sidebar dark: azul escuro derivado do deep, sem base cinza. */
-  --sidebar: color-mix(in srgb, var(--brand-deep) 56%, black);
+  /* Sidebar dark: mantém fundo/borda neutros de @ilumea/tokens (próximos de --card) e destaca só estados ativos com a marca. */
   --sidebar-foreground: var(--brand-mist);
   --sidebar-primary: color-mix(in srgb, var(--brand-deep) 60%, var(--brand-teal));
   --sidebar-primary-foreground: var(--brand-wash);
   --sidebar-accent: color-mix(in srgb, var(--brand-deep) 92%, var(--brand-steel));
   --sidebar-accent-foreground: var(--brand-wash);
-  --sidebar-border: color-mix(in srgb, var(--brand-deep) 74%, var(--brand-steel));
   --sidebar-ring: color-mix(in srgb, var(--brand-teal) 60%, var(--brand-steel));
 }
 
