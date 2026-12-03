@@ -83,6 +83,8 @@ export type ToolbarAction = {
 export type ToolbarReload = {
   onClick: () => void
   disabled?: boolean
+  /** Exibir "Recarregar" no menu de contexto (botão direito). Padrão: `true` quando `origem.tipo === 'consulta'`. */
+  contextMenu?: boolean
 }
 
 export type ToolbarNovo = {

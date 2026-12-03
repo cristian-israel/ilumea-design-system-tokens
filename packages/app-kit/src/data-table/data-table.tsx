@@ -57,6 +57,7 @@ import {
   Eraser,
   Filter,
   MoreHorizontal,
+  RefreshCw,
   Rows3,
   Square,
 } from 'lucide-react'
@@ -360,7 +361,11 @@ export function DataTable<T extends object>({
       columns.filter((column) => column.type === 'action').flatMap((column) => column.actions ?? []),
     [columns],
   )
+  const canContextReload = Boolean(
+    reload && (reload.contextMenu ?? origem.tipo === 'consulta'),
+  )
   const hasRowContextMenu = !isLoading && !error && rows.length > 0
+  const hasTableContextMenu = hasRowContextMenu || canContextReload
   const pad = density === 'compact' ? 'py-1' : 'py-2.5'
   const visibleLeafColumns = table.getVisibleLeafColumns()
   const colCount = visibleLeafColumns.length
@@ -584,9 +589,9 @@ export function DataTable<T extends object>({
           >
             <ContextMenuTrigger
               asChild
-              disabled={!hasRowContextMenu}
+              disabled={!hasTableContextMenu}
               onContextMenu={(event) => {
-                if (hasRowContextMenu) event.stopPropagation()
+                if (hasTableContextMenu) event.stopPropagation()
               }}
             >
               <TableBody>
@@ -656,81 +661,97 @@ export function DataTable<T extends object>({
                 )}
               </TableBody>
             </ContextMenuTrigger>
-            {contextTarget ? (
+            {contextTarget || canContextReload ? (
               <ContextMenuContent className="w-56">
-                {rowActions.length > 0 ? (
+                {contextTarget ? (
                   <>
-                    <ContextMenuLabel>Ações do registro</ContextMenuLabel>
-                    {rowActions.map((action) => (
+                    {rowActions.length > 0 ? (
+                      <>
+                        <ContextMenuLabel>Ações do registro</ContextMenuLabel>
+                        {rowActions.map((action) => (
+                          <ContextMenuItem
+                            key={action.title}
+                            onSelect={() => action.onClick(contextTarget.row.original)}
+                          >
+                            {action.title}
+                          </ContextMenuItem>
+                        ))}
+                        <ContextMenuSeparator />
+                      </>
+                    ) : null}
+                    {contextTarget.cellValue ? (
                       <ContextMenuItem
-                        key={action.title}
-                        onSelect={() => action.onClick(contextTarget.row.original)}
+                        onSelect={() => {
+                          void copyTextToClipboard(contextTarget.cellValue).then((ok) => {
+                            if (ok) toast.success('Dado copiado')
+                          })
+                        }}
                       >
-                        {action.title}
+                        <Copy className={dataTableIconClassName} aria-hidden />
+                        <span className="truncate">
+                          {contextTarget.columnTitle ? `Copiar ${contextTarget.columnTitle}` : 'Copiar dado'}
+                        </span>
                       </ContextMenuItem>
-                    ))}
-                    <ContextMenuSeparator />
+                    ) : null}
+                    <ContextMenuItem
+                      onSelect={() => {
+                        const rowText = table
+                          .getVisibleLeafColumns()
+                          .flatMap((column) => {
+                            const config = columns.find((item) => item.accessorKey === column.id)
+                            if (!config || config.type === 'action') return []
+                            return [
+                              formatCellValue(
+                                (contextTarget.row.original as Record<string, unknown>)[config.accessorKey],
+                                config.type,
+                              ),
+                            ]
+                          })
+                          .join('\t')
+                        void copyTextToClipboard(rowText).then((ok) => {
+                          if (ok) toast.success('Linha copiada')
+                        })
+                      }}
+                    >
+                      <Rows3 className={dataTableIconClassName} aria-hidden />
+                      Copiar linha
+                    </ContextMenuItem>
+                    <ContextMenuItem
+                      onSelect={() => {
+                        void copyTextToClipboard(
+                          JSON.stringify(contextTarget.row.original, null, 2),
+                        ).then((ok) => {
+                          if (ok) toast.success('Linha copiada (JSON)')
+                        })
+                      }}
+                    >
+                      <Braces className={dataTableIconClassName} aria-hidden />
+                      Copiar linha (JSON)
+                    </ContextMenuItem>
+                    {enableSelection ? (
+                      <>
+                        <ContextMenuSeparator />
+                        <ContextMenuItem onSelect={() => contextTarget.row.toggleSelected()}>
+                          {contextTarget.row.getIsSelected() ? (
+                            <Square className={dataTableIconClassName} aria-hidden />
+                          ) : (
+                            <CheckSquare className={dataTableIconClassName} aria-hidden />
+                          )}
+                          {contextTarget.row.getIsSelected() ? 'Desmarcar linha' : 'Selecionar linha'}
+                        </ContextMenuItem>
+                      </>
+                    ) : null}
                   </>
                 ) : null}
-                {contextTarget.cellValue ? (
-                  <ContextMenuItem
-                    onSelect={() => {
-                      void copyTextToClipboard(contextTarget.cellValue).then((ok) => {
-                        if (ok) toast.success('Dado copiado')
-                      })
-                    }}
-                  >
-                    <Copy className={dataTableIconClassName} aria-hidden />
-                    <span className="truncate">
-                      {contextTarget.columnTitle ? `Copiar ${contextTarget.columnTitle}` : 'Copiar dado'}
-                    </span>
-                  </ContextMenuItem>
-                ) : null}
-                <ContextMenuItem
-                  onSelect={() => {
-                    const rowText = table
-                      .getVisibleLeafColumns()
-                      .flatMap((column) => {
-                        const config = columns.find((item) => item.accessorKey === column.id)
-                        if (!config || config.type === 'action') return []
-                        return [
-                          formatCellValue(
-                            (contextTarget.row.original as Record<string, unknown>)[config.accessorKey],
-                            config.type,
-                          ),
-                        ]
-                      })
-                      .join('\t')
-                    void copyTextToClipboard(rowText).then((ok) => {
-                      if (ok) toast.success('Linha copiada')
-                    })
-                  }}
-                >
-                  <Rows3 className={dataTableIconClassName} aria-hidden />
-                  Copiar linha
-                </ContextMenuItem>
-                <ContextMenuItem
-                  onSelect={() => {
-                    void copyTextToClipboard(
-                      JSON.stringify(contextTarget.row.original, null, 2),
-                    ).then((ok) => {
-                      if (ok) toast.success('Linha copiada (JSON)')
-                    })
-                  }}
-                >
-                  <Braces className={dataTableIconClassName} aria-hidden />
-                  Copiar linha (JSON)
-                </ContextMenuItem>
-                {enableSelection ? (
+                {canContextReload ? (
                   <>
-                    <ContextMenuSeparator />
-                    <ContextMenuItem onSelect={() => contextTarget.row.toggleSelected()}>
-                      {contextTarget.row.getIsSelected() ? (
-                        <Square className={dataTableIconClassName} aria-hidden />
-                      ) : (
-                        <CheckSquare className={dataTableIconClassName} aria-hidden />
-                      )}
-                      {contextTarget.row.getIsSelected() ? 'Desmarcar linha' : 'Selecionar linha'}
+                    {contextTarget ? <ContextMenuSeparator /> : null}
+                    <ContextMenuItem
+                      disabled={reload?.disabled || isLoading}
+                      onSelect={() => reload?.onClick()}
+                    >
+                      <RefreshCw className={dataTableIconClassName} aria-hidden />
+                      Recarregar
                     </ContextMenuItem>
                   </>
                 ) : null}
