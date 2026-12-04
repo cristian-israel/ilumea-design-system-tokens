@@ -1,0 +1,114 @@
+/*
+ * Ilumea — override de marca (gerado por ilumea-brand-css).
+ *
+ * No index.css do app, DEPOIS de:
+ *   @import "@cristian-israel/ilumea_tokens/tailwind";
+ * adicione:
+ *   @import "./styles/brand.css";
+ *
+ * Edite só os valores abaixo. Não mude gray / background / card / surface-inset /
+ * muted / border / status (success, destructive, …) nos tokens — isso é o sistema Ilumea.
+ * Contrato: docs/tokens/superficies-e-tema.md (repo ilumea-design-system-tokens)
+ *
+ * Nunca use verde nem vermelho em --primary: confundem com sucesso e erro.
+ */
+
+/* =============================================================================
+ * CONTRATO — variáveis oficiais de marca (edite estes)
+ * ============================================================================= */
+
+:root {
+  /* Ação principal (botões filled, links fortes, foco) */
+  --primary: oklch(0.45 0.12 280);
+  --primary-hover: oklch(0.4 0.12 280);
+  --primary-subtle: oklch(0.95 0.03 280);
+  --primary-foreground: oklch(0.98 0.01 280);
+  /* Texto “tinta” / ver mais — no claro costuma ser mais escuro que --primary */
+  --primary-ink: oklch(from var(--primary) clamp(0.2, calc(l - 0.1), 0.42) c h);
+
+  --ring: var(--primary);
+  --brand: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+
+  /* Nav ativo / hover no claro */
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--primary-subtle);
+  --sidebar-accent-foreground: var(--primary);
+}
+
+:root:not(.dark) {
+  /* Sidebar no claro: sobe da mesa (tinta leve), sem copiar --background */
+  --sidebar: color-mix(in oklch, var(--primary-subtle) 45%, var(--card));
+  --sidebar-border: color-mix(in oklch, var(--primary) 14%, var(--border));
+}
+
+.dark {
+  --primary: oklch(0.78 0.08 280);
+  --primary-hover: oklch(0.84 0.07 280);
+  --primary-subtle: oklch(0.32 0.04 280);
+  --primary-foreground: oklch(0.18 0.03 280);
+  --primary-ink: oklch(from var(--primary) clamp(0.62, calc(l + 0.38), 0.82) c h);
+  --ring: var(--primary);
+  --brand: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+
+  /* Escuro: fundo da sidebar fica nos neutros dos tokens; só estados usam a marca */
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--primary-subtle);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-ring: var(--ring);
+}
+
+/* =============================================================================
+ * OPCIONAL — escala de marca (estilo playground / giga)
+ * Apague este bloco se preferir só o contrato acima.
+ * Se usar, mapeie --primary* para estas cores.
+ * ============================================================================= */
+
+/*
+:root {
+  --brand-deep: #1c3753;
+  --brand-teal: #5fa8b8;
+  --brand-mist: #dce4ef;
+  --brand-steel: #aabbd0;
+  --brand-slate: #8497a9;
+  --brand-wash: #f5f6f8;
+
+  --primary: var(--brand-deep);
+  --primary-hover: color-mix(in srgb, var(--brand-deep) 80%, black);
+  --primary-subtle: color-mix(in srgb, var(--brand-deep) 10%, var(--brand-wash));
+  --primary-foreground: var(--brand-wash);
+  --primary-ink: var(--brand-deep);
+  --ring: color-mix(in srgb, var(--brand-deep) 75%, var(--brand-steel));
+  --brand: var(--brand-deep);
+  --brand-foreground: var(--brand-wash);
+  --sidebar-primary: var(--brand-deep);
+  --sidebar-primary-foreground: var(--brand-wash);
+  --sidebar-accent: color-mix(in srgb, var(--brand-deep) 12%, var(--brand-mist));
+  --sidebar-accent-foreground: var(--brand-deep);
+}
+
+:root:not(.dark) {
+  --sidebar: color-mix(in srgb, var(--brand-mist) 28%, white);
+  --sidebar-border: color-mix(in srgb, var(--brand-deep) 12%, var(--brand-mist));
+}
+
+.dark {
+  --primary: var(--brand-steel);
+  --primary-hover: var(--brand-mist);
+  --primary-subtle: color-mix(in srgb, var(--brand-deep) 55%, black);
+  --primary-foreground: var(--brand-deep);
+  --primary-ink: var(--brand-mist);
+  --ring: var(--brand-steel);
+  --brand: var(--brand-deep);
+  --brand-foreground: var(--brand-wash);
+  --sidebar-foreground: var(--brand-mist);
+  --sidebar-primary: color-mix(in srgb, var(--brand-deep) 60%, var(--brand-teal));
+  --sidebar-primary-foreground: var(--brand-wash);
+  --sidebar-accent: color-mix(in srgb, var(--brand-deep) 92%, var(--brand-steel));
+  --sidebar-accent-foreground: var(--brand-wash);
+  --sidebar-ring: color-mix(in srgb, var(--brand-teal) 60%, var(--brand-steel));
+}
+*/

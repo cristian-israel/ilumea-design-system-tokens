@@ -1,8 +1,17 @@
-
-/* Cor principal opcional do projeto. Importe depois de @cristian-israel/ilumea_tokens.
-Não use verde nem vermelho: confundem com sucesso e erro.
---primary-ink vem dos tokens (clareia no dark / escurece no light a partir de --primary).
-No claro, --sidebar sobe da mesa com tinta leve da marca (não copiar --background). */
+/*
+ * Cor principal opcional do projeto — import mínimo (sem arquivo separado).
+ *
+ * Importe DEPOIS de @cristian-israel/ilumea_tokens/tailwind.
+ * Não use verde nem vermelho: confundem com sucesso e erro.
+ *
+ * Para produto (CSS separado + comentários + liberdade estilo giga):
+ *   pnpm exec ilumea-brand-css
+ * → gera src/styles/brand.css e linka no index.css.
+ * Ver docs/tokens/superficies-e-tema.md
+ *
+ * --primary-ink: no claro escurece a partir de --primary; no dark clareia.
+ * No claro, --sidebar sobe da mesa com tinta leve (não copiar --background).
+ */
 
 :root {
   --primary: oklch(0.45 0.12 280);

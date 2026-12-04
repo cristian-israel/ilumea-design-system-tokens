@@ -7,12 +7,17 @@
   "sideEffects": [
     "**/*.css"
   ],
+  "bin": {
+    "ilumea-brand-css": "./bin/ilumea-brand-css.mjs"
+  },
   "exports": {
     ".": "./src/tokens.css",
     "./tailwind": "./src/tailwind.css",
-    "./theme": "./src/theme.css"
+    "./theme": "./src/theme.css",
+    "./brand.template": "./src/brand.template.css"
   },
   "files": [
+    "bin",
     "src",
     "CHANGELOG.md"
   ],

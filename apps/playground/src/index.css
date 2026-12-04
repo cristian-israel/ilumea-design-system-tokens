@@ -12,7 +12,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Paleta do playground. Deep = identidade, ação primária e nav no claro. */
+/*
+ * Paleta rica do playground (exemplo de produto) — embutida aqui de propósito.
+ * Em apps novos: pnpm exec ilumea-brand-css → src/styles/brand.css + @import no index.
+ * Contrato mínimo: packages/tokens/src/brand.template.css + docs/tokens/superficies-e-tema.md
+ */
+/* Deep = identidade, ação primária e nav no claro. */
 :root {
   --brand-deep: #1c3753;
   --brand-teal: #5fa8b8;

@@ -1,6 +1,6 @@
 # Superfícies e tema
 
-Contrato visual de fundos e da cor principal opcional. Fonte dos valores: [`packages/tokens/src/tokens.css`](../../packages/tokens/src/tokens.css) e [`theme.css`](../../packages/tokens/src/theme.css). Identidade: [`DESIGN.md`](../../DESIGN.md).
+Contrato visual de fundos e da cor principal opcional. Fonte dos valores: [`packages/tokens/src/tokens.css`](../../packages/tokens/src/tokens.css), [`theme.css`](../../packages/tokens/src/theme.css) e [`brand.template.css`](../../packages/tokens/src/brand.template.css). Identidade: [`DESIGN.md`](../../DESIGN.md).
 
 ## Escada de superfícies (claro)
 
@@ -20,28 +20,76 @@ No escuro a hierarquia já era contrastada (`card` acima da mesa); `surface-inse
 
 Demo: playground **Sistema → Design → Superfícies**; Storybook **Foundation/Tokens**.
 
-## Primary opcional (`theme.css`)
+## Override de marca (host)
 
-Sem marca, os tokens já definem primary neutra (cinzas). Com marca, o host importa `@cristian-israel/ilumea_tokens/theme` (ou o `theme.css` do projeto) **depois** dos tokens.
+A marca do **produto** fica no CSS do app — não se republica `ilumea_tokens` por cliente.
 
-O exemplo em `packages/tokens/src/theme.css` define:
+### O que pode editar
 
-- `--primary`, `--primary-hover`, `--primary-subtle`, `--primary-foreground`, `--ring`, `--brand*`
-- No **claro**, também `--sidebar` e `--sidebar-border`: sidebar **sobe da mesa** (tinta sobre `card`), sem colar em `--background`
-- No **escuro**, o fundo da sidebar permanece nos neutros dos tokens; só estados (`sidebar-primary` / `accent`) usam a marca
+- `--primary`, `--primary-hover`, `--primary-subtle`, `--primary-foreground`, `--primary-ink`
+- `--ring`, `--brand`, `--brand-foreground`
+- Sidebar de marca: `--sidebar`, `--sidebar-border`, `--sidebar-primary`, `--sidebar-primary-foreground`, `--sidebar-accent`, `--sidebar-accent-foreground`, `--sidebar-ring` (quando precisar)
+
+Extras opcionais (`--brand-deep`, mist, steel…): conveniência do produto; não fazem parte do contrato mínimo.
+
+### O que não mexer no host
+
+`--gray-*`, `--background`, `--card`, `--surface-inset`, `--muted*`, `--border`, status (`success` / `destructive` / …), tipografia, radius — sistema Ilumea.
 
 Nunca primary verde ou vermelha (confundem com status).
 
-Ordem no `index.css` do app:
+Overrides só do claro: `:root:not(.dark) { … }` para não vencer `.dark` dos tokens.
+
+### Três modos
+
+| Modo | Quando | Como |
+| --- | --- | --- |
+| **Neutro** | Sem marca | Só `@import "…/tailwind"` — primary cinza |
+| **theme** | Marca mínima rápida | `@import "…/theme"` depois do tailwind |
+| **brand.css** (recomendado pra produto) | Marca documentada + liberdade | Comando abaixo → arquivo separado |
+
+### Gerar `brand.css`
+
+Na raiz do app Vite (com `@cristian-israel/ilumea_tokens` instalado):
+
+```bash
+pnpm exec ilumea-brand-css
+# → src/styles/brand.css
+# pnpm exec ilumea-brand-css ./outro/caminho.css
+# pnpm exec ilumea-brand-css --force   # sobrescreve
+```
+
+No monorepo do DS (cwd = app alvo ou path explícito):
+
+```bash
+pnpm brand-css
+pnpm brand-css -- ./apps/playground/src/styles/brand.css
+```
+
+Link no `index.css`:
+
+```css
+@import "tailwindcss";
+@import "@cristian-israel/ilumea_tokens/tailwind";
+@import "./styles/brand.css";
+/* fonts, @source, @layer base… */
+```
+
+O arquivo gerado traz o header com essa instrução e um bloco opcional (comentado) estilo playground/giga.
+
+## Primary opcional (`theme.css`)
+
+Import mínimo sem arquivo separado. Define `--primary*`, `--ring`, `--brand*`, e no claro `--sidebar` / `--sidebar-border`.
 
 ```css
 @import "@cristian-israel/ilumea_tokens/tailwind";
-/* opcional: */
-@import "@cristian-israel/ilumea_tokens/theme"; /* ou theme do projeto */
+@import "@cristian-israel/ilumea_tokens/theme";
 ```
 
-Overrides só do claro: `:root:not(.dark) { … }` para não vencer `.dark` dos tokens.
+Para esqueleto comentado e CSS separado, use `ilumea-brand-css` (acima).
 
 ## Playground — paleta natural
 
-Em **Design**, o switch **Paleta natural (sem primary de marca)** aplica a classe `html.natural-palette` e persiste em `localStorage` (`ilumea:playground:natural-palette`). Restaura primary/brand/sidebar aos cinzas dos tokens — como um host sem `theme.css`.
+O playground embute uma paleta rica no próprio `index.css` (exemplo de produto; novos apps preferem `brand.css` gerado).
+
+Em **Design**, o switch **Paleta natural (sem primary de marca)** aplica a classe `html.natural-palette` e persiste em `localStorage` (`ilumea:playground:natural-palette`). Restaura primary/brand/sidebar aos cinzas dos tokens — como um host sem marca.

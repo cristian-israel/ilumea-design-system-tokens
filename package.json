@@ -13,7 +13,8 @@
     "deploy": "pnpm build && pnpm --filter @cristian-israel/ilumea_tokens release && pnpm --filter @cristian-israel/ilumea_ui release && pnpm --filter @cristian-israel/ilumea_app_kit release",
     "deploy:tokens": "pnpm --filter @cristian-israel/ilumea_tokens release",
     "deploy:ui": "pnpm --filter @cristian-israel/ilumea_ui build && pnpm --filter @cristian-israel/ilumea_ui release",
-    "deploy:app-kit": "pnpm --filter @cristian-israel/ilumea_app_kit build && pnpm --filter @cristian-israel/ilumea_app_kit release"
+    "deploy:app-kit": "pnpm --filter @cristian-israel/ilumea_app_kit build && pnpm --filter @cristian-israel/ilumea_app_kit release",
+    "brand-css": "node packages/tokens/bin/ilumea-brand-css.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0"
