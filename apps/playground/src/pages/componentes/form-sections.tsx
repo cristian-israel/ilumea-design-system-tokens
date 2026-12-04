@@ -1,6 +1,7 @@
 import { Stepper } from '@ilumea/app-kit'
 import { useState } from 'react'
 import {
+  ArrayInput,
   Checkbox,
   DatePicker,
   Input,
@@ -42,6 +43,8 @@ export function FormSections() {
   const [radioValue, setRadioValue] = useState('email')
   const [sliderValue, setSliderValue] = useState([40])
   const [step, setStep] = useState(0)
+  const [tags, setTags] = useState<string[]>(['front:clientes', 'front:tickets'])
+  const [ids, setIds] = useState<number[]>([12, 46])
 
   return (
     <div className="flex flex-col gap-4">
@@ -173,6 +176,35 @@ export function FormSections() {
       <ComponentSection title="DatePicker" description="Sem input nativo de data.">
         <div className="max-w-xs">
           <DatePicker value={dateValue} onChange={setDateValue} placeholder="Selecione a data" />
+        </div>
+      </ComponentSection>
+
+      <ComponentSection
+        title="ArrayInput"
+        description="Lista de escalares (string[] / number[]). Chips ou list; RHF via RHFArrayInput."
+      >
+        <div className="grid max-w-md gap-4">
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="demo-array-chips">Permissões (chips)</Label>
+            <ArrayInput
+              id="demo-array-chips"
+              value={tags}
+              onChange={setTags}
+              placeholder="Digite e pressione Enter…"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="demo-array-list">IDs (list + reorder)</Label>
+            <ArrayInput
+              id="demo-array-list"
+              valueType="number"
+              variant="list"
+              reorderable
+              value={ids}
+              onChange={setIds}
+              placeholder="Número + Enter…"
+            />
+          </div>
         </div>
       </ComponentSection>
     </div>

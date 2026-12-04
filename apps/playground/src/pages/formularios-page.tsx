@@ -1,12 +1,14 @@
 import {
   Form,
   FormDrawerLayout,
+  FormFieldSlot,
   FormModalLayout,
   FormPageShell,
   FormSheetLayout,
   closeFormModal,
   openFormModal,
   RHFArrayInput,
+  RHFFieldArray,
   RHFInput,
   RHFSingleSelect,
   RHFSwitch,
@@ -20,11 +22,14 @@ import {
   DrawerDescription,
   DrawerHeader,
   DrawerTitle,
+  Input,
+  Label,
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
+  Switch,
   Tabs,
   TabsContent,
   TabsList,
@@ -33,7 +38,14 @@ import {
 } from '@ilumea/ui'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
+import { Controller } from 'react-hook-form'
 import { z } from 'zod'
+
+const campoSchema = z.object({
+  chave: z.string().min(1, 'Informe a chave'),
+  rotulo: z.string().min(1, 'Informe o rótulo'),
+  obrigatorio: z.boolean(),
+})
 
 const schema = z.object({
   nome: z.string().min(1, 'Informe o nome'),
@@ -41,6 +53,7 @@ const schema = z.object({
   ativo: z.boolean(),
   canal: z.string().min(1, 'Escolha o canal'),
   tags: z.array(z.string()),
+  campos: z.array(campoSchema),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -53,6 +66,7 @@ const defaultValues: FormValues = {
   ativo: true,
   canal: '',
   tags: [],
+  campos: [{ chave: 'quantidade', rotulo: 'Quantidade', obrigatorio: true }],
 }
 
 const canalOptions = [
@@ -81,9 +95,11 @@ const draftCopy: Record<DraftKind, { title: string; description: string }> = {
 function DemoFields({
   formId,
   control,
+  register,
 }: {
   formId: string
   control: ReturnType<typeof useFormWithDraft<FormValues>>['form']['control']
+  register: ReturnType<typeof useFormWithDraft<FormValues>>['form']['register']
 }) {
   return (
     <>
@@ -106,6 +122,41 @@ function DemoFields({
         placeholder="Digite e pressione Enter…"
       />
       <RHFSwitch formId={formId} control={control} name="ativo" label="Cliente ativo" />
+      <FormFieldSlot colSpan={2}>
+        <RHFFieldArray
+          control={control}
+          name="campos"
+          title="Campos"
+          description="Lista de objetos — arraste pelo grip. Fundo surface-inset sobre card do modal."
+          addLabel="Campo"
+          itemLabel={(index) => `Campo ${index + 1}`}
+          defaultItem={{ chave: '', rotulo: '', obrigatorio: false }}
+          emptyMessage="Nenhum campo configurado."
+        >
+          {({ index }) => (
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label className="text-caption">Chave</Label>
+                <Input {...register(`campos.${index}.chave`)} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-caption">Rótulo</Label>
+                <Input {...register(`campos.${index}.rotulo`)} />
+              </div>
+              <div className="flex items-center gap-2 sm:col-span-2">
+                <Controller
+                  control={control}
+                  name={`campos.${index}.obrigatorio`}
+                  render={({ field }) => (
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  )}
+                />
+                <Label className="text-caption">Obrigatório</Label>
+              </div>
+            </div>
+          )}
+        </RHFFieldArray>
+      </FormFieldSlot>
     </>
   )
 }
@@ -150,7 +201,7 @@ function ModalDemoForm({ formId, kind, onClose }: { formId: string; kind: DraftK
             onClear: clearAll,
           }}
         >
-          <DemoFields formId={formId} control={form.control} />
+          <DemoFields formId={formId} control={form.control} register={form.register} />
         </FormModalLayout>
       </form>
     </Form>
@@ -225,7 +276,11 @@ function DraftComboPanel({ kind }: { kind: DraftKind }) {
               showCancel: false,
             }}
           >
-            <DemoFields formId={pageId} control={page.form.control} />
+            <DemoFields
+              formId={pageId}
+              control={page.form.control}
+              register={page.form.register}
+            />
           </FormPageShell>
         </form>
       </Form>
@@ -253,7 +308,11 @@ function DraftComboPanel({ kind }: { kind: DraftKind }) {
                   onClear: sheet.clearAll,
                 }}
               >
-                <DemoFields formId={sheetId} control={sheet.form.control} />
+                <DemoFields
+                  formId={sheetId}
+                  control={sheet.form.control}
+                  register={sheet.form.register}
+                />
               </FormSheetLayout>
             </form>
           </Form>
@@ -282,7 +341,11 @@ function DraftComboPanel({ kind }: { kind: DraftKind }) {
                   onClear: drawer.clearAll,
                 }}
               >
-                <DemoFields formId={drawerId} control={drawer.form.control} />
+                <DemoFields
+                  formId={drawerId}
+                  control={drawer.form.control}
+                  register={drawer.form.register}
+                />
               </FormDrawerLayout>
             </form>
           </Form>
