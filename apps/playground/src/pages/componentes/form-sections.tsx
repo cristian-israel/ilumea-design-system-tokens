@@ -1,3 +1,4 @@
+import { Stepper } from '@ilumea/app-kit'
 import { useState } from 'react'
 import {
   Checkbox,
@@ -40,9 +41,28 @@ export function FormSections() {
   const [dateValue, setDateValue] = useState('2026-03-12')
   const [radioValue, setRadioValue] = useState('email')
   const [sliderValue, setSliderValue] = useState([40])
+  const [step, setStep] = useState(0)
 
   return (
     <div className="flex flex-col gap-4">
+      <ComponentSection title="Stepper" description="Casca multi-etapa; host valida e renderiza o corpo.">
+        <Stepper
+          className="max-w-2xl"
+          current={step}
+          onCurrentChange={setStep}
+          steps={[
+            { id: 'dados', label: 'Dados', description: 'Identificação' },
+            { id: 'revisao', label: 'Revisão' },
+            { id: 'envio', label: 'Envio' },
+          ]}
+          onFinish={() => setStep(0)}
+        >
+          <p className="text-body text-muted-foreground">
+            Passo atual: <strong className="text-foreground">{['Dados', 'Revisão', 'Envio'][step]}</strong>
+          </p>
+        </Stepper>
+      </ComponentSection>
+
       <ComponentSection title="Input" description="Campo de texto.">
         <div className="flex max-w-sm flex-col gap-1">
           <Label htmlFor="demo-input">Nome</Label>

@@ -76,6 +76,36 @@ function parseCommaList(raw: string): string[] {
     .filter(Boolean)
 }
 
+function facetCount(map: Map<unknown, number>, value: string): number {
+  let total = 0
+  for (const [key, count] of map.entries()) {
+    if (key === value || String(key) === value) {
+      total += count
+      continue
+    }
+    if (Array.isArray(key) && key.map(String).includes(value)) {
+      total += count
+    }
+  }
+  return total
+}
+
+function withFacetCounts(
+  options: ColumnFilterOption[],
+  tableColumn: Column<unknown, unknown>,
+): ColumnFilterOption[] {
+  try {
+    const faceted = tableColumn.getFacetedUniqueValues()
+    if (!faceted || faceted.size === 0) return options
+    return options.map((option) => ({
+      ...option,
+      count: option.count ?? facetCount(faceted, option.value),
+    }))
+  } catch {
+    return options
+  }
+}
+
 function MultiselectFilter<T>({
   options,
   value,
@@ -90,6 +120,10 @@ function MultiselectFilter<T>({
   freeformPlaceholder?: string
 }) {
   const selected = asStringList(value)
+  const optionsWithCounts = withFacetCounts(
+    options,
+    tableColumn as Column<unknown, unknown>,
+  )
 
   if (options.length === 0) {
     return (
@@ -107,7 +141,7 @@ function MultiselectFilter<T>({
   return (
     <MultiSelect
       size="sm"
-      options={options}
+      options={optionsWithCounts}
       value={selected}
       onChange={(next) => setFilter(tableColumn, next, onFilterApplied)}
       placeholder="Selecionar…"

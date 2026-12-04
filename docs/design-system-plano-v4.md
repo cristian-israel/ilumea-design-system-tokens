@@ -118,7 +118,7 @@ meu-ui/                        ← repositório do design system
       src/data-table/          ← DataTable completo
       src/routing/             ← GenerateSubRoutes, createResourcePaths
       src/interfaces/          ← ResourceRoutes, RouteOverlayGate, cascas de tela
-      src/shortcuts/           ← registro de atalhos e paleta de comandos (pendente)
+      src/shortcuts/           ← registro de atalhos e paleta de comandos (feito — docs/shell/atalhos.md)
       src/navigation/          ← tipos e helpers do contrato de navegação
   apps/                        ← NUNCA publica ("private": true)
     storybook/                 ← peças isoladas, variantes, light e dark
@@ -675,7 +675,7 @@ Filtros tipados da DataTable: [`docs/data-table/filtros-pendente.md`](./data-tab
 8. **Interfaces** (ResourceRoutes, RouteOverlayGate, List/Form shells) — feito — ver §12.6
 9. Registro de atalhos e paleta de comandos — feito — ver [`docs/shell/atalhos.md`](./shell/atalhos.md)
 
-**Depois, conforme a dor aparecer no uso real:** Tabs, gráficos para dashboards, navegação inferior (mobile first). Select, DatePicker, overlays base e formulários (`FormBody`/`FormActions`/adapters + `useFormWithDraft` + `RHF*`) já entraram.
+**Depois, conforme a dor aparecer no uso real:** gráficos para dashboards (ver [ds-gaps-roadmap.md](./ds-gaps-roadmap.md) §6). Tabs, Select, DatePicker, overlays, formulários (`FormBody`/`FormActions`/adapters + `useFormWithDraft` + `RHF*`) e **navegação inferior mobile** (`mobileNav` no AppShell — barra ícone-only + Menu) já entraram. Backlog priorizado: [ds-gaps-roadmap.md](./ds-gaps-roadmap.md).
 
 Cada componente ganha um **story no Storybook** com todas as variantes, em light e dark — app em `apps/storybook` (`pnpm storybook`). Peças integradas (shell, DataTable com API simulada) ficam no **playground**.
 
@@ -875,17 +875,18 @@ Dados, requisições e socket ficam no código do projeto, e os componentes só 
 ## 19. Pontos em aberto
 
 1. ~~Qual dos 4 projetos pesados será o piloto.~~ Definido: `giga-tools` (`apps/web-new`).
-2. Versão do Tailwind em uso (v3 ou v4).
-3. Fonte definitiva (corpo e, se houver, títulos).
+2. Versão do Tailwind em uso (v3 ou v4) — tokens já orientados a v4; confirmar publish.
+3. ~~Fonte definitiva (corpo e, se houver, títulos).~~ **Public Sans** (`DESIGN.md` / tokens).
 4. Nome do pacote e da organização no registry privado. **Bloqueia o publish de `0.1.0`.** Pacotes já versionados em `0.1.0` com Changesets + `pack:check` ok; falta só o destino de publish.
-5. Ferramenta de monorepo do design system (pnpm workspaces, Turborepo, Nx).
+5. Ferramenta de monorepo do design system (pnpm workspaces em uso; Turborepo/Nx opcional).
 6. **Glass:** manter como opção discreta (modais e popovers) ou abandonar de vez, já que a direção agora é a limpeza estilo Claude.
 7. Quais projetos terão cor principal e qual cor cada um usa.
 8. Confirmar instalação das skills (Impeccable e Emil) no Cursor. Impeccable em uso (`PRODUCT.md` / `DESIGN.md`); Emil `/break-ui` aplicado na DataTable.
-9. Gráficos para dashboards: qual biblioteca usar (a definir quando chegar nessa fase; 4 projetos dependem disso).
-10. Formato final do contrato de permissões (string simples, como na proposta, ou algo mais estruturado).
-11. Posição do botão de sair: dentro do menu do usuário (padrão sugerido) ou fixo no rodapé.
+9. ~~Gráficos para dashboards: qual biblioteca.~~ Decisão: **Recharts** via wrapper fino — [ds-gaps-roadmap.md](./ds-gaps-roadmap.md) §6 (build na onda 1 após aprovação).
+10. Formato final do contrato de permissões (string simples em uso nos hosts; estruturado só se doer).
+11. Posição do botão de sair: dentro do menu do usuário (padrão sugerido; `logoutPlacement` no AppShell) ou fixo no rodapé.
 12. Configuração do `components.json` do shadcn em monorepo (conferir na documentação atual).
+13. Backlog de gaps P0–P2: [ds-gaps-roadmap.md](./ds-gaps-roadmap.md) (onda 1 **congelada** até aprovação explícita de implementação).
 
 ---
 

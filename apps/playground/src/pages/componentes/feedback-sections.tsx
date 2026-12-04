@@ -1,5 +1,15 @@
 import { Can, useActionDialog, useConfirmDialog, useOpenFileViewer } from '@ilumea/app-kit'
-import { Badge, Button, Switch, toast } from '@ilumea/ui'
+import {
+  Badge,
+  Button,
+  EmptyState,
+  EmptyStateAction,
+  PageLoading,
+  Switch,
+  TableLoading,
+  toast,
+} from '@ilumea/ui'
+import { FileWarning, Inbox } from 'lucide-react'
 import { useNavigate } from 'react-router'
 
 import { usePlaygroundBoot, usePlaygroundPermissions } from '../../app'
@@ -176,23 +186,73 @@ export function FeedbackSections() {
         </div>
       </ComponentSection>
 
-      <ComponentSection title="File Viewer" description="Visualizador de arquivos via store do app-kit.">
-        <Button
-          variant="secondary"
-          onClick={() =>
-            openFiles([
-              { id: '1', name: 'marca.svg', url: sampleSvg, kind: 'imagem' },
-              {
-                id: '2',
-                name: 'amostra.png',
-                url: 'https://picsum.photos/seed/ilumea/800/500',
-                kind: 'imagem',
-              },
-            ])
-          }
-        >
-          Abrir arquivos
-        </Button>
+      <ComponentSection
+        title="File Viewer"
+        description="Galeria: SVG local + imagem remota; navegação entre itens no viewer."
+      >
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            onClick={() =>
+              openFiles([
+                { id: '1', name: 'marca.svg', url: sampleSvg, kind: 'imagem' },
+                {
+                  id: '2',
+                  name: 'amostra.png',
+                  url: 'https://picsum.photos/seed/ilumea/800/500',
+                  kind: 'imagem',
+                },
+                {
+                  id: '3',
+                  name: 'paisagem.jpg',
+                  url: 'https://picsum.photos/seed/ilumea-b/1200/800',
+                  kind: 'imagem',
+                },
+              ])
+            }
+          >
+            Abrir galeria (3)
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() =>
+              openFiles([{ id: 'solo', name: 'marca.svg', url: sampleSvg, kind: 'imagem' }])
+            }
+          >
+            Um arquivo
+          </Button>
+        </div>
+      </ComponentSection>
+
+      <ComponentSection title="EmptyState / Loading" description="Estados vazios e esqueletos de página/tabela.">
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-lg border border-border">
+            <EmptyState
+              icon={<Inbox className="size-6" />}
+              title="Nada por aqui"
+              description="Quando a lista estiver vazia, oriente o próximo passo."
+              action={<EmptyStateAction type="button">Criar item</EmptyStateAction>}
+            />
+          </div>
+          <div className="rounded-lg border border-border">
+            <EmptyState
+              icon={<FileWarning className="size-6" />}
+              title="Falha ao carregar"
+              description="Erro de carga: toast + empty com retry."
+              action={<EmptyStateAction type="button" variant="outline">Tentar de novo</EmptyStateAction>}
+            />
+          </div>
+          <div className="rounded-lg border border-border p-4">
+            <p className="mb-2 text-caption text-muted-foreground">PageLoading</p>
+            <div className="relative h-28 overflow-hidden rounded-md border border-border">
+              <PageLoading />
+            </div>
+          </div>
+          <div className="rounded-lg border border-border p-4">
+            <p className="mb-2 text-caption text-muted-foreground">TableLoading</p>
+            <TableLoading rows={4} />
+          </div>
+        </div>
       </ComponentSection>
     </div>
   )

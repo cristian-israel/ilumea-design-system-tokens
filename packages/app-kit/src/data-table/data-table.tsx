@@ -7,6 +7,8 @@ import {
   type VisibilityState,
   flexRender,
   getCoreRowModel,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
@@ -367,6 +369,8 @@ export function DataTable<T extends object>({
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    getFacetedRowModel: isServer ? undefined : getFacetedRowModel(),
+    getFacetedUniqueValues: isServer ? undefined : getFacetedUniqueValues(),
     getPaginationRowModel: getPaginationRowModel(),
     getRowId: (row, index) => String((row as Record<string, unknown>)[idKey] ?? index),
     globalFilterFn: (row, _columnId, filterValue: string) => {

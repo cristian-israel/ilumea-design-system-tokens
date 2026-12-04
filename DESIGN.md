@@ -27,6 +27,8 @@ Semânticos: `background`, `foreground`, `card`, `muted`, `border`, `primary`, `
 
 Button (`sm`/`md`/`lg`/`icon*`, default `md`), Input + Label + FieldError, Card, Badge (status), Toast (Sonner tematizado). Overlays e form avançado seguem os mesmos tokens.
 
+Onda 1 entregue (Avatar, Progress, Separator, Kbd, Timeline, Item, Chart/Recharts, Stepper, faceted DataTable): [`docs/ds-gaps-roadmap.md`](./docs/ds-gaps-roadmap.md).
+
 ## App shell
 
 Shell **na frente**: sidebar flutuante (`rounded-xl` + borda + sombra). Mesa flat — header e conteúdo sem encapsulamento. Não é preferência do usuário — identidade fixa do produto.

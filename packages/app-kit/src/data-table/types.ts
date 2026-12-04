@@ -28,6 +28,8 @@ export type ColumnDataType =
 export type ColumnFilterOption = {
   label: string
   value: string
+  /** Contagem faceted (preenchida pela DataTable quando disponível). */
+  count?: number
 }
 
 export type ColumnConfig<T> = {

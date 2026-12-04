@@ -24,7 +24,9 @@ Configs locais (ler antes de editar a área): `packages/*/src/**/.config.md`.
 | Permissões | `PermissionsProviderProps`, `RequirePermissionProps`, `CanProps` | [shell/permissoes.md](./shell/permissoes.md) | — |
 | Páginas de status (403 / 404) | `StatusPageProps`, `NotFoundPageProps`, `ForbiddenPageProps` | [shell/paginas-status.md](./shell/paginas-status.md) | — |
 | Rotas / cascas | `ResourceRoutesProps`, `FormPageShellProps` | [interfaces/rotas-overlays.md](./interfaces/rotas-overlays.md) | — |
+| Stepper | `StepperProps`, `StepperStep` | [interfaces/stepper.md](./interfaces/stepper.md) | — |
 | Plano geral | — | [design-system-plano-v4.md](./design-system-plano-v4.md) | — |
+| Gaps / roadmap DS | — | [ds-gaps-roadmap.md](./ds-gaps-roadmap.md) | — |
 
 ## Onde olhar no código
 

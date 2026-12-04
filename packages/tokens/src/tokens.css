@@ -177,3 +177,8 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 }
+
+@keyframes ilumea-progress-indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}

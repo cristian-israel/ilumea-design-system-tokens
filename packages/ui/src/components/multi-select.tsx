@@ -27,6 +27,8 @@ import { SelectOptionsTruncatedHint } from './select-options-truncated-hint'
 export type MultiSelectOption<V extends string | number = string> = {
   label: string
   value: V
+  /** Contagem faceted (ex.: DataTable). */
+  count?: number
 }
 
 export type MultiSelectProps<V extends string | number = string> = {
@@ -202,11 +204,16 @@ export function MultiSelect<V extends string | number = string>({
                       value={String(option[filterSearchOptions])}
                       onSelect={() => toggleValue(option.value)}
                     >
-                      <span className="truncate">{option.label}</span>
+                      <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                      {option.count != null ? (
+                        <span className="text-caption text-muted-foreground tabular-nums">
+                          {option.count}
+                        </span>
+                      ) : null}
                       <Check
                         className={cn(
                           iconClassName.sm,
-                          'ml-auto shrink-0',
+                          'shrink-0',
                           selected ? 'opacity-100' : 'opacity-0',
                         )}
                         aria-hidden

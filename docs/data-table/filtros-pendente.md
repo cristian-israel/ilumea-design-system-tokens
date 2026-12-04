@@ -38,9 +38,14 @@ Persistência: `columnFilters` no storage `ds:table:…:v1`. Valores antigos só
 - [x] estado persistido não quebra tables já salvas (merge + ignore inválido)
 - [x] demo no playground (`/tabela`, mocks com `filterOptions`)
 
+## Onda 1 (feito)
+
+- [x] Filtro global da toolbar (já existia; mantido)
+- [x] Faceted filter com contagem — `getFacetedUniqueValues` + `count` no MultiSelect das opções
+
 ## Fora / próximo
 
-- Filtro global da toolbar (texto em colunas visíveis)
-- Server-side / URL query
-- Faceted filter com contagem
-- DateTimePicker com hora no filtro (hoje o filtro de data usa o dia)
+Prioridade no roadmap DS: [ds-gaps-roadmap.md](../ds-gaps-roadmap.md) §4.
+
+- Server-side / URL query — **P1**
+- DateTimePicker com hora no filtro (hoje o filtro de data usa o dia) — **P1**

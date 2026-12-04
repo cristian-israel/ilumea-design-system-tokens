@@ -6,22 +6,32 @@ import {
   Check,
   FileText,
   History,
+  Inbox,
   Italic,
   MessageSquare,
   UserPlus,
 } from 'lucide-react'
 import { useState } from 'react'
 import {
+  Avatar,
+  AvatarFallback,
   Badge,
   Button,
+  Chart,
   FloatingBar,
   FloatingSegmentedControl,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
+  Item,
+  ItemGroup,
+  Kbd,
+  Progress,
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
+  Separator,
+  Timeline,
   toast,
   Toggle,
   ToggleGroup,
@@ -236,6 +246,61 @@ export function BaseSections() {
             </ResizablePanel>
           </ResizablePanelGroup>
         </div>
+      </ComponentSection>
+
+      <ComponentSection title="Avatar / Kbd / Separator / Progress" description="Átomos onda 1.">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <Avatar>
+              <AvatarFallback>CG</AvatarFallback>
+            </Avatar>
+            <Avatar size="lg">
+              <AvatarFallback>IL</AvatarFallback>
+            </Avatar>
+            <Separator orientation="vertical" className="h-8" />
+            <p className="text-body text-muted-foreground">
+              Paleta <Kbd>Ctrl</Kbd> <Kbd>K</Kbd>
+            </p>
+          </div>
+          <div className="max-w-sm space-y-2">
+            <Progress value={62} />
+            <Progress indeterminate />
+          </div>
+        </div>
+      </ComponentSection>
+
+      <ComponentSection title="Item / Timeline" description="Listas e feed neutros.">
+        <div className="grid gap-6 md:grid-cols-2">
+          <ItemGroup label="Caixas">
+            <Item icon={<Inbox className="size-4" />} title="Entrada" meta="3" description="Não lidas" />
+            <Item icon={<Inbox className="size-4" />} title="Arquivo" meta="12" />
+          </ItemGroup>
+          <Timeline
+            items={[
+              { id: '1', title: 'Aberto', meta: '09:00', description: 'Registro criado.' },
+              { id: '2', title: 'Em andamento', meta: '09:40' },
+              { id: '3', title: 'Fechado', meta: '11:15' },
+            ]}
+          />
+        </div>
+      </ComponentSection>
+
+      <ComponentSection title="Chart" description="Recharts via tokens (--chart-*).">
+        <Chart
+          className="max-w-xl"
+          type="line"
+          xKey="mes"
+          data={[
+            { mes: 'Jan', a: 12, b: 9 },
+            { mes: 'Fev', a: 18, b: 14 },
+            { mes: 'Mar', a: 15, b: 13 },
+            { mes: 'Abr', a: 22, b: 19 },
+          ]}
+          series={[
+            { key: 'a', label: 'Abertos' },
+            { key: 'b', label: 'Resolvidos' },
+          ]}
+        />
       </ComponentSection>
     </div>
   )
