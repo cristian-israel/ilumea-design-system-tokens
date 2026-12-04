@@ -12,7 +12,9 @@ Painel do app-kit: `PreferencesPanel`. Presente em **todo** host autenticado (in
 | Chave | Conteúdo | Default |
 | --- | --- | --- |
 | `theme` | Claro / escuro / sistema | `true` |
-| `toasts` | Posição + teste | `true` |
+| `toasts` | Posição (desktop) + teste | `true` |
+
+No mobile (`max-width: 767px`) a posição é fixa em `top-center`: o `UIProvider` ignora a preferência salva e o painel esconde os botões de direção.
 | `behavior` | Limpar rascunho no submit | `true` |
 | `tables` | Densidade / grade DataTable | `true` |
 

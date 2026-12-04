@@ -8,6 +8,7 @@ import {
   Switch,
   toast,
   toastPositions,
+  useIsMobileViewport,
   usePreferencesStore,
   type PreferencesMode,
   type TableDensity,
@@ -71,6 +72,7 @@ export function PreferencesPanel({ sections: sectionsProp }: PreferencesPanelPro
   const sections = { ...defaultSections, ...sectionsProp }
   const preferences = usePreferencesStore((state) => state.preferences)
   const setPreferences = usePreferencesStore((state) => state.setPreferences)
+  const isMobile = useIsMobileViewport()
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
@@ -107,23 +109,29 @@ export function PreferencesPanel({ sections: sectionsProp }: PreferencesPanelPro
       {sections.toasts ? (
       <Card>
         <CardHeader>
-          <CardTitle>Posição dos toasts</CardTitle>
+          <CardTitle>{isMobile ? 'Toasts' : 'Posição dos toasts'}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3">
-          <div className="flex flex-wrap gap-2">
-            {toastPositions.map((position) => (
-              <Button
-                key={position}
-                type="button"
-                size="sm"
-                variant={preferences.toastPosition === position ? 'default' : 'outline'}
-                aria-pressed={preferences.toastPosition === position}
-                onClick={() => setPreferences({ toastPosition: position })}
-              >
-                {toastLabels[position]}
-              </Button>
-            ))}
-          </div>
+          {isMobile ? (
+            <p className="text-caption text-muted-foreground">
+              No celular os toasts ficam sempre no topo, ao centro. A posição só vale no desktop.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {toastPositions.map((position) => (
+                <Button
+                  key={position}
+                  type="button"
+                  size="sm"
+                  variant={preferences.toastPosition === position ? 'default' : 'outline'}
+                  aria-pressed={preferences.toastPosition === position}
+                  onClick={() => setPreferences({ toastPosition: position })}
+                >
+                  {toastLabels[position]}
+                </Button>
+              ))}
+            </div>
+          )}
           <Button
             type="button"
             variant="secondary"

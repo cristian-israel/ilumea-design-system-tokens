@@ -7,7 +7,7 @@ Mutação de negócio **não** vai para toast. Canais:
 | `useActionDialog` | Criar / editar / excluir / salvar — pending → success/error |
 | `useConfirmDialog` | “Tem certeza?” antes do `action.run` (`Promise<boolean>`) |
 | `showAlert` | Aviso com conteúdo/ações livres (fila) |
-| `toast` | Erro de carga, clipboard, login/logout leve, playground |
+| `toast` | Erro de carga, clipboard, login/logout leve, playground. Posição via preferências no desktop; no mobile sempre `top-center`. |
 | File Viewer | Abrir prévia de arquivo(s) |
 
 Nunca `toast.success` de “salvo / criado / removido” em produto.

@@ -149,6 +149,7 @@ export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './comp
 export { UIProvider } from './overlay/ui-provider'
 export type { UIProviderProps } from './overlay/ui-provider'
 export { overlayBackdropClassName } from './lib/overlay-backdrop'
+export { MOBILE_VIEWPORT_QUERY, useIsMobileViewport } from './lib/use-is-mobile-viewport'
 export { useUIStore } from './overlay/store'
 export type { AlertConfig, DrawerConfig, ModalConfig, SheetConfig } from './overlay/store'
 export type { OverlaySize, SheetSize } from './overlay/size'
