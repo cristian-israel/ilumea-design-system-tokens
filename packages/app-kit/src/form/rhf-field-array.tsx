@@ -147,11 +147,11 @@ export function RHFFieldArray<
                   if (overIndex === index) setOverIndex(null)
                 }}
                 className={cn(
-                  // Modal/page já é `bg-card` — item aninhado usa `muted` (nível abaixo).
-                  'rounded-md border border-border bg-muted p-2 text-foreground',
+                  // Modal = `card`; linha = `surface-inset` (entre card e a mesa).
+                  'rounded-md border border-border bg-surface-inset p-2 text-foreground',
                   'transition-[opacity,transform,box-shadow,border-color,background-color] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
                   isDragging && 'z-10 bg-card opacity-90 shadow-md motion-safe:scale-[0.98]',
-                  isOver && 'border-ring bg-accent',
+                  isOver && 'border-ring bg-muted',
                 )}
               >
                 <div className="flex items-start gap-1.5">
