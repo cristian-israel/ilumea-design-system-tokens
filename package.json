@@ -10,9 +10,10 @@
     "pack:check": "pnpm --filter @cristian-israel/ilumea_tokens --filter @cristian-israel/ilumea_ui --filter @cristian-israel/ilumea_app_kit exec pnpm pack --dry-run",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "publish:current": "bash ./scripts/publish-current.sh",
-    "release": "pnpm --filter @cristian-israel/ilumea_tokens release && pnpm --filter @cristian-israel/ilumea_ui release && pnpm --filter @cristian-israel/ilumea_app_kit release",
-    "br": "pnpm build && pnpm release"
+    "deploy": "pnpm build && pnpm --filter @cristian-israel/ilumea_tokens release && pnpm --filter @cristian-israel/ilumea_ui release && pnpm --filter @cristian-israel/ilumea_app_kit release",
+    "deploy:tokens": "pnpm --filter @cristian-israel/ilumea_tokens release",
+    "deploy:ui": "pnpm --filter @cristian-israel/ilumea_ui build && pnpm --filter @cristian-israel/ilumea_ui release",
+    "deploy:app-kit": "pnpm --filter @cristian-israel/ilumea_app_kit build && pnpm --filter @cristian-israel/ilumea_app_kit release"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0"

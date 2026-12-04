@@ -26,7 +26,7 @@
   },
   "scripts": {
     "build": "vite build",
-    "release": "npm version patch --no-git-tag-version && pnpm publish --access public --no-git-checks"
+    "release": "npm version patch --no-git-tag-version && pnpm publish --access public --no-git-checks && npm view @cristian-israel/ilumea_app_kit version"
   },
   "peerDependencies": {
     "@hookform/resolvers": "^5.0.0 || ^7.0.0",
