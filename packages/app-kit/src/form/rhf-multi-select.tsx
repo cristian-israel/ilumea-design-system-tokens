@@ -41,8 +41,14 @@ export function RHFMultiSelect<T extends FieldValues>({
           <FormControl>
             <MultiSelect
               options={options}
-              value={Array.isArray(field.value) ? field.value : []}
-              onChange={field.onChange}
+              value={
+                Array.isArray(field.value)
+                  ? field.value
+                  : typeof field.value === 'string' && field.value
+                    ? [field.value]
+                    : []
+              }
+              onChange={(next) => field.onChange(next)}
               disabled={disabled}
               placeholder={placeholder}
               className="w-full"
