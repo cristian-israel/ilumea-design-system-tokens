@@ -34,7 +34,41 @@ const toastLabels: Record<ToastPosition, string> = {
   'bottom-right': 'Inferior direito',
 }
 
-export function PreferencesPanel() {
+export type PreferencesPanelSections = {
+  /** Tema claro / escuro / sistema. Default true. */
+  theme?: boolean
+  /** Posição dos toasts. Default true. */
+  toasts?: boolean
+  /** Limpar rascunho no submit. Default true. */
+  behavior?: boolean
+  /** Densidade e grade da DataTable. Default true — desligue em apps sem tabela. */
+  tables?: boolean
+}
+
+export type PreferencesPanelProps = {
+  sections?: PreferencesPanelSections
+}
+
+const defaultSections: Required<PreferencesPanelSections> = {
+  theme: true,
+  toasts: true,
+  behavior: true,
+  tables: true,
+}
+
+function sectionsBlurb(sections: Required<PreferencesPanelSections>): string {
+  const parts: string[] = []
+  if (sections.theme) parts.push('aparência')
+  if (sections.toasts) parts.push('toasts')
+  if (sections.behavior) parts.push('formulários')
+  if (sections.tables) parts.push('tabelas')
+  if (parts.length === 0) return 'As escolhas ficam neste navegador.'
+  const head = parts.length === 1 ? parts[0]! : `${parts.slice(0, -1).join(', ')} e ${parts.at(-1)}`
+  return `${head.charAt(0).toUpperCase()}${head.slice(1)}. As escolhas ficam neste navegador.`
+}
+
+export function PreferencesPanel({ sections: sectionsProp }: PreferencesPanelProps) {
+  const sections = { ...defaultSections, ...sectionsProp }
   const preferences = usePreferencesStore((state) => state.preferences)
   const setPreferences = usePreferencesStore((state) => state.setPreferences)
 
@@ -42,11 +76,10 @@ export function PreferencesPanel() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <div>
         <h1 className="font-heading text-title font-medium">Preferências</h1>
-        <p className="text-body text-muted-foreground">
-          Aparência, toasts e tabelas. As escolhas ficam neste navegador.
-        </p>
+        <p className="text-body text-muted-foreground">{sectionsBlurb(sections)}</p>
       </div>
 
+      {sections.theme ? (
       <Card>
         <CardHeader>
           <CardTitle>Tema</CardTitle>
@@ -69,7 +102,9 @@ export function PreferencesPanel() {
           </p>
         </CardContent>
       </Card>
+      ) : null}
 
+      {sections.toasts ? (
       <Card>
         <CardHeader>
           <CardTitle>Posição dos toasts</CardTitle>
@@ -100,7 +135,9 @@ export function PreferencesPanel() {
           </Button>
         </CardContent>
       </Card>
+      ) : null}
 
+      {sections.behavior ? (
       <Card>
         <CardHeader>
           <CardTitle>Comportamento</CardTitle>
@@ -119,7 +156,9 @@ export function PreferencesPanel() {
           </p>
         </CardContent>
       </Card>
+      ) : null}
 
+      {sections.tables ? (
       <Card>
         <CardHeader>
           <CardTitle>Tabelas</CardTitle>
@@ -174,6 +213,7 @@ export function PreferencesPanel() {
           </p>
         </CardContent>
       </Card>
+      ) : null}
     </div>
   )
 }

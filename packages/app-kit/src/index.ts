@@ -136,6 +136,10 @@ export type {
 } from './permissions/types'
 
 export { PreferencesPanel } from './preferences/preferences-panel'
+export type {
+  PreferencesPanelProps,
+  PreferencesPanelSections,
+} from './preferences/preferences-panel'
 export { SystemHealthPanel } from './health/system-health-panel'
 export type {
   ApiHealthClient,
