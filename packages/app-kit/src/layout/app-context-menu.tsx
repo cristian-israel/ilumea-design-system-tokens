@@ -11,6 +11,7 @@ import { ArrowLeft, ArrowRight, Copy, Link2, PanelLeft } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { copyTextToClipboard } from '../lib/clipboard'
+import { useFinePointer } from '../lib/use-fine-pointer'
 
 function useNavigationHistory(currentPath: string, onNavigate: (href: string) => void) {
   const [history, setHistory] = useState<{ entries: string[]; index: number }>(() => ({
@@ -103,11 +104,15 @@ export function AppContextMenu({
   onToggleSidebar?: () => void
   children: ReactNode
 }) {
+  const finePointer = useFinePointer()
   const { canGoBack, canGoForward, goBack, goForward } = useNavigationHistory(
     currentPath,
     onNavigate,
   )
   const [selectedText, setSelectedText] = useState('')
+
+  // Menu de botão direito é desktop; no touch o long-press não deve abrir esse atalho.
+  if (!finePointer) return children
 
   return (
     <ContextMenu>

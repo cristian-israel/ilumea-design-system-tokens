@@ -2,6 +2,8 @@
 
 O `@ilumea/app-kit` substitui o menu padrão do navegador por menus contextuais construídos sobre `ContextMenu` (`@ilumea/ui`).
 
+**Só desktop (ponteiro fino + hover).** Em touch/mobile o menu não monta — long-press não abre Voltar/Avançar nem o menu da linha; no celular as ações da tabela ficam no dropdown `_acoes`.
+
 ## Global (`AppShell`)
 
 Envolve o shell inteiro (`AppContextMenu`):

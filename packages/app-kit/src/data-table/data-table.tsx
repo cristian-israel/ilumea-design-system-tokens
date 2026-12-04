@@ -71,6 +71,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { copyTextToClipboard } from '../lib/clipboard'
 import { cn } from '../lib/cn'
+import { useFinePointer } from '../lib/use-fine-pointer'
 import { evaluatePermission, useOptionalPermissions } from '../permissions/permissions-provider'
 import type { PermissionMode, PermissionRequirement } from '../permissions/types'
 import { createColumnFilterFn } from './column-filter-fns'
@@ -385,11 +386,12 @@ export function DataTable<T extends object>({
       columns.filter((column) => column.type === 'action').flatMap((column) => column.actions ?? []),
     [columns],
   )
+  const finePointer = useFinePointer()
   const canContextReload = Boolean(
     reload && (reload.contextMenu ?? origem.tipo === 'consulta'),
   )
   const hasRowContextMenu = !isLoading && !error && rows.length > 0
-  const hasTableContextMenu = hasRowContextMenu || canContextReload
+  const hasTableContextMenu = finePointer && (hasRowContextMenu || canContextReload)
   const pad = density === 'compact' ? 'py-1' : 'py-2.5'
   const visibleLeafColumns = table.getVisibleLeafColumns()
   const stableColumnWidths =
