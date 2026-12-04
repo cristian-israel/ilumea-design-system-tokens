@@ -79,7 +79,7 @@ O arquivo gerado traz o header com essa instrução e a paleta de partida deep /
 
 ## Primary opcional (`theme.css`)
 
-Import mínimo sem arquivo separado. Define `--primary*`, `--ring`, `--brand*`, e no claro `--sidebar` / `--sidebar-border`.
+Import mínimo sem arquivo separado. Mesmas variáveis de sempre (`--primary*`, `--ring`, `--brand*`, no claro `--sidebar` / `--sidebar-border`), com a paleta de partida deep / mist / steel (igual ao playground / `brand.template`).
 
 ```css
 @import "@cristian-israel/ilumea_tokens/tailwind";
