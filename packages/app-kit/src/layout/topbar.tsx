@@ -23,8 +23,8 @@ import { cn } from '../lib/cn'
 import { getUserInitials } from '../lib/format-user'
 import type { ShellBreadcrumb, ShellNotification, ShellTopbarList } from '../navigation/types'
 
-type InboxFilter = 'all' | 'unread' | 'read'
-type InboxSort = 'newest' | 'oldest' | 'unread-first'
+type ShellListFilter = 'all' | 'unread' | 'read'
+type ShellListSort = 'newest' | 'oldest' | 'unread-first'
 
 function receivedTime(item: ShellNotification): number {
   if (item.receivedAt == null || item.receivedAt === '') return 0
@@ -33,15 +33,15 @@ function receivedTime(item: ShellNotification): number {
   return Number.isFinite(value) ? value : 0
 }
 
-function filterInboxItems(items: ShellNotification[], filter: InboxFilter) {
+function filterShellItems(items: ShellNotification[], filter: ShellListFilter) {
   if (filter === 'unread') return items.filter((item) => !item.read)
   if (filter === 'read') return items.filter((item) => item.read)
   return items
 }
 
-function sortInboxItems(
+function sortShellItems(
   items: ShellNotification[],
-  sort: InboxSort,
+  sort: ShellListSort,
   indexById: Map<string, number>,
 ) {
   const next = [...items]
@@ -59,49 +59,66 @@ function sortInboxItems(
   return next
 }
 
-const INBOX_SHEET_ID = 'shell-inbox'
+function useShellListView(items: ShellNotification[]) {
+  const [filter, setFilter] = useState<ShellListFilter>('all')
+  const [sort, setSort] = useState<ShellListSort>('unread-first')
 
-function TopbarListItems({
-  list,
-  emptyLabel,
-  onItemSelect,
+  const indexById = useMemo(() => {
+    const map = new Map<string, number>()
+    items.forEach((item, index) => map.set(item.id, index))
+    return map
+  }, [items])
+
+  const visible = useMemo(
+    () => sortShellItems(filterShellItems(items, filter), sort, indexById),
+    [items, filter, sort, indexById],
+  )
+
+  return { filter, setFilter, sort, setSort, visible }
+}
+
+function ShellListControls({
+  filter,
+  onFilterChange,
+  sort,
+  onSortChange,
+  filterLabel,
 }: {
-  list: ShellTopbarList
-  emptyLabel: string
-  onItemSelect?: () => void
+  filter: ShellListFilter
+  onFilterChange: (value: ShellListFilter) => void
+  sort: ShellListSort
+  onSortChange: (value: ShellListSort) => void
+  filterLabel: string
 }) {
-  const items = list.items ?? []
-
-  if (items.length === 0) {
-    return (
-      <p className="px-3 py-4 text-body text-muted-foreground">{list.emptyLabel ?? emptyLabel}</p>
-    )
-  }
-
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          className={cn(
-            'flex w-full flex-col gap-0.5 border-b border-border px-3 py-2 text-left last:border-0 hover:bg-muted',
-            !item.read && 'bg-primary-subtle',
-          )}
-          onClick={() => {
-            item.onSelect?.()
-            onItemSelect?.()
-          }}
-        >
-          <span className="text-label font-medium">{item.title}</span>
-          {item.description ? (
-            <span className="text-caption text-muted-foreground">{item.description}</span>
-          ) : null}
-        </button>
-      ))}
+    <div className="flex flex-col gap-2 border-b border-border px-3 py-2">
+      <FloatingSegmentedControl
+        aria-label={filterLabel}
+        className="w-full max-w-none"
+        value={filter}
+        onValueChange={onFilterChange}
+        options={[
+          { value: 'all', label: 'Todas' },
+          { value: 'unread', label: 'Não lidas' },
+          { value: 'read', label: 'Lidas' },
+        ]}
+      />
+
+      <Select value={sort} onValueChange={(value) => onSortChange(value as ShellListSort)}>
+        <SelectTrigger size="sm" className="w-full" aria-label="Ordenar">
+          <SelectValue placeholder="Ordenar" />
+        </SelectTrigger>
+        <SelectContent align="end">
+          <SelectItem value="unread-first">Não lidas primeiro</SelectItem>
+          <SelectItem value="newest">Mais recentes</SelectItem>
+          <SelectItem value="oldest">Mais antigas</SelectItem>
+        </SelectContent>
+      </Select>
     </div>
   )
 }
+
+const INBOX_SHEET_ID = 'shell-inbox'
 
 function TopbarCountBadge({ count }: { count: number }) {
   if (count <= 0) return null
@@ -109,6 +126,111 @@ function TopbarCountBadge({ count }: { count: number }) {
     <Badge className="absolute -top-1 -right-1 h-4 min-w-4 justify-center px-1" variant="destructive">
       {count > 99 ? '99+' : count}
     </Badge>
+  )
+}
+
+function NotificationRow({
+  item,
+  onSelect,
+}: {
+  item: ShellNotification
+  onSelect?: () => void
+}) {
+  const unread = !item.read
+
+  return (
+    <button
+      type="button"
+      className={cn(
+        'flex w-full gap-2.5 px-3 py-2.5 text-left transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+        'border-b border-border last:border-0 hover:bg-muted/70',
+        'focus-visible:bg-muted/70 focus-visible:outline-none',
+      )}
+      onClick={() => {
+        item.onSelect?.()
+        onSelect?.()
+      }}
+    >
+      <span className="mt-1.5 flex w-2 shrink-0 justify-center" aria-hidden>
+        {unread ? <span className="size-1.5 rounded-full bg-brand" /> : null}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline justify-between gap-2">
+          <span
+            className={cn(
+              'truncate text-label text-foreground',
+              unread ? 'font-semibold' : 'font-medium',
+            )}
+          >
+            {item.title}
+          </span>
+          {item.at ? (
+            <span
+              className={cn(
+                'shrink-0 text-caption',
+                unread ? 'font-medium text-foreground' : 'text-muted-foreground',
+              )}
+            >
+              {item.at}
+            </span>
+          ) : null}
+        </span>
+        {item.description ? (
+          <span className="mt-0.5 line-clamp-2 block text-caption text-muted-foreground">
+            {item.description}
+          </span>
+        ) : null}
+      </span>
+    </button>
+  )
+}
+
+function NotificationsPanel({
+  list,
+  onItemSelect,
+}: {
+  list: ShellTopbarList
+  onItemSelect?: () => void
+}) {
+  const items = list.items ?? []
+  const { filter, setFilter, sort, setSort, visible } = useShellListView(items)
+
+  if (items.length === 0) {
+    return (
+      <EmptyState
+        className="py-10"
+        icon={<Bell className={iconClassName.lg} aria-hidden />}
+        title={list.emptyLabel ?? 'Nenhuma notificação'}
+        description="Eventos do sistema e alertas aparecem aqui."
+      />
+    )
+  }
+
+  return (
+    <div className="flex max-h-[min(28rem,70vh)] min-h-0 flex-col">
+      <ShellListControls
+        filter={filter}
+        onFilterChange={setFilter}
+        sort={sort}
+        onSortChange={setSort}
+        filterLabel="Filtrar notificações"
+      />
+
+      {visible.length === 0 ? (
+        <EmptyState
+          className="py-8"
+          icon={<Bell className={iconClassName.lg} aria-hidden />}
+          title="Nada neste filtro"
+          description="Troque o filtro ou a ordenação para ver outros eventos."
+        />
+      ) : (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {visible.map((item) => (
+            <NotificationRow key={item.id} item={item} onSelect={onItemSelect} />
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -123,7 +245,7 @@ function NotificationsPopover({ list }: { list: ShellTopbarList }) {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
         <div className="border-b border-border px-3 py-2 text-label font-medium">Notificações</div>
-        <TopbarListItems list={list} emptyLabel="Nenhuma notificação" />
+        <NotificationsPanel list={list} />
       </PopoverContent>
     </Popover>
   )
@@ -215,19 +337,7 @@ function InboxPanel({
   onItemSelect?: () => void
 }) {
   const items = list.items ?? []
-  const [filter, setFilter] = useState<InboxFilter>('all')
-  const [sort, setSort] = useState<InboxSort>('unread-first')
-
-  const indexById = useMemo(() => {
-    const map = new Map<string, number>()
-    items.forEach((item, index) => map.set(item.id, index))
-    return map
-  }, [items])
-
-  const visible = useMemo(
-    () => sortInboxItems(filterInboxItems(items, filter), sort, indexById),
-    [items, filter, sort, indexById],
-  )
+  const { filter, setFilter, sort, setSort, visible } = useShellListView(items)
 
   if (items.length === 0) {
     return (
@@ -242,29 +352,14 @@ function InboxPanel({
 
   return (
     <div className="-mx-4 -mb-4 flex min-h-0 flex-1 flex-col border-t border-border">
-      <div className="flex flex-col gap-2 border-b border-border px-4 py-2">
-        <FloatingSegmentedControl
-          aria-label="Filtrar mensagens"
-          className="w-full max-w-none"
-          value={filter}
-          onValueChange={setFilter}
-          options={[
-            { value: 'all', label: 'Todas' },
-            { value: 'unread', label: 'Não lidas' },
-            { value: 'read', label: 'Lidas' },
-          ]}
+      <div className="px-1">
+        <ShellListControls
+          filter={filter}
+          onFilterChange={setFilter}
+          sort={sort}
+          onSortChange={setSort}
+          filterLabel="Filtrar mensagens"
         />
-
-        <Select value={sort} onValueChange={(value) => setSort(value as InboxSort)}>
-          <SelectTrigger size="sm" className="w-full" aria-label="Ordenar">
-            <SelectValue placeholder="Ordenar" />
-          </SelectTrigger>
-          <SelectContent align="end">
-            <SelectItem value="unread-first">Não lidas primeiro</SelectItem>
-            <SelectItem value="newest">Mais recentes</SelectItem>
-            <SelectItem value="oldest">Mais antigas</SelectItem>
-          </SelectContent>
-        </Select>
       </div>
 
       {visible.length === 0 ? (

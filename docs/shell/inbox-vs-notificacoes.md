@@ -21,7 +21,7 @@ Sem a prop, o botão some.
 | **Origem** | Sistema, job, domínio | Pessoa, pedido, aprovação, transferência |
 | **Tom** | Evento / status / alerta | Mensagem / trabalho pendente |
 | **Ação típica** | Abrir o registro, ver resultado, descartar | Responder, aceitar, revisar, concluir |
-| **Campos úteis** | `title`, `description`, `read` | `from`, `title`, `description`, `at`, `read` |
+| **Campos úteis** | `title`, `description`, `at`, `receivedAt`, `read` | `from`, `title`, `description`, `at`, `receivedAt`, `read` |
 
 **Notificação:** exportação pronta, nova OS na fila, falha de job, menção em registro.  
 **Caixa:** Marina pediu ajuste no orçamento, contrato para assinar, ticket transferido com comentário.
@@ -43,7 +43,7 @@ Regras:
 
 1. **Um evento → um lugar.** “Exportação falhou” não entra na caixa *e* no sino.
 2. **Caixa = trabalho.** Remetente, assunto, trecho, hora, lido/não lido, destino claro. A sheet filtra (todas / não lidas / lidas) e ordena (não lidas primeiro / recentes / antigas); passe `receivedAt` (ISO) para a ordenação por data funcionar.
-3. **Sino = rastro.** Lista curta no popover; some depois de vista. Pode abrir a mesma entidade, mas não vira thread.
+3. **Sino = rastro.** Lista curta no popover com o mesmo filtro/ordenação da caixa; some depois de vista. Pode abrir a mesma entidade, mas não vira thread.
 4. **Toast ≠ histórico.** Toast é o instante. Sino e caixa são o histórico do topbar.
 5. **Contadores separados.** Badge da caixa = não lidas da caixa. Badge do sino = não vistas do sino. Não some.
 
@@ -95,6 +95,8 @@ No piloto: se quase tudo for “lista atualizou / OS nova / job terminou”, com
         id: 'n1',
         title: 'Exportação pronta',
         description: 'Relatório de cobrança',
+        at: 'há 5 min',
+        receivedAt: '2026-03-04T12:50:00.000Z',
         onSelect: () => {},
       },
     ],
