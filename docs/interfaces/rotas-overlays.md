@@ -32,7 +32,7 @@ Folha no host: `path="clientes/*"` para a tela aninhar sub-rotas. Create/edit **
 
 - `@ilumea/ui`: `useUIStore.openModal` / `closeModal` (+ sheet/drawer/alert).
 - `openFormModal` / `closeFormModal` — helper fino no app-kit.
-- `RouteOverlayGate` — no mount abre `modal` / `sheet` / `drawer`; no dismiss `navigate(listPath, { replace: true })`; no unmount fecha overlay órfão. `content` pode ser `(close) => <Form… onClose={close} />` (estado do form **dentro** do content). Drawer = sobe de baixo (mobile / campo).
+- `RouteOverlayGate` — no mount abre `modal` / `sheet` / `drawer`; no dismiss `navigate(listPath, { replace: true })`; no unmount fecha overlay órfão (close adiado num tick para não reanimar no remount do React Strict Mode). `content` pode ser `(close) => <Form… onClose={close} />` (estado do form **dentro** do content). Drawer = sobe de baixo (mobile / campo). `openModal` / `openSheet` / `openDrawer` com o mesmo `id` atualizam o conteúdo no lugar (não empilham).
 
 ### Cascas
 

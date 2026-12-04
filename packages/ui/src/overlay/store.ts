@@ -117,7 +117,12 @@ export const useUIStore = create<UIStore>((set, get) => ({
   openModal: (config) =>
     set((state) => {
       if (config.closeAllModals) return { modals: [{ ...config, open: true }] }
-      if (state.modals.some((modal) => modal.id === config.id)) return state
+      const index = state.modals.findIndex((modal) => modal.id === config.id)
+      if (index >= 0) {
+        const modals = [...state.modals]
+        modals[index] = { ...config, open: true }
+        return { modals }
+      }
       return { modals: [...state.modals, { ...config, open: true }] }
     }),
   closeModal: (id) => set((state) => ({ modals: state.modals.filter((modal) => modal.id !== id) })),
@@ -126,7 +131,12 @@ export const useUIStore = create<UIStore>((set, get) => ({
   isModalOpen: (id) => get().modals.some((modal) => modal.id === id),
   openSheet: (config) =>
     set((state) => {
-      if (state.sheets.some((sheet) => sheet.id === config.id)) return state
+      const index = state.sheets.findIndex((sheet) => sheet.id === config.id)
+      if (index >= 0) {
+        const sheets = [...state.sheets]
+        sheets[index] = { ...config, open: true }
+        return { sheets }
+      }
       return { sheets: [...state.sheets, { ...config, open: true }] }
     }),
   closeSheet: (id) => set((state) => ({ sheets: state.sheets.filter((sheet) => sheet.id !== id) })),
@@ -135,7 +145,12 @@ export const useUIStore = create<UIStore>((set, get) => ({
   isSheetOpen: (id) => get().sheets.some((sheet) => sheet.id === id),
   openDrawer: (config) =>
     set((state) => {
-      if (state.drawers.some((drawer) => drawer.id === config.id)) return state
+      const index = state.drawers.findIndex((drawer) => drawer.id === config.id)
+      if (index >= 0) {
+        const drawers = [...state.drawers]
+        drawers[index] = { ...config, open: true }
+        return { drawers }
+      }
       return { drawers: [...state.drawers, { ...config, open: true }] }
     }),
   closeDrawer: (id) =>

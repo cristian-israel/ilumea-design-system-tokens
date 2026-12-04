@@ -3,7 +3,7 @@ import {
   type OverlaySize,
   type SheetSize,
 } from '@ilumea/ui'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 
 type OverlayKind = 'modal' | 'sheet' | 'drawer'
@@ -24,6 +24,30 @@ export type RouteOverlayGateProps = {
 }
 
 /**
+ * Timers de close por id (módulo) — sobrevivem ao remount do Strict Mode.
+ * Sem isso o cleanup fecha o overlay e o effect reabre → animação sobe/desce.
+ */
+const pendingCloseTimers = new Map<string, ReturnType<typeof setTimeout>>()
+
+function cancelPendingClose(id: string) {
+  const timer = pendingCloseTimers.get(id)
+  if (timer == null) return
+  clearTimeout(timer)
+  pendingCloseTimers.delete(id)
+}
+
+function scheduleClose(id: string, close: () => void) {
+  cancelPendingClose(id)
+  pendingCloseTimers.set(
+    id,
+    setTimeout(() => {
+      pendingCloseTimers.delete(id)
+      close()
+    }, 0),
+  )
+}
+
+/**
  * Elemento de sub-rota que abre overlay no mount e volta à lista no dismiss.
  * Retorna null — o Dialog/Sheet/Drawer vive no manager do UIProvider.
  */
@@ -39,9 +63,10 @@ export function RouteOverlayGate({
   preventDismiss = false,
 }: RouteOverlayGateProps) {
   const navigate = useNavigate()
-  const opened = useRef(false)
 
   useEffect(() => {
+    cancelPendingClose(id)
+
     const closeOverlay = () => {
       if (kind === 'sheet') {
         useUIStore.getState().closeSheet(id)
@@ -53,6 +78,7 @@ export function RouteOverlayGate({
     }
 
     const closeToList: CloseFn = () => {
+      cancelPendingClose(id)
       closeOverlay()
       navigate(listPath, { replace: true })
     }
@@ -90,12 +116,10 @@ export function RouteOverlayGate({
         redirectOnClose: listPath,
       })
     }
-    opened.current = true
 
     return () => {
-      if (!opened.current) return
-      closeOverlay()
-      opened.current = false
+      // Adia o close: no Strict Mode o effect remonta no mesmo tick e cancela.
+      scheduleClose(id, closeOverlay)
     }
     // Abre uma vez por mount da rota; content/title mudam via remount da sub-rota.
     // eslint-disable-next-line react-hooks/exhaustive-deps
