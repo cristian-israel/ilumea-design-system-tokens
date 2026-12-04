@@ -1,6 +1,6 @@
 {
   "name": "@cristian-israel/ilumea_tokens",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "description": "Tokens visuais da Ilumea.",
   "license": "UNLICENSED",
   "type": "module",
@@ -8,7 +8,7 @@
     "**/*.css"
   ],
   "bin": {
-    "ilumea-brand-css": "./bin/ilumea-brand-css.mjs"
+    "ilumea-brand-css": "./bin/ilumea-brand-css.js"
   },
   "exports": {
     ".": "./src/tokens.css",
