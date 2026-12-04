@@ -40,7 +40,7 @@ export function SheetManager() {
               <SheetTitle>{sheet.title}</SheetTitle>
               {sheet.description ? <SheetDescription>{sheet.description}</SheetDescription> : null}
             </SheetHeader>
-            <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain')}>
+            <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain p-0.5 -m-0.5')}>
               {sheet.content}
             </div>
           </SheetContent>

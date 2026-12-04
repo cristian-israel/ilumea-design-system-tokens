@@ -14,7 +14,9 @@ export type FormModalLayoutProps = {
 export function FormModalLayout({ children, cols = 1, actions }: FormModalLayoutProps) {
   return (
     <div className="flex flex-col gap-4">
-      <FormBody cols={cols}>{children}</FormBody>
+      <FormBody cols={cols} className="max-w-none">
+        {children}
+      </FormBody>
       <DialogFooter className="sticky bottom-0 z-10 bg-popover pt-1">
         <FormActions {...actions} className="w-full" />
       </DialogFooter>
