@@ -31,4 +31,4 @@ Onda 1 entregue (Avatar, Progress, Separator, Kbd, Timeline, Item, Chart/Rechart
 
 ## App shell
 
-Shell **na frente**: sidebar flutuante (`rounded-xl` + borda + sombra). Mesa flat — header e conteúdo sem encapsulamento. Não é preferência do usuário — identidade fixa do produto.
+Shell **na frente**: sidebar flutuante (`rounded-xl` + borda + sombra). Mesa flat — header e conteúdo sem encapsulamento. Não é preferência do usuário — identidade fixa do produto. Com marca (`theme.css`), no claro `--sidebar` deve subir da mesa (tinta sobre `card`), não repetir `--background`.

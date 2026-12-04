@@ -39,9 +39,9 @@
 }
 
 :root:not(.dark) {
-  /* Sidebar no claro: névoa suave distinta da mesa (sem sobrescrever .dark do @ilumea/tokens). */
-  --sidebar: color-mix(in srgb, var(--brand-mist) 55%, var(--brand-wash));
-  --sidebar-border: color-mix(in srgb, var(--brand-deep) 14%, var(--brand-mist));
+  /* Sidebar no claro: sobe da mesa (como card) com névoa leve — não colar no --background. */
+  --sidebar: color-mix(in srgb, var(--brand-mist) 28%, white);
+  --sidebar-border: color-mix(in srgb, var(--brand-deep) 12%, var(--brand-mist));
 }
 
 .dark {
