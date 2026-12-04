@@ -106,7 +106,7 @@ export function FloatingSegmentedControl<T extends string = string>({
             size="sm"
             disabled={option.disabled}
             className={cn(
-              'h-control-xs min-w-0 flex-none shrink-0 gap-1.5 rounded-sm px-2.5 text-caption font-medium text-muted-foreground first:rounded-sm last:rounded-sm',
+              'h-control-xs min-w-0 flex-1 gap-1.5 rounded-sm px-2.5 text-caption font-medium text-muted-foreground first:rounded-sm last:rounded-sm',
               'hover:bg-transparent hover:text-foreground',
               'focus-visible:ring-2 focus-visible:ring-ring',
               'data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-sm',

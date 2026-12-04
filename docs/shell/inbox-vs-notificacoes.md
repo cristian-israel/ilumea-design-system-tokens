@@ -42,7 +42,7 @@ Use os dois canais quando o produto tem **evento de sistema** e **mensagem human
 Regras:
 
 1. **Um evento → um lugar.** “Exportação falhou” não entra na caixa *e* no sino.
-2. **Caixa = trabalho.** Remetente, assunto, trecho, hora, lido/não lido, destino claro.
+2. **Caixa = trabalho.** Remetente, assunto, trecho, hora, lido/não lido, destino claro. A sheet filtra (todas / não lidas / lidas) e ordena (não lidas primeiro / recentes / antigas); passe `receivedAt` (ISO) para a ordenação por data funcionar.
 3. **Sino = rastro.** Lista curta no popover; some depois de vista. Pode abrir a mesma entidade, mas não vira thread.
 4. **Toast ≠ histórico.** Toast é o instante. Sino e caixa são o histórico do topbar.
 5. **Contadores separados.** Badge da caixa = não lidas da caixa. Badge do sino = não vistas do sino. Não some.
@@ -83,6 +83,7 @@ No piloto: se quase tudo for “lista atualizou / OS nova / job terminou”, com
         title: 'Orçamento revisado',
         description: 'Cliente pediu ajuste no item 3.',
         at: '09:41',
+        receivedAt: '2026-03-04T12:41:00.000Z',
         onSelect: () => {},
       },
     ],

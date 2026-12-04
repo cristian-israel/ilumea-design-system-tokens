@@ -2,9 +2,11 @@ import type { HTMLAttributes, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 
-export type ItemProps = HTMLAttributes<HTMLDivElement> & {
+export type ItemProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
   icon?: ReactNode
   title: ReactNode
+  /** Linha intermediária (ex.: assunto na caixa de entrada). */
+  subtitle?: ReactNode
   description?: ReactNode
   meta?: ReactNode
   actions?: ReactNode
@@ -15,6 +17,7 @@ export function Item({
   className,
   icon,
   title,
+  subtitle,
   description,
   meta,
   actions,
@@ -34,8 +37,9 @@ export function Item({
           <p className="min-w-0 flex-1 truncate font-medium">{title}</p>
           {meta ? <div className="shrink-0 text-caption text-muted-foreground">{meta}</div> : null}
         </div>
+        {subtitle ? <div className="mt-0.5 truncate text-body text-foreground">{subtitle}</div> : null}
         {description ? (
-          <p className="mt-0.5 text-caption text-muted-foreground">{description}</p>
+          <div className="mt-0.5 text-caption text-muted-foreground">{description}</div>
         ) : null}
       </div>
       {actions ? <div className="shrink-0 self-center">{actions}</div> : null}

@@ -48,6 +48,8 @@ export type ShellNotification = {
   from?: string
   /** Quando chegou, já formatado pela tela. */
   at?: string
+  /** ISO / epoch parseável — usado só para ordenar (mais recentes / antigas). */
+  receivedAt?: string | number
 }
 
 /** Mesmo formato de notificação; lista da caixa de entrada. */

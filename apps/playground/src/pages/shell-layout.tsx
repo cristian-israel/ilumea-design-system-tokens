@@ -63,36 +63,60 @@ export function ShellLayout() {
       onLogout={() => toast.success('Saiu')}
       logoutPlacement="menu"
       inbox={{
-        count: 2,
+        count: 3,
         items: [
           {
             id: 'm1',
             from: 'Marina Costa',
-            title: 'Orçamento revisado',
-            description: 'Cliente pediu ajuste no item 3. Pode confirmar o valor antes de eu reenviar?',
+            title: 'Orçamento — ajuste no item 3',
+            description:
+              'Cliente pediu revisão do valor. Pode confirmar antes de eu reenviar a proposta?',
             at: '09:41',
-            onSelect: () => toast.info('Orçamento revisado'),
+            receivedAt: '2026-03-04T12:41:00.000Z',
+            onSelect: () => toast.info('Abrir orçamento'),
           },
           {
             id: 'm2',
-            from: 'Equipe comercial',
-            title: 'Contrato assinado',
-            description: 'O PDF está na pasta do cliente.',
-            at: 'Ontem',
-            read: true,
+            from: 'Rafael Nunes',
+            title: 'Aprovação de despesa',
+            description: 'Pedágio + combustível da viagem SC-102. Preciso do seu OK até o fim do dia.',
+            at: '08:15',
+            receivedAt: '2026-03-04T11:15:00.000Z',
+            onSelect: () => toast.info('Abrir despesa'),
           },
           {
             id: 'm3',
-            from: 'Sistema',
-            title: 'Falha na exportação',
-            description: 'A planilha de cobrança não foi gerada.',
+            from: 'Ana Paula',
+            title: 'Ticket transferido para você',
+            description: 'Cliente pediu retorno sobre o prazo de instalação em Joinville.',
+            at: 'Ontem',
+            receivedAt: '2026-03-03T16:20:00.000Z',
+            onSelect: () => toast.info('Abrir ticket'),
+          },
+          {
+            id: 'm4',
+            from: 'Equipe comercial',
+            title: 'Contrato assinado',
+            description: 'O PDF está na pasta do cliente Alpha.',
             at: 'Seg',
-            onSelect: () => toast.warning('Falha na exportação'),
+            receivedAt: '2026-03-02T14:00:00.000Z',
+            read: true,
+            onSelect: () => toast.info('Abrir contrato'),
+          },
+          {
+            id: 'm5',
+            from: 'Bruno Silva',
+            title: 'Dúvida no formulário de frota',
+            description: 'Qual centro de custo uso para veículo locado?',
+            at: 'Seg',
+            receivedAt: '2026-03-02T10:30:00.000Z',
+            read: true,
+            onSelect: () => toast.info('Abrir mensagem'),
           },
         ],
       }}
       notifications={{
-        count: 2,
+        count: 3,
         items: [
           {
             id: 'n1',
@@ -102,6 +126,12 @@ export function ShellLayout() {
           },
           {
             id: 'n2',
+            title: 'Falha na exportação',
+            description: 'Planilha de cobrança não foi gerada',
+            onSelect: () => toast.warning('Exportação'),
+          },
+          {
+            id: 'n3',
             title: 'Exportação pronta',
             description: 'Relatório de cobrança',
             read: true,

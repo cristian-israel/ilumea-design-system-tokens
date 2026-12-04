@@ -24,7 +24,6 @@ import {
   HoverCardContent,
   HoverCardTrigger,
   Item,
-  ItemGroup,
   Kbd,
   Progress,
   ResizableHandle,
@@ -269,12 +268,24 @@ export function BaseSections() {
         </div>
       </ComponentSection>
 
-      <ComponentSection title="Item / Timeline" description="Listas e feed neutros.">
+      <ComponentSection title="Item / Timeline" description="Item genérico; a caixa de entrada do shell usa linha própria (avatar + remetente + assunto).">
         <div className="grid gap-6 md:grid-cols-2">
-          <ItemGroup label="Caixas">
-            <Item icon={<Inbox className="size-4" />} title="Entrada" meta="3" description="Não lidas" />
-            <Item icon={<Inbox className="size-4" />} title="Arquivo" meta="12" />
-          </ItemGroup>
+          <div className="overflow-hidden rounded-lg border border-border">
+            <Item
+              icon={<Inbox className="size-4" />}
+              title="Entrada"
+              meta="3"
+              description="Atalhos de pasta — o host monta."
+              className="rounded-none border-b border-border"
+            />
+            <Item
+              icon={<Inbox className="size-4" />}
+              title="Arquivados"
+              meta="12"
+              description="Histórico fora da fila ativa."
+              className="rounded-none"
+            />
+          </div>
           <Timeline
             items={[
               { id: '1', title: 'Aberto', meta: '09:00', description: 'Registro criado.' },
