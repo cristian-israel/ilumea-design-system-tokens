@@ -33,8 +33,12 @@ Filtros tipados: [filtros-pendente.md](./filtros-pendente.md). Modo servidor: [m
 Clicar com o botão direito em qualquer célula de uma linha de dados destaca o registro e abre um menu próprio (interrompendo a propagação para o menu global do `AppShell`):
 
 - **Ações do registro**: lista as ações definidas em colunas `type: 'action'` executando para `row.original`.
+- **Abrir em nova guia** / **Copiar link**: só se o clique foi em um alvo de rota na célula (`Link`, `AppNavButton` ou `data-ilumea-href`) — use isso em colunas de referência/FK que levam a outra tela.
 - **Cópia**: copiar o dado formatado da célula clicada, copiar a linha inteira (colunas visíveis separadas por tabulação) ou copiar a linha em JSON.
 - **Seleção**: alternar seleção da linha quando `enableSelection` estiver ativo.
+- **Recarregar**: quando `reload` / origem consulta permitir.
+
+Contrato de navegação a partir da célula: [shell/menu-contexto.md](../shell/menu-contexto.md) (seção “Referência / dependência na célula”). Clique esquerdo no `Link` = SPA; botão direito = menu da linha com abrir em nova guia.
 
 ## Carga
 

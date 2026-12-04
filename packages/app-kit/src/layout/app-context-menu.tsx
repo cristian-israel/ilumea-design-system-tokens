@@ -7,10 +7,15 @@ import {
   iconClassName,
   toast,
 } from '@ilumea/ui'
-import { ArrowLeft, ArrowRight, Copy, Link2, PanelLeft } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Copy, ExternalLink, Link2, PanelLeft } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { copyTextToClipboard } from '../lib/clipboard'
+import {
+  openAppHrefInNewTab,
+  resolveContextNavHref,
+  toAbsoluteAppUrl,
+} from '../lib/context-nav-href'
 import { useFinePointer } from '../lib/use-fine-pointer'
 
 function useNavigationHistory(currentPath: string, onNavigate: (href: string) => void) {
@@ -110,17 +115,23 @@ export function AppContextMenu({
     onNavigate,
   )
   const [selectedText, setSelectedText] = useState('')
+  const [targetHref, setTargetHref] = useState<string | null>(null)
 
   // Menu de botão direito é desktop; no touch o long-press não deve abrir esse atalho.
   if (!finePointer) return children
 
   return (
-    <ContextMenu>
+    <ContextMenu
+      onOpenChange={(open) => {
+        if (!open) setTargetHref(null)
+      }}
+    >
       <ContextMenuTrigger
         asChild
-        onContextMenu={() => {
+        onContextMenu={(event) => {
           const text = typeof window !== 'undefined' ? window.getSelection()?.toString().trim() ?? '' : ''
           setSelectedText(text)
+          setTargetHref(resolveContextNavHref(event.target))
         }}
       >
         {children}
@@ -135,6 +146,12 @@ export function AppContextMenu({
           Avançar
         </ContextMenuItem>
         <ContextMenuSeparator />
+        {targetHref ? (
+          <ContextMenuItem onSelect={() => openAppHrefInNewTab(targetHref)}>
+            <ExternalLink className={menuIconClassName} aria-hidden />
+            Abrir em nova guia
+          </ContextMenuItem>
+        ) : null}
         {selectedText ? (
           <ContextMenuItem
             onSelect={() => {
@@ -150,13 +167,14 @@ export function AppContextMenu({
         <ContextMenuItem
           onSelect={() => {
             if (typeof window === 'undefined') return
-            void copyTextToClipboard(window.location.href).then((ok) => {
+            const value = targetHref ? toAbsoluteAppUrl(targetHref) : window.location.href
+            void copyTextToClipboard(value).then((ok) => {
               if (ok) toast.success('Link copiado')
             })
           }}
         >
           <Link2 className={menuIconClassName} aria-hidden />
-          Copiar link da página
+          {targetHref ? 'Copiar link' : 'Copiar link da página'}
         </ContextMenuItem>
         {onToggleSidebar ? (
           <>

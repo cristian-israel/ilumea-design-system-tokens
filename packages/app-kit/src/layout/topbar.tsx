@@ -491,6 +491,7 @@ export function ShellTopbar({
                     <button
                       type="button"
                       className="truncate hover:text-foreground"
+                      data-ilumea-href={crumb.href}
                       onClick={() => onNavigate(crumb.href!)}
                     >
                       {crumb.label}

@@ -42,6 +42,7 @@ export function FormPageShell({
           variant="ghost"
           size="icon-sm"
           aria-label="Voltar"
+          data-ilumea-href={listPath}
           onClick={() => navigate(listPath)}
         >
           <ArrowLeft className={iconClassName.sm} aria-hidden />

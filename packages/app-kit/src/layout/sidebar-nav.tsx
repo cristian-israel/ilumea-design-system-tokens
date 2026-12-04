@@ -107,6 +107,7 @@ function LeafLink({
         variant="ghost"
         size="sm"
         aria-current={active ? 'page' : undefined}
+        data-ilumea-href={item.href}
         className={cn(
           'h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-caption hover:bg-transparent active:bg-transparent focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
           active &&
@@ -486,6 +487,7 @@ function CollapsedNavItem({
           aria-label={item.label}
           aria-current={active ? 'page' : undefined}
           data-active={active ? 'true' : undefined}
+          data-ilumea-href={item.href}
           className={cn(
             'mx-auto focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
             active

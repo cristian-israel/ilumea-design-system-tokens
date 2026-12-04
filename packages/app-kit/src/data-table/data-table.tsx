@@ -62,8 +62,10 @@ import {
   Columns3,
   Copy,
   Eraser,
+  ExternalLink,
   Filter,
   Inbox,
+  Link2,
   MoreHorizontal,
   RefreshCw,
   Rows3,
@@ -73,6 +75,11 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { copyTextToClipboard } from '../lib/clipboard'
 import { cn } from '../lib/cn'
+import {
+  openAppHrefInNewTab,
+  resolveContextNavHref,
+  toAbsoluteAppUrl,
+} from '../lib/context-nav-href'
 import { useFinePointer } from '../lib/use-fine-pointer'
 import { evaluatePermission, useOptionalPermissions } from '../permissions/permissions-provider'
 import type { PermissionMode, PermissionRequirement } from '../permissions/types'
@@ -107,6 +114,8 @@ type RowContextTarget<T> = {
   row: Row<T>
   cellValue: string
   columnTitle?: string
+  /** Href de rota se o clique foi em `Link` / `data-ilumea-href` (referência, dependência). */
+  targetHref?: string | null
 }
 
 /** Largura mínima legível por coluna no modo stable (px). A tabela pode passar de 100% e rolar no eixo X. */
@@ -715,6 +724,7 @@ export function DataTable<T extends object>({
                                     row,
                                     cellValue,
                                     columnTitle: isDataColumn ? config?.title : undefined,
+                                    targetHref: resolveContextNavHref(event.target),
                                   })
                                 }}
                               >
@@ -754,6 +764,29 @@ export function DataTable<T extends object>({
                           {action.title}
                         </ContextMenuItem>
                       ))}
+                      <ContextMenuSeparator />
+                    </>
+                  ) : null}
+                  {contextTarget.targetHref ? (
+                    <>
+                      <ContextMenuItem
+                        onSelect={() => openAppHrefInNewTab(contextTarget.targetHref!)}
+                      >
+                        <ExternalLink className={dataTableIconClassName} aria-hidden />
+                        Abrir em nova guia
+                      </ContextMenuItem>
+                      <ContextMenuItem
+                        onSelect={() => {
+                          void copyTextToClipboard(
+                            toAbsoluteAppUrl(contextTarget.targetHref!),
+                          ).then((ok) => {
+                            if (ok) toast.success('Link copiado')
+                          })
+                        }}
+                      >
+                        <Link2 className={dataTableIconClassName} aria-hidden />
+                        Copiar link
+                      </ContextMenuItem>
                       <ContextMenuSeparator />
                     </>
                   ) : null}

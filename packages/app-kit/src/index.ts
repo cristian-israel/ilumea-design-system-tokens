@@ -84,6 +84,7 @@ export type { RouteOverlayGateProps } from './interfaces/route-overlay'
 
 export { AppShell, PageContainer } from './layout/app-shell'
 export { MobileBottomNav } from './layout/mobile-bottom-nav'
+export { ILUMEA_NAV_HREF_ATTR } from './lib/context-nav-href'
 export { formatNameAndSurname, getUserInitials } from './lib/format-user'
 export { LoginShell } from './auth/login-shell'
 export type { LoginLegalLink, LoginShellProps } from './auth/login-shell'
@@ -139,6 +140,8 @@ export type {
   SocketHealthClient,
   SystemHealthPanelProps,
 } from './health/types'
+export { AppNavButton } from './navigation/app-nav-button'
+export type { AppNavButtonProps } from './navigation/app-nav-button'
 export { filterNavGroups, filterNavItems } from './navigation/filter-nav'
 export { getPermissionForPath } from './navigation/find-nav-permission'
 export { flattenNavItems, filterNavByQuery } from './navigation/flatten-nav'

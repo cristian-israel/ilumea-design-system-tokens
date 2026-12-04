@@ -9,10 +9,52 @@ O `@ilumea/app-kit` substitui o menu padrão do navegador por menus contextuais 
 Envolve o shell inteiro (`AppContextMenu`):
 
 - **Voltar / Avançar**: navega pelo histórico interno/do navegador e fica desabilitado quando não há página anterior ou próxima.
+- **Abrir em nova guia**: aparece quando o clique é sobre um alvo de rota — `<a href>` (ex.: `Link` do React Router) ou elemento com `data-ilumea-href="/rota"`. Abre a URL absoluta em `_blank`.
 - **Copiar seleção**: aparece quando existe texto selecionado na página.
-- **Copiar link da página**: copia `window.location.href`.
+- **Copiar link** / **Copiar link da página**: com alvo de rota, copia esse link; senão, copia `window.location.href`.
 - **Recolher / Expandir menu**: alterna a sidebar quando ela não está oculta (`hideSidebar`).
+
+**Contrato de CTA de rota (telas do app):**
+
+| Caso | Use |
+|------|-----|
+| Botão/atalho que leva a outra rota | `AppNavButton` (`to`) ou `Link` / `Button asChild` + `Link` |
+| Ação sem URL (tema, submit, abrir modal) | `Button` + handler |
+| Fallback raro (tem que ser `<button>` + `navigate`) | `data-ilumea-href` (`ILUMEA_NAV_HREF_ATTR`) |
+
+O shell já marca sidebar, breadcrumbs e o voltar do `FormPageShell`. Não use `onClick` + `navigate` em CTAs de rota — o menu de “Abrir em nova guia” só enxerga `<a href>` / `data-ilumea-href`.
 
 ## Na tabela (`DataTable`)
 
-O botão direito sobre uma linha de dados interrompe a propagação para o `AppShell` e abre o menu do registro sob o cursor (ações de colunas `type: 'action'`, copiar dado da célula, copiar linha em TSV, copiar linha em JSON e selecionar/desmarcar linha quando `enableSelection` estiver ativo). Ver [data-table/contrato.md](../data-table/contrato.md).
+O botão direito sobre uma linha de dados **substitui** o menu global do `AppShell` (a tabela interrompe a propagação) e abre o menu do registro:
+
+- ações de colunas `type: 'action'`
+- **Abrir em nova guia** / **Copiar link** — quando o clique foi em um alvo de rota dentro da célula (`Link`, `AppNavButton` ou `data-ilumea-href`) — típico em colunas de **referência** / **FK** / dependência que levam a outra tela
+- copiar dado da célula, linha em TSV/JSON, selecionar/desmarcar quando `enableSelection` estiver ativo
+- **Recarregar** quando aplicável
+
+### Referência / dependência na célula
+
+Para um valor que navega para outra rota (ex.: nome do veículo → ficha, assunto → cadastro):
+
+```tsx
+{
+  accessorKey: 'veiculo_nome',
+  title: 'Veículo',
+  type: 'string',
+  onRenderCell: (_value, row) =>
+    row.veiculo_id ? (
+      <Link to={`/despesas/frotas/veiculos/${row.veiculo_id}`} className="text-primary underline-offset-2 hover:underline">
+        {row.veiculo_nome}
+      </Link>
+    ) : (
+      '—'
+    ),
+}
+```
+
+Alternativas: `AppNavButton` (quando o visual for botão) ou `data-ilumea-href` em um `<button>`. **Não** use só `onClick={() => navigate(...)}` — o menu não enxerga a rota.
+
+Toolbar `novo` / `extras` com `href` já usam `Link` e entram no menu global (estão fora do trigger da linha). Lookups de `dependencies` são recarga de domínio, não navegação.
+
+Ver [data-table/contrato.md](../data-table/contrato.md).
