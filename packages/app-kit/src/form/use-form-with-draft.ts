@@ -1,5 +1,5 @@
 import { usePreferencesStore } from '@ilumea/ui'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, type DefaultValues, type UseFormProps, type UseFormReturn } from 'react-hook-form'
 import type { StoreApi } from 'zustand'
 import type { ZodTypeAny } from 'zod'
@@ -48,6 +48,8 @@ export function useFormWithDraft<T extends object>({
 }: UseFormWithDraftOptions<T>): UseFormWithDraftResult<T> {
   const storeOptions = { mode: draftMode, schema: draftSchema }
   const defaults = (useFormProps.defaultValues ?? {}) as DefaultValues<T>
+  const defaultsRef = useRef(defaults)
+  defaultsRef.current = defaults
 
   const form = useForm<T>({
     ...useFormProps,
@@ -77,7 +79,7 @@ export function useFormWithDraft<T extends object>({
     if (!draft || !hydrated || restoredRef.current) return
 
     if (draftData && Object.keys(draftData).length > 0) {
-      form.reset({ ...defaults, ...draftData } as DefaultValues<T>)
+      form.reset({ ...defaultsRef.current, ...draftData } as DefaultValues<T>)
     }
 
     restoredRef.current = true
@@ -103,42 +105,51 @@ export function useFormWithDraft<T extends object>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft, hydrated, form])
 
-  const discardDraft = () => {
+  const discardDraft = useCallback(() => {
     if (!draft) return
     syncingRef.current = false
     draftStoreMethods.reset()
-  }
+  }, [draft, draftStoreMethods])
 
-  const clearAll = () => {
+  const clearAll = useCallback(() => {
     discardDraft()
-    form.reset(defaults)
+    form.reset(defaultsRef.current)
     if (draft) syncingRef.current = true
-  }
+  }, [discardDraft, draft, form])
 
-  const handleSubmit: typeof form.handleSubmit = (onValid, onInvalid) => {
-    return form.handleSubmit(
-      async (data, event) => {
-        const shouldClear =
-          clearDraftOnSubmit ?? usePreferencesStore.getState().preferences.clearDraftOnSubmit
-        if (!draft || !shouldClear) {
-          return onValid(data, event)
-        }
+  const handleSubmit = useCallback<typeof form.handleSubmit>(
+    (onValid, onInvalid) => {
+      return form.handleSubmit(
+        async (data, event) => {
+          const shouldClear =
+            clearDraftOnSubmit ?? usePreferencesStore.getState().preferences.clearDraftOnSubmit
+          if (!draft || !shouldClear) {
+            return onValid(data, event)
+          }
 
-        const result = await onValid(data, event)
-        discardDraft()
-        try {
-          form.reset(defaults)
-        } finally {
-          syncingRef.current = true
-        }
-        return result
-      },
-      onInvalid,
-    )
-  }
+          const result = await onValid(data, event)
+          discardDraft()
+          try {
+            form.reset(defaultsRef.current)
+          } finally {
+            syncingRef.current = true
+          }
+          return result
+        },
+        onInvalid,
+      )
+    },
+    [clearDraftOnSubmit, discardDraft, draft, form],
+  )
+
+  // Evita objeto `form` novo a cada render (quebra deps de useEffect que listam `form`).
+  const formWithDraft = useMemo(
+    () => ({ ...form, handleSubmit }),
+    [form, handleSubmit],
+  )
 
   return {
-    form: { ...form, handleSubmit },
+    form: formWithDraft,
     draftData: draft ? draftData : ({} as Partial<T>),
     draftStore: draft ? draftStore : null,
     draftStoreMethods,

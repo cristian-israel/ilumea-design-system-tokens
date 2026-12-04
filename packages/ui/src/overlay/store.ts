@@ -41,6 +41,8 @@ export type DrawerConfig = {
   description?: ReactNode
   content: ReactNode
   preventDismiss?: boolean
+  /** Path para navigate(replace) no dismiss. Requer `onOverlayRedirect` no UIProvider. */
+  redirectOnClose?: string
   onClose?: () => void
 }
 

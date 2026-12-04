@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import { create, type StateCreator, type StoreApi } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { ZodTypeAny } from 'zod'
@@ -138,6 +138,9 @@ export function useDraftStoreMethods<T extends object>(
   options?: Pick<CreateDraftStoreOptions, 'mode' | 'schema'>,
 ): FormDraftStoreMethods<T> {
   const store = getOrCreateDraftStore<T>({ formId, ...options })
-  const { setAll, setField, reset } = store.getState()
-  return { setAll, setField, reset }
+  // Métodos do zustand são estáveis; memoiza o envelope para não invalidar useCallback/useMemo.
+  return useMemo(() => {
+    const { setAll, setField, reset } = store.getState()
+    return { setAll, setField, reset }
+  }, [store])
 }

@@ -6,7 +6,7 @@ import {
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 
-type OverlayKind = 'modal' | 'sheet'
+type OverlayKind = 'modal' | 'sheet' | 'drawer'
 
 type CloseFn = () => void
 
@@ -25,7 +25,7 @@ export type RouteOverlayGateProps = {
 
 /**
  * Elemento de sub-rota que abre overlay no mount e volta à lista no dismiss.
- * Retorna null — o Dialog/Sheet vive no ModalManager / SheetManager.
+ * Retorna null — o Dialog/Sheet/Drawer vive no manager do UIProvider.
  */
 export function RouteOverlayGate({
   id,
@@ -42,12 +42,18 @@ export function RouteOverlayGate({
   const opened = useRef(false)
 
   useEffect(() => {
-    const closeToList: CloseFn = () => {
+    const closeOverlay = () => {
       if (kind === 'sheet') {
         useUIStore.getState().closeSheet(id)
+      } else if (kind === 'drawer') {
+        useUIStore.getState().closeDrawer(id)
       } else {
         useUIStore.getState().closeModal(id)
       }
+    }
+
+    const closeToList: CloseFn = () => {
+      closeOverlay()
       navigate(listPath, { replace: true })
     }
 
@@ -61,6 +67,15 @@ export function RouteOverlayGate({
         content: body,
         size: size as SheetSize,
         side,
+        preventDismiss,
+        redirectOnClose: listPath,
+      })
+    } else if (kind === 'drawer') {
+      useUIStore.getState().openDrawer({
+        id,
+        title,
+        description,
+        content: body,
         preventDismiss,
         redirectOnClose: listPath,
       })
@@ -79,11 +94,7 @@ export function RouteOverlayGate({
 
     return () => {
       if (!opened.current) return
-      if (kind === 'sheet') {
-        useUIStore.getState().closeSheet(id)
-      } else {
-        useUIStore.getState().closeModal(id)
-      }
+      closeOverlay()
       opened.current = false
     }
     // Abre uma vez por mount da rota; content/title mudam via remount da sub-rota.

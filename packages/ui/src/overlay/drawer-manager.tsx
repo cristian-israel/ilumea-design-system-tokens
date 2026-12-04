@@ -6,7 +6,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '../components/drawer'
-import { useUIStore } from './store'
+import { runOverlayRedirect, useUIStore } from './store'
 
 export function DrawerManager() {
   const drawers = useUIStore((state) => state.drawers)
@@ -22,6 +22,7 @@ export function DrawerManager() {
             if (open || drawer.preventDismiss) return
             drawer.onClose?.()
             closeDrawer(drawer.id)
+            runOverlayRedirect(drawer.redirectOnClose)
           }}
           dismissible={!drawer.preventDismiss}
         >

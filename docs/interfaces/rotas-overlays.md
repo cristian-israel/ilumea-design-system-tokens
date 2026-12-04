@@ -12,7 +12,7 @@ Deep link de create/edit em modal: padrão CRM encapsulado em `RouteOverlayGate`
 | Modo | Quando usar | Como |
 | --- | --- | --- |
 | **1. Manager só** | Filtro, prefs, CRUD pontual sem deep link | `openModal` / `openFormModal` — URL intacta |
-| **2. Rota → modal** | **Padrão** de create/edit curto com deep link | Sub-rota + `RouteOverlayGate` + `FormModalLayout` (lista permanece montada) |
+| **2. Rota → overlay** | **Padrão** de create/edit curto com deep link | Sub-rota + `RouteOverlayGate` (`modal` / `sheet` / `drawer`) + casca (`FormModalLayout` / `FormSheetLayout` / `FormDrawerLayout`); lista permanece montada |
 | **3. Rota → página** | Exceção: formulário pesado / multi-seção | Sub-rota + `FormPageShell` + `pagePaths` (SPA via `Link`, sem reload) |
 
 `ResourceRoutes` **não** é modal. Mantém a **lista montada** e empilha sub-rotas por cima (modo 2: modal sem “recarregar” a lista). Paths em `pagePaths` escondem a lista (modo 3). O modo 1 nem passa por ele.
@@ -32,13 +32,14 @@ Folha no host: `path="clientes/*"` para a tela aninhar sub-rotas. Create/edit **
 
 - `@ilumea/ui`: `useUIStore.openModal` / `closeModal` (+ sheet/drawer/alert).
 - `openFormModal` / `closeFormModal` — helper fino no app-kit.
-- `RouteOverlayGate` — no mount abre modal/sheet; no dismiss `navigate(listPath, { replace: true })`; no unmount fecha overlay órfão. `content` pode ser `(close) => <Form… onClose={close} />` (estado do form **dentro** do content).
+- `RouteOverlayGate` — no mount abre `modal` / `sheet` / `drawer`; no dismiss `navigate(listPath, { replace: true })`; no unmount fecha overlay órfão. `content` pode ser `(close) => <Form… onClose={close} />` (estado do form **dentro** do content). Drawer = sobe de baixo (mobile / campo).
 
 ### Cascas
 
 - `ListPageShell` — título, descrição, actions, children.
 - `FormPageShell` — voltar à lista, título, campos, footer.
 - `FormModalLayout` — campos + Cancelar/Salvar no footer do Dialog.
+- `FormSheetLayout` / `FormDrawerLayout` — mesma ideia no sheet / drawer.
 - `ResourceRoutes` — `list` + `subRoutes` + `pagePaths` (só full-page).
 
 ---
