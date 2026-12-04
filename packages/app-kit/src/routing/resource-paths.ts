@@ -7,7 +7,7 @@ function joinUrl(base: string, segment: string) {
   return `${left}/${right}`
 }
 
-/** Paths no dialecto giga-tools: `novo`, `:id/editar`, `:id`. */
+/** Paths no dialecto de apps pesados: `novo`, `:id/editar`, `:id`. */
 export function createResourcePaths(listPath: string): ResourcePaths {
   const list = listPath.startsWith('/') ? listPath.replace(/\/+$/, '') || '/' : `/${listPath.replace(/\/+$/, '')}`
   const root = list === '/' ? '' : list

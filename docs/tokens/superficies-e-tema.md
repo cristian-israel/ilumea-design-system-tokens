@@ -75,7 +75,7 @@ Link no `index.css`:
 /* fonts, @source, @layer base… */
 ```
 
-O arquivo gerado traz o header com essa instrução e a paleta de partida igual à do giga-tools / playground (`--brand-deep`, mist, steel…). Troque esses valores pela marca do produto.
+O arquivo gerado traz o header com essa instrução e a paleta de partida deep / mist / steel (exemplo do playground). Troque esses valores pela marca do seu projeto.
 
 ## Primary opcional (`theme.css`)
 

@@ -4,7 +4,7 @@
  * Importe DEPOIS de @cristian-israel/ilumea_tokens/tailwind.
  * Não use verde nem vermelho: confundem com sucesso e erro.
  *
- * Para produto (CSS separado + comentários + liberdade estilo giga):
+ * Para o projeto (CSS separado + comentários + liberdade de marca):
  *   pnpm exec ilumea-brand-css
  * → gera src/styles/brand.css e linka no index.css.
  * Ver docs/tokens/superficies-e-tema.md

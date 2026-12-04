@@ -21,7 +21,7 @@
 
 ## 2. Matriz de cobertura (resumo)
 
-Legenda: **D** = doc/contrato · **S** = Storybook · **P** = playground · **C** = consumidor conhecido (giga / lab)
+Legenda: **D** = doc/contrato · **S** = Storybook · **P** = playground · **C** = projeto consumidor
 
 ### 2.1 `@cristian-israel/ilumea_ui` — bem coberto (D+P, S parcial)
 

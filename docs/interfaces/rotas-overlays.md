@@ -2,7 +2,7 @@
 
 Contrato da camada de telas no `@cristian-israel/ilumea_app_kit`. Sem domínio, API ou socket.
 
-Dialecto de path (giga-tools): `novo`, `:id/editar`, `:id`.  
+Dialecto de path (apps pesados): `novo`, `:id/editar`, `:id`.  
 Deep link de create/edit em modal: padrão CRM encapsulado em `RouteOverlayGate`.
 
 ---
