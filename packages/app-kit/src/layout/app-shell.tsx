@@ -12,6 +12,7 @@ import type { AppShellProps } from '../navigation/types'
 import { useOptionalPermissions } from '../permissions/permissions-provider'
 import { ShortcutsProvider } from '../shortcuts/shortcuts-provider'
 import { AppContextMenu } from './app-context-menu'
+import { MobileBottomNav } from './mobile-bottom-nav'
 import { PageContainer } from './page-container'
 import { SidebarBrand, SidebarUserFooter } from './sidebar-chrome'
 import { SidebarNav } from './sidebar-nav'
@@ -94,12 +95,14 @@ export function AppShell({
   inbox,
   defaultSidebarOpen = true,
   hideSidebar = false,
+  mobileNav,
 }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(defaultSidebarOpen)
   const [mobileOpen, setMobileOpen] = useState(false)
   const permissionsCtx = useOptionalPermissions()
   const resolvedCan = can ?? permissionsCtx?.can ?? (() => true)
   const groups = useMemo(() => filterNavGroups(nav, resolvedCan), [nav, resolvedCan])
+  const hasMobileNav = Boolean(mobileNav)
 
   const navigate = (href: string) => {
     onNavigate(href)
@@ -145,7 +148,7 @@ export function AppShell({
           </aside>
         ) : null}
 
-        {!hideSidebar ? (
+        {!hideSidebar && !hasMobileNav ? (
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetContent side="left" size="sm" className="flex flex-col bg-sidebar p-0 text-sidebar-foreground">
               <SheetHeader className="sr-only">
@@ -178,12 +181,29 @@ export function AppShell({
             onOpenMobile={() => setMobileOpen(true)}
             onToggleSidebar={() => setSidebarOpen((value) => !value)}
             showSidebarControls={!hideSidebar}
+            hideMobileMenuButton={hasMobileNav}
             sidebarOpen={sidebarOpen}
           />
-          <main className="flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain">
+          <main
+            className={cn(
+              'flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain',
+              hasMobileNav && 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0',
+            )}
+          >
             {children}
           </main>
         </div>
+
+        {mobileNav ? (
+          <MobileBottomNav
+            config={mobileNav}
+            currentPath={currentPath}
+            onNavigate={navigate}
+            can={resolvedCan}
+            userMenu={userMenu}
+            onLogout={onLogout}
+          />
+        ) : null}
       </div>
       </AppContextMenu>
     </ShortcutsProvider>

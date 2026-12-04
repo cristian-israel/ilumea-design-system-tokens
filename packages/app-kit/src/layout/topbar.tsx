@@ -196,6 +196,7 @@ export function ShellTopbar({
   onOpenMobile,
   onToggleSidebar,
   showSidebarControls,
+  hideMobileMenuButton = false,
   sidebarOpen,
 }: {
   title?: ReactNode
@@ -207,22 +208,26 @@ export function ShellTopbar({
   onOpenMobile: () => void
   onToggleSidebar: () => void
   showSidebarControls: boolean
+  /** Quando há `mobileNav` no AppShell, a barra inferior substitui o hamburger. */
+  hideMobileMenuButton?: boolean
   sidebarOpen: boolean
 }) {
   return (
     <header className="flex h-[var(--topbar-height)] w-full shrink-0 items-center gap-2 px-3">
       {showSidebarControls ? (
         <>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            aria-label="Menu"
-            onClick={onOpenMobile}
-          >
-            <PanelLeft className="size-4" />
-          </Button>
+          {!hideMobileMenuButton ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="md:hidden"
+              aria-label="Menu"
+              onClick={onOpenMobile}
+            >
+              <PanelLeft className="size-4" />
+            </Button>
+          ) : null}
           <Button
             type="button"
             variant="ghost"

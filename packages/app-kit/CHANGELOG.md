@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- AppShell: `mobileNav` — barra inferior (até 3 rotas + Menu/drawer), padrão Keeptime; desktop mantém sidebar/mesa
 - AppShell (sidebar duas formas, topbar, preferências)
 - DataTable (persistência, filtros tipados, `mode="server"`, break-ui harden)
 - Interfaces de rota/overlay, atalhos e paleta de comandos

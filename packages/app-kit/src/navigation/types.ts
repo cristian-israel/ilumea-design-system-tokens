@@ -62,6 +62,30 @@ export type ShellTopbarList = {
 
 export type LogoutPlacement = 'menu' | 'footer'
 
+/** Item da barra inferior (mobile). Use no máximo 3 em `mobileNav.bar`. */
+export type MobileNavItem = {
+  id: string
+  label: string
+  href: string
+  icon?: NavIcon
+  /** Match exato do path (padrão: prefixo, útil em `/`). */
+  end?: boolean
+  badge?: string | number
+  permission?: string
+}
+
+/**
+ * Navegação mobile estilo Keeptime: até 3 rotas na barra + 4ª aba "Menu"
+ * que abre um drawer com o restante (e ações como Sair).
+ * No `md+` o AppShell continua com sidebar/mesa.
+ */
+export type MobileNavConfig = {
+  bar: MobileNavItem[]
+  menu?: MobileNavItem[]
+  menuLabel?: string
+  menuTitle?: string
+}
+
 export type AppShellProps = {
   nav: NavGroup[]
   /** Checagem de permissão; se omitida, usa `PermissionsProvider` (ou libera tudo). */
@@ -95,4 +119,10 @@ export type AppShellProps = {
   /** Sidebar expandida no desktop. Recolhida vira trilho de ícones (`--sidebar-width-collapsed`). */
   defaultSidebarOpen?: boolean
   hideSidebar?: boolean
+
+  /**
+   * Barra inferior no viewport mobile (abaixo de `md`). Campo / mobile-first.
+   * Quando definida, o hamburger do topbar some no mobile.
+   */
+  mobileNav?: MobileNavConfig
 }
