@@ -10,7 +10,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
   useDebouncedValue,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 import { ChevronDown, ChevronRight, Star } from 'lucide-react'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 

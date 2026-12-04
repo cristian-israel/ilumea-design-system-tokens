@@ -1,4 +1,4 @@
-# Páginas de status (`@ilumea/app-kit`)
+# Páginas de status (`@cristian-israel/ilumea_app_kit`)
 
 Base reutilizável para páginas de erro/status com visual "soft tech" em vidro fosco, 100% via tokens do DS (claro e escuro).
 

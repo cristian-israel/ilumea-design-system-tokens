@@ -3,8 +3,8 @@
   "changelog": "@changesets/cli/changelog",
   "commit": false,
   "fixed": [],
-  "linked": [["@ilumea/tokens", "@ilumea/ui", "@ilumea/app-kit"]],
-  "access": "restricted",
+  "linked": [["@cristian-israel/ilumea_tokens", "@cristian-israel/ilumea_ui", "@cristian-israel/ilumea_app_kit"]],
+  "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": ["@ilumea/playground", "@ilumea/storybook"]

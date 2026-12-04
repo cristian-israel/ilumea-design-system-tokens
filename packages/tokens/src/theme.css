@@ -1,5 +1,5 @@
 
-/* Cor principal opcional do projeto. Importe depois de @ilumea/tokens.
+/* Cor principal opcional do projeto. Importe depois de @cristian-israel/ilumea_tokens.
 Não use verde nem vermelho: confundem com sucesso e erro.
 --primary-ink vem dos tokens (clareia no dark / escurece no light a partir de --primary).
 No claro, --sidebar sobe da mesa com tinta leve da marca (não copiar --background). */

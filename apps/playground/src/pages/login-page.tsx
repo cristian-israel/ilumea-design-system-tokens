@@ -1,5 +1,5 @@
-import { LoginShell, usePreloader } from '@ilumea/app-kit'
-import { Button, Input, Label, toast } from '@ilumea/ui'
+import { LoginShell, usePreloader } from '@cristian-israel/ilumea_app_kit'
+import { Button, Input, Label, toast } from '@cristian-israel/ilumea_ui'
 import { useEffect, useRef, useState } from 'react'
 
 import { runBootScenario, setBootScenario } from '../mocks/boot-session'

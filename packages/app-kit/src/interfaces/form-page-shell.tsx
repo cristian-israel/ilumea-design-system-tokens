@@ -1,4 +1,4 @@
-import { Button, iconClassName } from '@ilumea/ui'
+import { Button, iconClassName } from '@cristian-israel/ilumea_ui'
 import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'

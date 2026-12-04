@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Kbd } from '@ilumea/ui'
+import { Kbd } from '@cristian-israel/ilumea_ui'
 
 const meta = {
   title: 'UI/Kbd',

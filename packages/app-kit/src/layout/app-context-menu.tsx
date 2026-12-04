@@ -6,7 +6,7 @@ import {
   ContextMenuTrigger,
   iconClassName,
   toast,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 import { ArrowLeft, ArrowRight, Copy, ExternalLink, Link2, PanelLeft } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 

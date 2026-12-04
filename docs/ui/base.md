@@ -1,4 +1,4 @@
-# Componentes base (`@ilumea/ui`)
+# Componentes base (`@cristian-israel/ilumea_ui`)
 
 Peças tipadas exportadas pelo `packages/ui/src/index.ts`. Variantes e estados: Storybook `UI/*` (toolbar Tema light/dark).
 
@@ -37,12 +37,12 @@ Lista controlada de `string[]` ou `number[]` (`chips` | `list`). Reorder opciona
 
 ## Barra flutuante (`FloatingBar` + `FloatingSegmentedControl`)
 
-`FloatingBar` usa `sticky bottom-4` + `mt-auto pt-4` relativo ao container rolável (`PageContainer` em `@ilumea/app-kit` usa `flex min-h-full flex-col`), ficando centralizada na área de conteúdo (com sidebar aberta ou recolhida), ancorada na base em páginas curtas e sem cobrir o fim da rolagem em páginas longas. `FloatingSegmentedControl` reutiliza `ToggleGroup` e `Badge` com navegação por teclado e `aria-label` obrigatório.
+`FloatingBar` usa `sticky bottom-4` + `mt-auto pt-4` relativo ao container rolável (`PageContainer` em `@cristian-israel/ilumea_app_kit` usa `flex min-h-full flex-col`), ficando centralizada na área de conteúdo (com sidebar aberta ou recolhida), ancorada na base em páginas curtas e sem cobrir o fim da rolagem em páginas longas. `FloatingSegmentedControl` reutiliza `ToggleGroup` e `Badge` com navegação por teclado e `aria-label` obrigatório.
 
 ## Tema e transição (`usePreferencesStore`)
 
 A troca entre tema claro e escuro (`setPreferences({ mode }, { transitionOrigin })`) usa a **View Transitions API** para revelar o novo tema em círculo a partir do botão clicado nos dois sentidos (`1000ms`, `cubic-bezier(0.4, 0, 0.2, 1)`). Se `transitionOrigin` não for passado, a origem é inferida de `document.activeElement` (com fallback para o centro da viewport). Sem suporte à API, com `prefers-reduced-motion: reduce` ou quando o tema resolvido não muda, a troca é direta.
 
-Para evitar piscar antes da primeira pintura, o store lê `localStorage` e aplica `.dark` na inicialização, e o pacote exporta `THEME_INIT_SCRIPT` (usando `PREFERENCES_STORAGE_KEY`) para ser inserido como `<script>` bloqueante no `<head>` do `index.html` dos apps. Ao sobrescrever tokens só do tema claro em um app (ex.: `--sidebar` e `--sidebar-border`), use `:root:not(.dark)` para não vencer `.dark` do `@ilumea/tokens` na cascata.
+Para evitar piscar antes da primeira pintura, o store lê `localStorage` e aplica `.dark` na inicialização, e o pacote exporta `THEME_INIT_SCRIPT` (usando `PREFERENCES_STORAGE_KEY`) para ser inserido como `<script>` bloqueante no `<head>` do `index.html` dos apps. Ao sobrescrever tokens só do tema claro em um app (ex.: `--sidebar` e `--sidebar-border`), use `:root:not(.dark)` para não vencer `.dark` do `@cristian-israel/ilumea_tokens` na cascata.
 
 Primary de marca e sidebar tingida: [tokens/superficies-e-tema.md](../tokens/superficies-e-tema.md). Playground **Design** tem switch de paleta natural (sem marca).

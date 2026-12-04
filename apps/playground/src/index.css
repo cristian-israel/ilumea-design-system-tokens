@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@ilumea/tokens/tailwind";
+@import "@cristian-israel/ilumea_tokens/tailwind";
 @import "@fontsource/public-sans/latin-400.css";
 @import "@fontsource/public-sans/latin-500.css";
 @import "@fontsource/public-sans/latin-600.css";
@@ -54,7 +54,7 @@
   --ring: var(--brand-steel);
   --brand: var(--brand-deep);
   --brand-foreground: var(--brand-wash);
-  /* Sidebar dark: mantém fundo/borda neutros de @ilumea/tokens (próximos de --card) e destaca só estados ativos com a marca. */
+  /* Sidebar dark: mantém fundo/borda neutros de @cristian-israel/ilumea_tokens (próximos de --card) e destaca só estados ativos com a marca. */
   --sidebar-foreground: var(--brand-mist);
   --sidebar-primary: color-mix(in srgb, var(--brand-deep) 60%, var(--brand-teal));
   --sidebar-primary-foreground: var(--brand-wash);
@@ -74,7 +74,7 @@
 }
 
 /*
- * Paleta natural: desliga a marca do playground e volta aos cinzas de @ilumea/tokens
+ * Paleta natural: desliga a marca do playground e volta aos cinzas de @cristian-israel/ilumea_tokens
  * (como se o host não tivesse definido primary).
  */
 html.natural-palette {

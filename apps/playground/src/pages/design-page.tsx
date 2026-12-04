@@ -1,4 +1,4 @@
-import { Button, Card, CardContent, CardHeader, CardTitle, Label, Switch } from '@ilumea/ui'
+import { Button, Card, CardContent, CardHeader, CardTitle, Label, Switch } from '@cristian-israel/ilumea_ui'
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router'
 
@@ -50,7 +50,7 @@ export function DesignPage() {
         <CardContent className="grid gap-3">
           <p className="text-body text-muted-foreground">
             Por padrão o playground aplica a marca (deep/steel). Desligue para ver só os neutros de{' '}
-            <code className="text-caption">@ilumea/tokens</code> — como um host sem{' '}
+            <code className="text-caption">@cristian-israel/ilumea_tokens</code> — como um host sem{' '}
             <code className="text-caption">theme.css</code>.
           </p>
           <div className="flex items-center gap-3">

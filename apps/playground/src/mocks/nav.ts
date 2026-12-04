@@ -1,4 +1,4 @@
-import type { NavGroup } from '@ilumea/app-kit'
+import type { NavGroup } from '@cristian-israel/ilumea_app_kit'
 import {
   Activity,
   Building2,

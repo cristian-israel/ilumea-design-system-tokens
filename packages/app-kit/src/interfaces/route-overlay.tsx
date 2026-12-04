@@ -2,7 +2,7 @@ import {
   useUIStore,
   type OverlaySize,
   type SheetSize,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 import { useEffect, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 

@@ -1,4 +1,4 @@
-import { DataTable } from '@ilumea/app-kit'
+import { DataTable } from '@cristian-israel/ilumea_app_kit'
 
 import { clienteColumns } from '../../mocks/cliente-columns'
 import type { Cliente } from '../../mocks/clientes'

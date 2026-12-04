@@ -1,5 +1,5 @@
-import { DataTable, setLastUpdate, type ToolbarDependency } from '@ilumea/app-kit'
-import { toast } from '@ilumea/ui'
+import { DataTable, setLastUpdate, type ToolbarDependency } from '@cristian-israel/ilumea_app_kit'
+import { toast } from '@cristian-israel/ilumea_ui'
 import { Archive } from 'lucide-react'
 import { useState } from 'react'
 

@@ -11,9 +11,9 @@
 
 | Pacote | Papel | Situação |
 | --- | --- | --- |
-| `@ilumea/tokens` | CSS vars + Tailwind theme | Estável (Public Sans, escala tipográfica, status, controls, `surface-inset`, escada clara). Storybook Foundation + [tokens/superficies-e-tema.md](./tokens/superficies-e-tema.md). |
-| `@ilumea/ui` | Primitivos shadcn/Radix + overlay manager + preferências | Catálogo amplo; Storybook cobre só um pedaço (Button, Input, Card, Badge, Toast, Select, ArrayInput). |
-| `@ilumea/app-kit` | Shell, DataTable, form draft, actions, permissões, atalhos, FileViewer, status | Contratos maduros; playground cobre shell/tabela/form/overlays; Storybook **não** documenta app-kit (de propósito). |
+| `@cristian-israel/ilumea_tokens` | CSS vars + Tailwind theme | Estável (Public Sans, escala tipográfica, status, controls, `surface-inset`, escada clara). Storybook Foundation + [tokens/superficies-e-tema.md](./tokens/superficies-e-tema.md). |
+| `@cristian-israel/ilumea_ui` | Primitivos shadcn/Radix + overlay manager + preferências | Catálogo amplo; Storybook cobre só um pedaço (Button, Input, Card, Badge, Toast, Select, ArrayInput). |
+| `@cristian-israel/ilumea_app_kit` | Shell, DataTable, form draft, actions, permissões, atalhos, FileViewer, status | Contratos maduros; playground cobre shell/tabela/form/overlays; Storybook **não** documenta app-kit (de propósito). |
 
 **Regra de camada (inalterada):** negócio, fetch e socket ficam no host. Pacote não busca dado.
 
@@ -23,7 +23,7 @@
 
 Legenda: **D** = doc/contrato · **S** = Storybook · **P** = playground · **C** = consumidor conhecido (giga / lab)
 
-### 2.1 `@ilumea/ui` — bem coberto (D+P, S parcial)
+### 2.1 `@cristian-israel/ilumea_ui` — bem coberto (D+P, S parcial)
 
 | Área | Exports | D | S | P |
 | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Legenda: **D** = doc/contrato · **S** = Storybook · **P** = playground · **C*
 | Layout leve | Card*, Tabs*, Table*, FloatingBar*, Resizable* | parcial | parcial | sim |
 | Preferências | `usePreferencesStore`, theme transition | sim | — | sim |
 
-### 2.2 `@ilumea/ui` — órfãos / ausentes
+### 2.2 `@cristian-israel/ilumea_ui` — órfãos / ausentes
 
 | Item | Situação |
 | --- | --- |
@@ -50,7 +50,7 @@ Legenda: **D** = doc/contrato · **S** = Storybook · **P** = playground · **C*
 | Upload / Dropzone | **Ausente** |
 | AlertDialog export | Existe arquivo interno; API pública = `showAlert` no store |
 
-### 2.3 `@ilumea/app-kit` — coberto no playground
+### 2.3 `@cristian-israel/ilumea_app_kit` — coberto no playground
 
 | Área | Exports | Doc | Playground |
 | --- | --- | --- | --- |
@@ -157,13 +157,13 @@ Só padrões de interação. Sem portar chrome, Antd, cores ou domínio de ticke
 
 ## 6. Charts — decisão de onda 1
 
-**Escolha fechada para o DS:** [Recharts](https://recharts.org/) atrás de um wrapper fino em `@ilumea/ui` (tema via tokens CSS; sem cor solta).
+**Escolha fechada para o DS:** [Recharts](https://recharts.org/) atrás de um wrapper fino em `@cristian-israel/ilumea_ui` (tema via tokens CSS; sem cor solta).
 
 Motivos: JSX/React idiomático, light/dark via CSS variables, já familiar em stacks shadcn, suficiente para dashboards Operate sem virar motor de BI.
 
 Fora de escopo do wrapper: queries, agregação, export PDF — host.
 
-Se na implementação a dependência pesar demais no bundle do `ui`, mover o wrapper para `@ilumea/app-kit` e manter `ui` sem charts; registrar a mudança neste doc.
+Se na implementação a dependência pesar demais no bundle do `ui`, mover o wrapper para `@cristian-israel/ilumea_app_kit` e manter `ui` sem charts; registrar a mudança neste doc.
 
 ---
 

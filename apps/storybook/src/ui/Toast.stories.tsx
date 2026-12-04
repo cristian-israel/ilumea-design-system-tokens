@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Button, toast, Toaster } from '@ilumea/ui'
+import { Button, toast, Toaster } from '@cristian-israel/ilumea_ui'
 
 function ToastDemo() {
   return (

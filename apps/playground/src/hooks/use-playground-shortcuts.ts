@@ -1,5 +1,5 @@
-import { useRegisterShortcuts, type Shortcut } from '@ilumea/app-kit'
-import { toast } from '@ilumea/ui'
+import { useRegisterShortcuts, type Shortcut } from '@cristian-israel/ilumea_app_kit'
+import { toast } from '@cristian-israel/ilumea_ui'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 

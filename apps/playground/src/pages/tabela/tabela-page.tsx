@@ -1,4 +1,4 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@ilumea/ui'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@cristian-israel/ilumea_ui'
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 

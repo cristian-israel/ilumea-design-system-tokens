@@ -1,4 +1,4 @@
-import { Stepper } from '@ilumea/app-kit'
+import { Stepper } from '@cristian-israel/ilumea_app_kit'
 import { useState } from 'react'
 import {
   ArrayInput,
@@ -18,7 +18,7 @@ import {
   Slider,
   Switch,
   Textarea,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 
 import { ComponentSection } from './section'
 

@@ -1,4 +1,4 @@
-import { Button, useUIStore } from '@ilumea/ui'
+import { Button, useUIStore } from '@cristian-israel/ilumea_ui'
 
 import { ComponentSection } from './section'
 

@@ -1,4 +1,4 @@
-import { Badge } from '@ilumea/ui'
+import { Badge } from '@cristian-israel/ilumea_ui'
 
 import { CollapsibleArray } from './collapsible-array'
 import { CollapsibleText } from './collapsible-text'

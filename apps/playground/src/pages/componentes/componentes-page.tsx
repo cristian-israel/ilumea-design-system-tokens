@@ -1,4 +1,4 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@ilumea/ui'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@cristian-israel/ilumea_ui'
 
 import { BaseSections } from './base-sections'
 import { FeedbackSections } from './feedback-sections'
@@ -11,7 +11,7 @@ export function ComponentesPage() {
       <div>
         <h1 className="font-heading text-title font-medium">Componentes</h1>
         <p className="text-body text-muted-foreground">
-          Galeria das peças de `@ilumea/ui` e dos managers do app-kit.
+          Galeria das peças de `@cristian-israel/ilumea_ui` e dos managers do app-kit.
         </p>
       </div>
 

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Button } from '@ilumea/ui'
+import { Button } from '@cristian-israel/ilumea_ui'
 
 const meta = {
   title: 'UI/Button',

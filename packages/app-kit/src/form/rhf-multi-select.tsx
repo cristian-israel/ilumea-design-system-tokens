@@ -1,4 +1,4 @@
-import { MultiSelect, type MultiSelectOption } from '@ilumea/ui'
+import { MultiSelect, type MultiSelectOption } from '@cristian-israel/ilumea_ui'
 import type { Control, FieldPath, FieldValues } from 'react-hook-form'
 
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from './form-field'

@@ -9,7 +9,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 import type { Column } from '@tanstack/react-table'
 
 import type { ColumnConfig, ColumnFilterOption, ColumnFilterValue } from './types'

@@ -1,4 +1,4 @@
-# @ilumea/tokens
+# @cristian-israel/ilumea_tokens
 
 ## 0.1.0
 

@@ -1,4 +1,4 @@
-# @ilumea/app-kit
+# @cristian-israel/ilumea_app_kit
 
 ## 0.1.0
 

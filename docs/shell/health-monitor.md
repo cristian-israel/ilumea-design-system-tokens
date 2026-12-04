@@ -1,12 +1,12 @@
 # SystemHealthPanel (Diagnóstico de APIs e Sockets)
 
-> Componente pronto do `@ilumea/app-kit` para inspecionar a saúde de múltiplas APIs e múltiplos Sockets configurados pelo projeto consumidor.
+> Componente pronto do `@cristian-israel/ilumea_app_kit` para inspecionar a saúde de múltiplas APIs e múltiplos Sockets configurados pelo projeto consumidor.
 
 ---
 
 ## 1. Princípio
 
-Assim como `AppShell`, `DataTable` e `PreferencesPanel`, o `@ilumea/app-kit` **não importa `fetch` nem `socket.io-client`**, e **não fixa rotas nem nomes de eventos**. Ele entrega a interface padronizada (tabs `API` e `Socket`, cards de status, latência em `ms`, última verificação, erros, detalhes e ações de reteste) e recebe os clients e suas funções `check()` configurados pelo projeto.
+Assim como `AppShell`, `DataTable` e `PreferencesPanel`, o `@cristian-israel/ilumea_app_kit` **não importa `fetch` nem `socket.io-client`**, e **não fixa rotas nem nomes de eventos**. Ele entrega a interface padronizada (tabs `API` e `Socket`, cards de status, latência em `ms`, última verificação, erros, detalhes e ações de reteste) e recebe os clients e suas funções `check()` configurados pelo projeto.
 
 ---
 
@@ -23,7 +23,7 @@ Assim como `AppShell`, `DataTable` e `PreferencesPanel`, o `@ilumea/app-kit` **n
 
 ---
 
-## 3. Contrato TypeScript (`@ilumea/app-kit`)
+## 3. Contrato TypeScript (`@cristian-israel/ilumea_app_kit`)
 
 ```ts
 export type HealthStatus = 'idle' | 'checking' | 'online' | 'offline' | 'error'

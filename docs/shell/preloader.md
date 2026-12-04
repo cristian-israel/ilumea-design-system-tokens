@@ -1,4 +1,4 @@
-# Preloader global (`@ilumea/app-kit`)
+# Preloader global (`@cristian-israel/ilumea_app_kit`)
 
 Overlay de inicialização controlado pela aplicação, sem acoplamento a router ou regra de negócio.
 

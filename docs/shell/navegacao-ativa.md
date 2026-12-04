@@ -14,7 +14,7 @@ Assim, no mesmo nível:
 
 Pai com `children` continua destacado via `itemOrChildActive` quando algum filho está ativo.
 
-Helpers: `collectNavHrefs`, exportados de `@ilumea/app-kit`.
+Helpers: `collectNavHrefs`, exportados de `@cristian-israel/ilumea_app_kit`.
 
 ## Visual da rota ativa
 

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Button, Card, CardContent, CardHeader, CardTitle } from '@ilumea/ui'
+import { Button, Card, CardContent, CardHeader, CardTitle } from '@cristian-israel/ilumea_ui'
 
 const meta = {
   title: 'UI/Card',

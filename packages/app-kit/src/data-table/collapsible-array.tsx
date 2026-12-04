@@ -1,4 +1,4 @@
-import { Badge, HoverCard, HoverCardContent, HoverCardTrigger } from '@ilumea/ui'
+import { Badge, HoverCard, HoverCardContent, HoverCardTrigger } from '@cristian-israel/ilumea_ui'
 import { useMemo } from 'react'
 
 /** Limite de caracteres do preview na célula (item que estouraria fica de fora). */

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Timeline } from '@ilumea/ui'
+import { Timeline } from '@cristian-israel/ilumea_ui'
 
 const meta = {
   title: 'UI/Timeline',

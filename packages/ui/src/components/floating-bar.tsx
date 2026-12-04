@@ -74,7 +74,7 @@ export type FloatingSegmentedControlProps<T extends string = string> = {
 
 /**
  * Controle segmentado controlado por `value`/`onValueChange`, pensado para compor
- * dentro da `FloatingBar` (reaproveita `ToggleGroup` e `Badge` do `@ilumea/ui`).
+ * dentro da `FloatingBar` (reaproveita `ToggleGroup` e `Badge` do `@cristian-israel/ilumea_ui`).
  */
 export function FloatingSegmentedControl<T extends string = string>({
   options,

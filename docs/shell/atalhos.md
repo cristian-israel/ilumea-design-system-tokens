@@ -1,6 +1,6 @@
 # Atalhos e paleta
 
-Contrato §10.4 do plano. Implementação em `@ilumea/app-kit`.
+Contrato §10.4 do plano. Implementação em `@cristian-israel/ilumea_app_kit`.
 
 Rota ativa na sidebar: `docs/shell/navegacao-ativa.md`.
 

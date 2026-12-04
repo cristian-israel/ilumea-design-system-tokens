@@ -1,11 +1,11 @@
 # Stepper
 
-Casca multi-etapa Operate em `@ilumea/app-kit`. Sem domínio: o host valida, busca dados e renderiza o corpo de cada passo.
+Casca multi-etapa Operate em `@cristian-israel/ilumea_app_kit`. Sem domínio: o host valida, busca dados e renderiza o corpo de cada passo.
 
 ## API
 
 ```tsx
-import { Stepper } from '@ilumea/app-kit'
+import { Stepper } from '@cristian-israel/ilumea_app_kit'
 
 <Stepper
   steps={[

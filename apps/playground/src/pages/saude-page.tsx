@@ -2,7 +2,7 @@ import {
   SystemHealthPanel,
   type ApiHealthClient,
   type SocketHealthClient,
-} from '@ilumea/app-kit'
+} from '@cristian-israel/ilumea_app_kit'
 import { useMemo } from 'react'
 
 function wait(ms: number) {

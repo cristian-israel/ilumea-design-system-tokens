@@ -1,4 +1,4 @@
-import { Button, Dialog, DialogContent, DialogTitle } from '@ilumea/ui'
+import { Button, Dialog, DialogContent, DialogTitle } from '@cristian-israel/ilumea_ui'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useEffect } from 'react'
 

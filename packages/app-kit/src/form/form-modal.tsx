@@ -1,4 +1,4 @@
-import { DialogFooter, useUIStore, type OverlaySize } from '@ilumea/ui'
+import { DialogFooter, useUIStore, type OverlaySize } from '@cristian-israel/ilumea_ui'
 import type { ReactNode } from 'react'
 
 import { FormActions, type FormActionsProps } from './form-actions'

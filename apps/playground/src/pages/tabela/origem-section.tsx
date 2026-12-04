@@ -1,5 +1,5 @@
-import { DataTable, setLastUpdate, type OrigemDado } from '@ilumea/app-kit'
-import { Button } from '@ilumea/ui'
+import { DataTable, setLastUpdate, type OrigemDado } from '@cristian-israel/ilumea_app_kit'
+import { Button } from '@cristian-israel/ilumea_ui'
 import { useState } from 'react'
 
 import { clienteColumns } from '../../mocks/cliente-columns'

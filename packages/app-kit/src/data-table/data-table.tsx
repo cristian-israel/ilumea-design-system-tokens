@@ -48,7 +48,7 @@ import {
   useDebouncedValue,
   usePreferencesStore,
   type TableDensity,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 import {
   ArrowDown,
   ArrowUp,

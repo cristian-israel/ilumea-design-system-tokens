@@ -1,4 +1,4 @@
-import { useUIStore } from '@ilumea/ui'
+import { useUIStore } from '@cristian-israel/ilumea_ui'
 import { useCallback, useMemo } from 'react'
 
 export type ConfirmOptions = {

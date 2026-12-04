@@ -1,4 +1,4 @@
-# DataTable (`@ilumea/app-kit`)
+# DataTable (`@cristian-israel/ilumea_app_kit`)
 
 Tipos: `packages/app-kit/src/data-table/types.ts` (`DataTableProps`, `ColumnConfig`, `DataTableQueryState`, …).  
 Config agente: `packages/app-kit/src/data-table/.config.md`.

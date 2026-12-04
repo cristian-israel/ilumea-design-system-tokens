@@ -1,4 +1,4 @@
-import { Textarea } from '@ilumea/ui'
+import { Textarea } from '@cristian-israel/ilumea_ui'
 import type { Control, FieldPath, FieldValues } from 'react-hook-form'
 
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from './form-field'

@@ -22,7 +22,7 @@ Demo: playground **Sistema → Design → Superfícies**; Storybook **Foundation
 
 ## Primary opcional (`theme.css`)
 
-Sem marca, os tokens já definem primary neutra (cinzas). Com marca, o host importa `@ilumea/tokens/theme` (ou o `theme.css` do projeto) **depois** dos tokens.
+Sem marca, os tokens já definem primary neutra (cinzas). Com marca, o host importa `@cristian-israel/ilumea_tokens/theme` (ou o `theme.css` do projeto) **depois** dos tokens.
 
 O exemplo em `packages/tokens/src/theme.css` define:
 
@@ -35,9 +35,9 @@ Nunca primary verde ou vermelha (confundem com status).
 Ordem no `index.css` do app:
 
 ```css
-@import "@ilumea/tokens/tailwind";
+@import "@cristian-israel/ilumea_tokens/tailwind";
 /* opcional: */
-@import "@ilumea/tokens/theme"; /* ou theme do projeto */
+@import "@cristian-israel/ilumea_tokens/theme"; /* ou theme do projeto */
 ```
 
 Overrides só do claro: `:root:not(.dark) { … }` para não vencer `.dark` dos tokens.

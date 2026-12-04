@@ -14,7 +14,7 @@ import {
   RHFSwitch,
   useActionDialog,
   useFormWithDraft,
-} from '@ilumea/app-kit'
+} from '@cristian-israel/ilumea_app_kit'
 import {
   Button,
   Drawer,
@@ -35,7 +35,7 @@ import {
   TabsList,
   TabsTrigger,
   toast,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { Controller } from 'react-hook-form'

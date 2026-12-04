@@ -415,7 +415,7 @@ Leve tom frio pra não ficar sem vida. Ajustar vendo na tela.
 
 Ordem de importação no `index.css` de cada web: **tokens do design system primeiro, `theme.css` do projeto depois**.
 
-> **Tailwind:** v4 via `@theme` em `@ilumea/tokens/tailwind`.
+> **Tailwind:** v4 via `@theme` em `@cristian-israel/ilumea_tokens/tailwind`.
 
 ---
 
@@ -788,7 +788,7 @@ Dados, requisições e socket ficam no código do projeto, e os componentes só 
 
 ### Fase 0: Preparação (meio dia)
 - [x] Repositório do design system (já criado)
-- [x] Decidir nome do pacote (`@ilumea/tokens`, `@ilumea/ui`, `@ilumea/app-kit`) — organização no registry privado ainda aberta (§19)
+- [x] Decidir nome do pacote (`@cristian-israel/ilumea_tokens`, `@cristian-israel/ilumea_ui`, `@cristian-israel/ilumea_app_kit`) — organização no registry privado ainda aberta (§19)
 - [x] Configurar monorepo interno (pnpm workspaces): `packages/tokens`, `packages/ui`, `packages/app-kit`, `apps/storybook`, `apps/playground`
 - [x] Marcar `apps/*` com `"private": true` e definir `files` em cada pacote
 - [x] Criar `.cursor/rules/identidade.mdc` (seção 15)

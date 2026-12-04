@@ -9,8 +9,8 @@ import {
   ResourceRoutes,
   setLastUpdate,
   RouteOverlayGate,
-} from '@ilumea/app-kit'
-import { Button, iconClassName, Input, Label, toast } from '@ilumea/ui'
+} from '@cristian-israel/ilumea_app_kit'
+import { Button, iconClassName, Input, Label, toast } from '@cristian-israel/ilumea_ui'
 import { FilePlus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'

@@ -1,5 +1,5 @@
-import { closeFormModal, FormModalLayout, openFormModal } from '@ilumea/app-kit'
-import { Input, Label, toast } from '@ilumea/ui'
+import { closeFormModal, FormModalLayout, openFormModal } from '@cristian-israel/ilumea_app_kit'
+import { Input, Label, toast } from '@cristian-israel/ilumea_ui'
 import { useState } from 'react'
 
 function sleep(ms: number) {

@@ -1,6 +1,6 @@
 # Interfaces: rotas, overlays e cascas
 
-Contrato da camada de telas no `@ilumea/app-kit`. Sem domínio, API ou socket.
+Contrato da camada de telas no `@cristian-israel/ilumea_app_kit`. Sem domínio, API ou socket.
 
 Dialecto de path (giga-tools): `novo`, `:id/editar`, `:id`.  
 Deep link de create/edit em modal: padrão CRM encapsulado em `RouteOverlayGate`.
@@ -30,7 +30,7 @@ Folha no host: `path="clientes/*"` para a tela aninhar sub-rotas. Create/edit **
 
 ### Overlays
 
-- `@ilumea/ui`: `useUIStore.openModal` / `closeModal` (+ sheet/drawer/alert).
+- `@cristian-israel/ilumea_ui`: `useUIStore.openModal` / `closeModal` (+ sheet/drawer/alert).
 - `openFormModal` / `closeFormModal` — helper fino no app-kit.
 - `RouteOverlayGate` — no mount abre `modal` / `sheet` / `drawer`; no dismiss `navigate(listPath, { replace: true })`; no unmount fecha overlay órfão (close adiado um tick — evita reabrir no remount do React Strict Mode). `content` pode ser `(close) => <Form… onClose={close} />` (estado do form **dentro** do content). Drawer = sobe de baixo (mobile / campo). `openModal` / `openSheet` / `openDrawer` com o mesmo `id` são no-op.
 

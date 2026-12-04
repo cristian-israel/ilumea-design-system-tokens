@@ -1,4 +1,4 @@
-import { Label, RadioGroup, RadioGroupItem } from '@ilumea/ui'
+import { Label, RadioGroup, RadioGroupItem } from '@cristian-israel/ilumea_ui'
 import type { Control, FieldPath, FieldValues } from 'react-hook-form'
 
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from './form-field'

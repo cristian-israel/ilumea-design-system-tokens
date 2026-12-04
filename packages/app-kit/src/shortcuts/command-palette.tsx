@@ -7,7 +7,7 @@ import {
   CommandItem,
   CommandList,
   CommandShortcut,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 import { useMemo } from 'react'
 
 import { formatShortcutKeys } from './parse-keys'

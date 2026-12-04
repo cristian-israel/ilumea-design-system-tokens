@@ -1,5 +1,5 @@
-import { AppShell, getPermissionForPath, PageContainer, RequirePermission } from '@ilumea/app-kit'
-import { toast } from '@ilumea/ui'
+import { AppShell, getPermissionForPath, PageContainer, RequirePermission } from '@cristian-israel/ilumea_app_kit'
+import { toast } from '@cristian-israel/ilumea_ui'
 import { useMemo, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 

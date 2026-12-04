@@ -1,4 +1,4 @@
-import type { PreloaderController } from '@ilumea/app-kit'
+import type { PreloaderController } from '@cristian-israel/ilumea_app_kit'
 
 export type BootScenario = 'authenticated' | 'unauthenticated' | 'timeout'
 

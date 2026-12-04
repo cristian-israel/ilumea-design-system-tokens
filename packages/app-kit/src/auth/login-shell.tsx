@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ilumea/ui'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@cristian-israel/ilumea_ui'
 import type { ReactNode } from 'react'
 
 export type LoginLegalLink = {

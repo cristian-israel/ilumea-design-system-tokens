@@ -1,4 +1,4 @@
-import { Button, type ButtonProps } from '@ilumea/ui'
+import { Button, type ButtonProps } from '@cristian-israel/ilumea_ui'
 import { Link, type To } from 'react-router'
 
 export type AppNavButtonProps = Omit<ButtonProps, 'asChild'> & {

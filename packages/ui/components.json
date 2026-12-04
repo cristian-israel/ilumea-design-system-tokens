@@ -9,9 +9,9 @@
     "cssVariables": true
   },
   "aliases": {
-    "components": "@ilumea/ui",
-    "utils": "@ilumea/ui",
-    "ui": "@ilumea/ui"
+    "components": "@cristian-israel/ilumea_ui",
+    "utils": "@cristian-israel/ilumea_ui",
+    "ui": "@cristian-israel/ilumea_ui"
   },
   "iconLibrary": "lucide",
   "registries": {}

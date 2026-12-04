@@ -1,6 +1,6 @@
 # Menu de contexto (botão direito)
 
-O `@ilumea/app-kit` substitui o menu padrão do navegador por menus contextuais construídos sobre `ContextMenu` (`@ilumea/ui`).
+O `@cristian-israel/ilumea_app_kit` substitui o menu padrão do navegador por menus contextuais construídos sobre `ContextMenu` (`@cristian-israel/ilumea_ui`).
 
 **Só desktop (ponteiro fino + hover).** Em touch/mobile o menu não monta — long-press não abre Voltar/Avançar nem o menu da linha; no celular as ações da tabela ficam no dropdown `_acoes`.
 

@@ -10,8 +10,8 @@
     "types": ["vite/client"],
     "baseUrl": ".",
     "paths": {
-      "@ilumea/ui": ["../../packages/ui/src/index.ts"],
-      "@ilumea/app-kit": ["../../packages/app-kit/src/index.ts"]
+      "@cristian-israel/ilumea_ui": ["../../packages/ui/src/index.ts"],
+      "@cristian-israel/ilumea_app_kit": ["../../packages/app-kit/src/index.ts"]
     }
   },
   "include": ["src"]

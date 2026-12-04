@@ -1,4 +1,4 @@
-import { Button } from '@ilumea/ui'
+import { Button } from '@cristian-israel/ilumea_ui'
 import { GripVertical, Plus, Trash2 } from 'lucide-react'
 import { useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import {

@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      '@ilumea/ui': fileURLToPath(new URL('../../packages/ui/src/index.ts', import.meta.url)),
+      '@cristian-israel/ilumea_ui': fileURLToPath(new URL('../../packages/ui/src/index.ts', import.meta.url)),
     },
   },
 })

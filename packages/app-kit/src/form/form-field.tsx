@@ -1,4 +1,4 @@
-import { Label } from '@ilumea/ui'
+import { Label } from '@cristian-israel/ilumea_ui'
 import { Slot } from 'radix-ui'
 import {
   createContext,

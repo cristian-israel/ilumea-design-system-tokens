@@ -1,6 +1,6 @@
 # Select / MultiSelect
 
-Em `@ilumea/ui` há duas camadas:
+Em `@cristian-israel/ilumea_ui` há duas camadas:
 
 | Peça | Uso |
 | --- | --- |

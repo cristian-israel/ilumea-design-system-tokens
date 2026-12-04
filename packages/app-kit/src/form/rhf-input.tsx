@@ -1,4 +1,4 @@
-import { Input } from '@ilumea/ui'
+import { Input } from '@cristian-israel/ilumea_ui'
 import type { ComponentProps } from 'react'
 import type { Control, FieldPath, FieldValues } from 'react-hook-form'
 

@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@ilumea/ui'
+import { Card, CardContent, CardHeader, CardTitle } from '@cristian-israel/ilumea_ui'
 
 export function HomePage() {
   return (

@@ -3,7 +3,7 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 import { useMemo, useState, type CSSProperties } from 'react'
 
 import { cn } from '../lib/cn'

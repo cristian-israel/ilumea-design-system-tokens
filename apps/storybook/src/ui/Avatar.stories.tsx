@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Avatar, AvatarFallback, AvatarImage } from '@ilumea/ui'
+import { Avatar, AvatarFallback, AvatarImage } from '@cristian-israel/ilumea_ui'
 
 const meta = {
   title: 'UI/Avatar',

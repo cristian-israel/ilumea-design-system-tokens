@@ -10,9 +10,9 @@
   "dependencies": {
     "@fontsource/public-sans": "^5.2.6",
     "@hookform/resolvers": "^7.0.10",
-    "@ilumea/app-kit": "workspace:*",
-    "@ilumea/tokens": "workspace:*",
-    "@ilumea/ui": "workspace:*",
+    "@cristian-israel/ilumea_app_kit": "workspace:*",
+    "@cristian-israel/ilumea_tokens": "workspace:*",
+    "@cristian-israel/ilumea_ui": "workspace:*",
     "lucide-react": "^0.544.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

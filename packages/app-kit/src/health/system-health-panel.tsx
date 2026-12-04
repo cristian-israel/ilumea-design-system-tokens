@@ -10,7 +10,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 import { Activity, RefreshCw, Server, Wifi } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 

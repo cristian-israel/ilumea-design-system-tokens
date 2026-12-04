@@ -1,6 +1,6 @@
 # Caixa de entrada vs notificações
 
-Contrato do topbar no `@ilumea/app-kit`. A shell **não** busca dado nem abre socket: recebe `inbox` e `notifications` por props.
+Contrato do topbar no `@cristian-israel/ilumea_app_kit`. A shell **não** busca dado nem abre socket: recebe `inbox` e `notifications` por props.
 
 UI atual:
 

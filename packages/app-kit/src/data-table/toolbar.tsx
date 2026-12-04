@@ -10,7 +10,7 @@ import {
   TooltipContent,
   TooltipTrigger,
   useUIStore,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 import { Download, Info, Link2, Plus, RefreshCw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'

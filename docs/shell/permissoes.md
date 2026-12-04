@@ -1,4 +1,4 @@
-# Permissões (`@ilumea/app-kit`)
+# Permissões (`@cristian-israel/ilumea_app_kit`)
 
 Controle de visibilidade e acesso em 4 camadas, sem acoplar formato de JWT/roles nem biblioteca de rotas.
 

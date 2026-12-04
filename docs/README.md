@@ -1,6 +1,6 @@
 # Contratos Ilumea
 
-Mapa do que é tipado e documentado. Pacotes: `@ilumea/tokens`, `@ilumea/ui`, `@ilumea/app-kit`.
+Mapa do que é tipado e documentado. Pacotes: `@cristian-israel/ilumea_tokens`, `@cristian-israel/ilumea_ui`, `@cristian-israel/ilumea_app_kit`.
 
 Regra contínua do agente: [`.cursor/rules/identidade.mdc`](../.cursor/rules/identidade.mdc).  
 Configs locais (ler antes de editar a área): `packages/*/src/**/.config.md`.
@@ -10,11 +10,11 @@ Configs locais (ler antes de editar a área): `packages/*/src/**/.config.md`.
 | Uso | Tipos (entrada) | Doc | Config agente |
 |---|---|---|---|
 | Tokens / superfícies / theme | CSS + `@theme` | [DESIGN.md](../DESIGN.md), [tokens/superficies-e-tema.md](./tokens/superficies-e-tema.md), Storybook Foundation | identidade |
-| Button, Badge, Input, ArrayInput, FloatingBar… | `ButtonProps`, `ArrayInputProps`, … em `@ilumea/ui` | [ui/base.md](./ui/base.md), Storybook `UI/*` | identidade |
+| Button, Badge, Input, ArrayInput, FloatingBar… | `ButtonProps`, `ArrayInputProps`, … em `@cristian-israel/ilumea_ui` | [ui/base.md](./ui/base.md), Storybook `UI/*` | identidade |
 | Select / Multi / debounce | `SingleSelectProps`, `MultiSelectProps` | [ui/select.md](./ui/select.md), [ui/busca-debounce.md](./ui/busca-debounce.md) | — |
 | Switch vs Checkbox | — | [ui/switch.md](./ui/switch.md) | — |
 | Overlays (modal/sheet/drawer/alert) | `ModalConfig`, `SheetConfig`, `DrawerConfig`, `AlertConfig` | [feedback/overlays.md](./feedback/overlays.md) | [overlay](../.cursor/rules/overlay.mdc) |
-| Preferências / tema claro-escuro | `Preferences`, `THEME_INIT_SCRIPT` em `@ilumea/ui` | [ui/base.md](./ui/base.md#tema-e-transição-usepreferencesstore), Preferências no playground | — |
+| Preferências / tema claro-escuro | `Preferences`, `THEME_INIT_SCRIPT` em `@cristian-israel/ilumea_ui` | [ui/base.md](./ui/base.md#tema-e-transição-usepreferencesstore), Preferências no playground | — |
 | Diagnóstico (API / Socket) | `SystemHealthPanelProps`, `ApiHealthClient`, `SocketHealthClient` | [shell/health-monitor.md](./shell/health-monitor.md) | — |
 | DataTable | `DataTableProps`, `ColumnConfig`, … | [data-table/contrato.md](./data-table/contrato.md) | [data-table](../.cursor/rules/data-table.mdc) |
 | Formulário / draft / RHF / listas | `UseFormWithDraftOptions`, `RHFFieldArrayProps`, … | [form/contrato.md](./form/contrato.md) | [form](../.cursor/rules/form.mdc) |

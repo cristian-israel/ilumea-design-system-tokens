@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Avatar, AvatarFallback, Item, ItemGroup } from '@ilumea/ui'
+import { Avatar, AvatarFallback, Item, ItemGroup } from '@cristian-israel/ilumea_ui'
 import { Inbox } from 'lucide-react'
 
 const meta = {

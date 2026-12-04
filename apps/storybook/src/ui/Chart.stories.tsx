@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Chart } from '@ilumea/ui'
+import { Chart } from '@cristian-israel/ilumea_ui'
 
 const data = [
   { mes: 'Jan', tickets: 12, resolvidos: 9 },

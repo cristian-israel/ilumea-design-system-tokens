@@ -1,4 +1,4 @@
-import { Button } from '@ilumea/ui'
+import { Button } from '@cristian-israel/ilumea_ui'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/cn'

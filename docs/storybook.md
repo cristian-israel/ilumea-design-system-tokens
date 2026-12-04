@@ -1,6 +1,6 @@
 # Storybook
 
-App: `apps/storybook`. Peças isoladas de `@ilumea/ui` (não shell/DataTable — isso fica no playground).
+App: `apps/storybook`. Peças isoladas de `@cristian-israel/ilumea_ui` (não shell/DataTable — isso fica no playground).
 
 ## Comandos
 

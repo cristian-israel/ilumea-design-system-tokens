@@ -1,4 +1,4 @@
-import type { ColumnFilterValue, DataTableQueryState } from '@ilumea/app-kit'
+import type { ColumnFilterValue, DataTableQueryState } from '@cristian-israel/ilumea_app_kit'
 
 import { type Cliente, clientes } from './clientes'
 

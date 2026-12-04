@@ -2,7 +2,7 @@
   "name": "@ilumea/storybook",
   "private": true,
   "version": "0.0.0",
-  "description": "Stories isoladas de @ilumea/ui (light/dark).",
+  "description": "Stories isoladas de @cristian-israel/ilumea_ui (light/dark).",
   "type": "module",
   "scripts": {
     "dev": "storybook dev -p 6006 --host 0.0.0.0",
@@ -10,8 +10,8 @@
   },
   "dependencies": {
     "@fontsource/public-sans": "^5.3.0",
-    "@ilumea/tokens": "workspace:*",
-    "@ilumea/ui": "workspace:*",
+    "@cristian-israel/ilumea_tokens": "workspace:*",
+    "@cristian-israel/ilumea_ui": "workspace:*",
     "lucide-react": "^0.544.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

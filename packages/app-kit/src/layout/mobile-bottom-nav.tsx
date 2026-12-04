@@ -4,7 +4,7 @@ import {
   DrawerContent,
   DrawerHeader,
   DrawerTitle,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 import { Menu } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 

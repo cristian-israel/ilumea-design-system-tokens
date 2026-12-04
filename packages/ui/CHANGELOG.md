@@ -1,4 +1,4 @@
-# @ilumea/ui
+# @cristian-israel/ilumea_ui
 
 ## 0.1.0
 

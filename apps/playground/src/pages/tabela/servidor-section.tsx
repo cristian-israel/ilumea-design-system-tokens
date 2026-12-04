@@ -1,4 +1,4 @@
-import { DataTable, setLastUpdate, type DataTableQueryState } from '@ilumea/app-kit'
+import { DataTable, setLastUpdate, type DataTableQueryState } from '@cristian-israel/ilumea_app_kit'
 import { useCallback, useRef, useState } from 'react'
 
 import { clienteColumns } from '../../mocks/cliente-columns'

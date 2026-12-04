@@ -6,8 +6,8 @@ import {
   PreloaderProvider,
   RequirePermission,
   usePreloader,
-} from '@ilumea/app-kit'
-import { UIProvider } from '@ilumea/ui'
+} from '@cristian-israel/ilumea_app_kit'
+import { UIProvider } from '@cristian-israel/ilumea_ui'
 import {
   createContext,
   useCallback,

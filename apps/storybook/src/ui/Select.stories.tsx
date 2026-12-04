@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { MultiSelect, SingleSelect } from '@ilumea/ui'
+import { MultiSelect, SingleSelect } from '@cristian-israel/ilumea_ui'
 
 const options = [
   { label: 'Ativo', value: 'ativo' },

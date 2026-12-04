@@ -1,4 +1,4 @@
-import { Switch } from '@ilumea/ui'
+import { Switch } from '@cristian-israel/ilumea_ui'
 import type { Control, FieldPath, FieldValues } from 'react-hook-form'
 
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from './form-field'

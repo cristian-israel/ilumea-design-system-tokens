@@ -1,5 +1,5 @@
-import type { ColumnConfig } from '@ilumea/app-kit'
-import { Badge, toast } from '@ilumea/ui'
+import type { ColumnConfig } from '@cristian-israel/ilumea_app_kit'
+import { Badge, toast } from '@cristian-israel/ilumea_ui'
 
 import { type Cliente } from './clientes'
 

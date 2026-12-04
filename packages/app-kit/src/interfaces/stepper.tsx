@@ -1,4 +1,4 @@
-import { Button } from '@ilumea/ui'
+import { Button } from '@cristian-israel/ilumea_ui'
 import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 

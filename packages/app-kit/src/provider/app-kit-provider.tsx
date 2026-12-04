@@ -1,4 +1,4 @@
-import { UIProvider } from '@ilumea/ui'
+import { UIProvider } from '@cristian-israel/ilumea_ui'
 import type { ReactNode } from 'react'
 
 import { ActionDialogProvider } from '../actions/action-dialog'

@@ -1,6 +1,6 @@
 # Formulários (app-kit)
 
-Tipos: `UseFormWithDraftOptions`, `FormActionsProps`, `FormBodyProps`, adapters, `RHFFieldArrayProps` — ver `@ilumea/app-kit`.  
+Tipos: `UseFormWithDraftOptions`, `FormActionsProps`, `FormBodyProps`, adapters, `RHFFieldArrayProps` — ver `@cristian-israel/ilumea_app_kit`.  
 Config agente: `packages/app-kit/src/form/.config.md`. Índice: [docs/README.md](../README.md).  
 Superfícies aninhadas: [tokens/superficies-e-tema.md](../tokens/superficies-e-tema.md).
 
@@ -12,7 +12,7 @@ Superfícies aninhadas: [tokens/superficies-e-tema.md](../tokens/superficies-e-t
 | `FormActions` | Cancelar · Limpar · Submit (única fileira) |
 | Adapters | `FormModalLayout`, `FormSheetLayout`, `FormDrawerLayout`, `FormPageShell` |
 | `useFormWithDraft` | RHF + rascunho Zustand (`draft` default `true`) |
-| `RHF*` | Wrappers dos controles `@ilumea/ui` |
+| `RHF*` | Wrappers dos controles `@cristian-israel/ilumea_ui` |
 | `RHFArrayInput` | Lista de escalares (`string[]` / `number[]`) — chips ou list |
 | `RHFFieldArray` | Lista de objetos — casca add/reorder/remove + render prop da linha |
 

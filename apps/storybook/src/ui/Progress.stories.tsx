@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Progress } from '@ilumea/ui'
+import { Progress } from '@cristian-israel/ilumea_ui'
 
 const meta = {
   title: 'UI/Progress',

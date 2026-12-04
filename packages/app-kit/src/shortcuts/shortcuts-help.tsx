@@ -4,7 +4,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 import { useMemo } from 'react'
 
 import { formatShortcutKeys } from './parse-keys'

@@ -1,11 +1,11 @@
-import { DataTable } from '@ilumea/app-kit'
+import { DataTable } from '@cristian-israel/ilumea_app_kit'
 import {
   Button,
   EmptyState,
   EmptyStateAction,
   PageLoading,
   TableLoading,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 import { useState } from 'react'
 
 import { clienteColumns } from '../../mocks/cliente-columns'

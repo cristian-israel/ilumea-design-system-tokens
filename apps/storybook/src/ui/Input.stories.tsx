@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { FieldError, Input, Label } from '@ilumea/ui'
+import { FieldError, Input, Label } from '@cristian-israel/ilumea_ui'
 
 const meta = {
   title: 'UI/Input',

@@ -6,13 +6,13 @@ Regra global: **caixa de pesquisa n√£o filtra a cada tecla**. O texto no input √
 
 | Item | Valor |
 | --- | --- |
-| Hook | `useDebouncedValue` em `@ilumea/ui` |
+| Hook | `useDebouncedValue` em `@cristian-israel/ilumea_ui` |
 | Constante | `SEARCH_DEBOUNCE_MS` (**500**) |
 | Input | valor imediato (`value` / `onChange`) |
 | Filtro | consome o valor **debounced** |
 
 ```ts
-import { SEARCH_DEBOUNCE_MS, useDebouncedValue } from '@ilumea/ui'
+import { SEARCH_DEBOUNCE_MS, useDebouncedValue } from '@cristian-israel/ilumea_ui'
 
 const [query, setQuery] = useState('')
 const debouncedQuery = useDebouncedValue(query) // 500ms

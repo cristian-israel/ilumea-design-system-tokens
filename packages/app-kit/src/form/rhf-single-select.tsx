@@ -1,4 +1,4 @@
-import { SingleSelect, type SingleSelectOption } from '@ilumea/ui'
+import { SingleSelect, type SingleSelectOption } from '@cristian-israel/ilumea_ui'
 import type { Control, FieldPath, FieldValues } from 'react-hook-form'
 
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from './form-field'

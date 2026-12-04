@@ -1,4 +1,4 @@
-import { FloatingBar, FloatingSegmentedControl, type FloatingSegmentedOption } from '@ilumea/ui'
+import { FloatingBar, FloatingSegmentedControl, type FloatingSegmentedOption } from '@cristian-israel/ilumea_ui'
 
 import { breakDataLabels, breakDataModes, type BreakDataMode } from '../../mocks/clientes-break'
 
@@ -14,7 +14,7 @@ const breakDataOptions: readonly FloatingSegmentedOption<BreakDataMode>[] = brea
   }),
 )
 
-/** Chrome de laboratório — usa FloatingBar + FloatingSegmentedControl do @ilumea/ui. */
+/** Chrome de laboratório — usa FloatingBar + FloatingSegmentedControl do @cristian-israel/ilumea_ui. */
 export function BreakDataToggle({ value, onChange }: BreakDataToggleProps) {
   return (
     <FloatingBar aria-label="Dataset da tabela">

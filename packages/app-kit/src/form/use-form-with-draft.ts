@@ -1,4 +1,4 @@
-import { usePreferencesStore } from '@ilumea/ui'
+import { usePreferencesStore } from '@cristian-israel/ilumea_ui'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, type DefaultValues, type UseFormProps, type UseFormReturn } from 'react-hook-form'
 import type { StoreApi } from 'zustand'

@@ -1,4 +1,4 @@
-import { Button } from '@ilumea/ui'
+import { Button } from '@cristian-israel/ilumea_ui'
 import { AlertCircle, RotateCw } from 'lucide-react'
 import type { ReactNode } from 'react'
 

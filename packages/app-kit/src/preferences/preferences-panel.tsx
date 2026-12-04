@@ -13,7 +13,7 @@ import {
   type PreferencesMode,
   type TableDensity,
   type ToastPosition,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 
 const modeOptions: { id: PreferencesMode; label: string; hint: string }[] = [
   { id: 'system', label: 'Sistema', hint: 'Segue o sistema operacional' },

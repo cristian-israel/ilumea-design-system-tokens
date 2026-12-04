@@ -1,4 +1,4 @@
-import { HoverCard, HoverCardContent, HoverCardTrigger } from '@ilumea/ui'
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@cristian-israel/ilumea_ui'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 import { cn } from '../lib/cn'

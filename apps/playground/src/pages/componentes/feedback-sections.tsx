@@ -1,4 +1,4 @@
-import { Can, useActionDialog, useConfirmDialog, useOpenFileViewer } from '@ilumea/app-kit'
+import { Can, useActionDialog, useConfirmDialog, useOpenFileViewer } from '@cristian-israel/ilumea_app_kit'
 import {
   Badge,
   Button,
@@ -8,7 +8,7 @@ import {
   Switch,
   TableLoading,
   toast,
-} from '@ilumea/ui'
+} from '@cristian-israel/ilumea_ui'
 import { FileWarning, Inbox } from 'lucide-react'
 import { useNavigate } from 'react-router'
 

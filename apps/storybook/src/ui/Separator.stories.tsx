@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Separator } from '@ilumea/ui'
+import { Separator } from '@cristian-israel/ilumea_ui'
 
 const meta = {
   title: 'UI/Separator',
