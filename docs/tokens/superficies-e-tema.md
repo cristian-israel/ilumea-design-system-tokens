@@ -75,7 +75,7 @@ Link no `index.css`:
 /* fonts, @source, @layer base… */
 ```
 
-O arquivo gerado traz o header com essa instrução e um bloco opcional (comentado) estilo playground/giga.
+O arquivo gerado traz o header com essa instrução e a paleta de partida igual à do giga-tools / playground (`--brand-deep`, mist, steel…). Troque esses valores pela marca do produto.
 
 ## Primary opcional (`theme.css`)
 

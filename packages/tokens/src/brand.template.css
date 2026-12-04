@@ -11,63 +11,15 @@
  * Contrato: docs/tokens/superficies-e-tema.md (repo ilumea-design-system-tokens)
  *
  * Nunca use verde nem vermelho em --primary: confundem com sucesso e erro.
+ *
+ * Paleta de partida = mesma do giga-tools / playground (deep / mist / steel).
+ * Troque --brand-* (e os mapeamentos) pela marca do seu produto.
  */
 
 /* =============================================================================
- * CONTRATO — variáveis oficiais de marca (edite estes)
+ * Escala de marca — ajuste estas cores primeiro
  * ============================================================================= */
 
-:root {
-  /* Ação principal (botões filled, links fortes, foco) */
-  --primary: oklch(0.45 0.12 280);
-  --primary-hover: oklch(0.4 0.12 280);
-  --primary-subtle: oklch(0.95 0.03 280);
-  --primary-foreground: oklch(0.98 0.01 280);
-  /* Texto “tinta” / ver mais — no claro costuma ser mais escuro que --primary */
-  --primary-ink: oklch(from var(--primary) clamp(0.2, calc(l - 0.1), 0.42) c h);
-
-  --ring: var(--primary);
-  --brand: var(--primary);
-  --brand-foreground: var(--primary-foreground);
-
-  /* Nav ativo / hover no claro */
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--primary-subtle);
-  --sidebar-accent-foreground: var(--primary);
-}
-
-:root:not(.dark) {
-  /* Sidebar no claro: sobe da mesa (tinta leve), sem copiar --background */
-  --sidebar: color-mix(in oklch, var(--primary-subtle) 45%, var(--card));
-  --sidebar-border: color-mix(in oklch, var(--primary) 14%, var(--border));
-}
-
-.dark {
-  --primary: oklch(0.78 0.08 280);
-  --primary-hover: oklch(0.84 0.07 280);
-  --primary-subtle: oklch(0.32 0.04 280);
-  --primary-foreground: oklch(0.18 0.03 280);
-  --primary-ink: oklch(from var(--primary) clamp(0.62, calc(l + 0.38), 0.82) c h);
-  --ring: var(--primary);
-  --brand: var(--primary);
-  --brand-foreground: var(--primary-foreground);
-
-  /* Escuro: fundo da sidebar fica nos neutros dos tokens; só estados usam a marca */
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--primary-subtle);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-ring: var(--ring);
-}
-
-/* =============================================================================
- * OPCIONAL — escala de marca (estilo playground / giga)
- * Apague este bloco se preferir só o contrato acima.
- * Se usar, mapeie --primary* para estas cores.
- * ============================================================================= */
-
-/*
 :root {
   --brand-deep: #1c3753;
   --brand-teal: #5fa8b8;
@@ -76,14 +28,20 @@
   --brand-slate: #8497a9;
   --brand-wash: #f5f6f8;
 
+  /* --- Contrato oficial (mapeado da escala) --- */
+
+  /* Ação primária no claro: deep sólido para contraste >= 3:1 em controles e >= 4.5:1 em texto. */
   --primary: var(--brand-deep);
   --primary-hover: color-mix(in srgb, var(--brand-deep) 80%, black);
+  /* Subtle: tinta suave sobre card/popover mantendo texto secundário >= 4.5:1. */
   --primary-subtle: color-mix(in srgb, var(--brand-deep) 10%, var(--brand-wash));
   --primary-foreground: var(--brand-wash);
   --primary-ink: var(--brand-deep);
   --ring: color-mix(in srgb, var(--brand-deep) 75%, var(--brand-steel));
   --brand: var(--brand-deep);
   --brand-foreground: var(--brand-wash);
+
+  /* Nav claro: rota/subrota ativa = deep; rota pai / hover = accent claro. */
   --sidebar-primary: var(--brand-deep);
   --sidebar-primary-foreground: var(--brand-wash);
   --sidebar-accent: color-mix(in srgb, var(--brand-deep) 12%, var(--brand-mist));
@@ -91,11 +49,13 @@
 }
 
 :root:not(.dark) {
+  /* Sidebar no claro: sobe da mesa (como card) com névoa leve — não colar no --background. */
   --sidebar: color-mix(in srgb, var(--brand-mist) 28%, white);
   --sidebar-border: color-mix(in srgb, var(--brand-deep) 12%, var(--brand-mist));
 }
 
 .dark {
+  /* Escuro: steel ainda pastel e legível; hover sobe pro mist. */
   --primary: var(--brand-steel);
   --primary-hover: var(--brand-mist);
   --primary-subtle: color-mix(in srgb, var(--brand-deep) 55%, black);
@@ -104,6 +64,8 @@
   --ring: var(--brand-steel);
   --brand: var(--brand-deep);
   --brand-foreground: var(--brand-wash);
+
+  /* Sidebar dark: fundo/borda neutros dos tokens; só estados ativos com a marca. */
   --sidebar-foreground: var(--brand-mist);
   --sidebar-primary: color-mix(in srgb, var(--brand-deep) 60%, var(--brand-teal));
   --sidebar-primary-foreground: var(--brand-wash);
@@ -111,4 +73,13 @@
   --sidebar-accent-foreground: var(--brand-wash);
   --sidebar-ring: color-mix(in srgb, var(--brand-teal) 60%, var(--brand-steel));
 }
-*/
+
+::selection {
+  background: var(--brand-mist);
+  color: var(--brand-deep);
+}
+
+.dark ::selection {
+  background: color-mix(in srgb, var(--brand-steel) 55%, var(--brand-deep));
+  color: var(--brand-mist);
+}
