@@ -73,6 +73,57 @@
   color: var(--brand-mist);
 }
 
+/*
+ * Paleta natural: desliga a marca do playground e volta aos cinzas de @ilumea/tokens
+ * (como se o host não tivesse definido primary).
+ */
+html.natural-palette {
+  --primary: var(--gray-800);
+  --primary-hover: var(--gray-900);
+  --primary-subtle: var(--gray-100);
+  --primary-foreground: var(--gray-50);
+  --primary-ink: oklch(from var(--primary) clamp(0.2, calc(l - 0.1), 0.42) c h);
+  --ring: var(--gray-500);
+  --brand: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+  --sidebar-primary: var(--gray-800);
+  --sidebar-primary-foreground: var(--gray-50);
+  --sidebar-accent: var(--gray-200);
+  --sidebar-accent-foreground: var(--foreground);
+}
+
+html.natural-palette:not(.dark) {
+  --sidebar: var(--gray-100);
+  --sidebar-border: var(--border);
+}
+
+html.natural-palette.dark {
+  --primary: oklch(0.94 0.006 260);
+  --primary-hover: oklch(0.88 0.006 260);
+  --primary-subtle: oklch(0.3 0.01 260);
+  --primary-foreground: oklch(0.19 0.008 260);
+  --primary-ink: oklch(from var(--primary) clamp(0.62, calc(l + 0.38), 0.82) c h);
+  --ring: oklch(0.76 0.012 260);
+  --brand: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: oklch(0.4 0.01 260);
+  --sidebar-primary-foreground: oklch(0.96 0.005 260);
+  --sidebar-accent: oklch(0.3 0.01 260);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-ring: var(--ring);
+}
+
+html.natural-palette ::selection {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+html.natural-palette.dark ::selection {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
 @layer base {
   html,
   body,

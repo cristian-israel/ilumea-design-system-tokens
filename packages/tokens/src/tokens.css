@@ -52,20 +52,23 @@
   --duration-base: 200ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Off-white na mesma temperatura do dark (hue 260), sem branco puro. */
-  --background: oklch(0.955 0.007 260);
+  /*
+   * Claro: mesa cinza legível; card sobe; inset entre os dois.
+   * Evitar off-whites quase iguais (card/mesa se misturavam).
+   */
+  --background: oklch(0.92 0.009 260);
   --foreground: var(--gray-900);
-  --card: oklch(0.975 0.005 260);
+  --card: oklch(0.985 0.003 260);
   --card-foreground: var(--gray-900);
-  /* Recuo dentro de card/modal: um fio mais escuro que card, mais claro que a mesa. */
-  --surface-inset: oklch(0.965 0.006 260);
-  --popover: oklch(0.975 0.005 260);
+  /* Recuo dentro de card/modal: entre card e a mesa. */
+  --surface-inset: oklch(0.95 0.006 260);
+  --popover: oklch(0.985 0.003 260);
   --popover-foreground: var(--gray-900);
   /* muted/accent um passo abaixo do fundo — hover de ghost/outline legível */
   --muted: var(--gray-200);
   --muted-foreground: var(--gray-600);
-  --border: var(--gray-200);
-  --input: var(--gray-200);
+  --border: var(--gray-300);
+  --input: var(--gray-300);
 
   --primary: var(--gray-800);
   --primary-hover: var(--gray-900);

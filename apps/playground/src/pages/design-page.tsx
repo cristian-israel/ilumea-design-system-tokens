@@ -1,10 +1,35 @@
-import { Button, Card, CardContent, CardHeader, CardTitle } from '@ilumea/ui'
+import { Button, Card, CardContent, CardHeader, CardTitle, Label, Switch } from '@ilumea/ui'
+import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router'
 
 import type { ShellNavContext } from './shell-layout'
 
+const NATURAL_PALETTE_KEY = 'ilumea:playground:natural-palette'
+
+function readNaturalPalette(): boolean {
+  try {
+    return localStorage.getItem(NATURAL_PALETTE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function applyNaturalPalette(on: boolean) {
+  document.documentElement.classList.toggle('natural-palette', on)
+  try {
+    localStorage.setItem(NATURAL_PALETTE_KEY, on ? '1' : '0')
+  } catch {
+    /* ignore */
+  }
+}
+
 export function DesignPage() {
   const { mode, setMode } = useOutletContext<ShellNavContext>()
+  const [naturalPalette, setNaturalPalette] = useState(readNaturalPalette)
+
+  useEffect(() => {
+    applyNaturalPalette(naturalPalette)
+  }, [naturalPalette])
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
@@ -20,12 +45,44 @@ export function DesignPage() {
 
       <Card>
         <CardHeader>
+          <CardTitle>Paleta</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-3">
+          <p className="text-body text-muted-foreground">
+            Por padrão o playground aplica a marca (deep/steel). Desligue para ver só os neutros de{' '}
+            <code className="text-caption">@ilumea/tokens</code> — como um host sem{' '}
+            <code className="text-caption">theme.css</code>.
+          </p>
+          <div className="flex items-center gap-3">
+            <Switch
+              id="natural-palette"
+              checked={naturalPalette}
+              onCheckedChange={setNaturalPalette}
+            />
+            <Label htmlFor="natural-palette">Paleta natural (sem primary de marca)</Label>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" size="sm">
+              Primary
+            </Button>
+            <Button type="button" size="sm" variant="secondary">
+              Secondary
+            </Button>
+            <Button type="button" size="sm" variant="outline">
+              Outline
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>Superfícies</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3">
           <p className="text-body text-muted-foreground">
-            Escada de fundo: mesa → card (modal) →{' '}
-            <code className="text-caption">surface-inset</code> (recuo dentro do card).
+            Escada no claro: mesa cinza → card elevado →{' '}
+            <code className="text-caption">surface-inset</code> entre os dois.
           </p>
           <div className="grid gap-2 sm:grid-cols-3">
             {(
