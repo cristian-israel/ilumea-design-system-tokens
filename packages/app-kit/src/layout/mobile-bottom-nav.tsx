@@ -6,7 +6,7 @@ import {
   DrawerTitle,
 } from '@ilumea/ui'
 import { Menu } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { isPathActive, normalizePath } from '../navigation/is-active'
@@ -21,18 +21,72 @@ function pathMatches(currentPath: string, href: string, end?: boolean) {
   return isPathActive(currentPath, href)
 }
 
-function NavGlyph({ item }: { item: MobileNavItem }) {
-  if (!item.icon) return null
-  const Icon = item.icon
+function NavGlyph({
+  item,
+  active,
+  fallback,
+}: {
+  item?: MobileNavItem
+  active: boolean
+  fallback?: ReactNode
+}) {
+  const Icon = item?.icon
   return (
-    <span className="relative inline-flex">
-      <Icon className="size-4" aria-hidden />
-      {item.badge != null && item.badge !== '' ? (
-        <span className="absolute -top-1 -right-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-destructive px-0.5 text-[9px] font-medium text-destructive-foreground">
+    <span
+      className={cn(
+        'relative inline-flex size-8 items-center justify-center rounded-full transition-colors',
+        active ? 'bg-primary-subtle text-primary' : 'text-muted-foreground',
+      )}
+    >
+      {Icon ? <Icon className="size-4" aria-hidden /> : fallback}
+      {item?.badge != null && item.badge !== '' ? (
+        <span className="absolute -top-0.5 -right-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-destructive px-0.5 text-[9px] font-medium text-destructive-foreground">
           {item.badge}
         </span>
       ) : null}
     </span>
+  )
+}
+
+function TabButton({
+  active,
+  label,
+  onClick,
+  ariaCurrent,
+  ariaExpanded,
+  ariaHaspopup,
+  glyph,
+}: {
+  active: boolean
+  label: string
+  onClick: () => void
+  ariaCurrent?: 'page'
+  ariaExpanded?: boolean
+  ariaHaspopup?: 'dialog'
+  glyph: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      className={cn(
+        'relative flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-caption transition-colors',
+        active ? 'font-medium text-primary' : 'text-muted-foreground',
+      )}
+      aria-current={ariaCurrent}
+      aria-expanded={ariaExpanded}
+      aria-haspopup={ariaHaspopup}
+      onClick={onClick}
+    >
+      <span
+        className={cn(
+          'absolute inset-x-3 top-0 h-0.5 rounded-full bg-primary transition-opacity',
+          active ? 'opacity-100' : 'opacity-0',
+        )}
+        aria-hidden
+      />
+      {glyph}
+      <span className="max-w-full truncate">{label}</span>
+    </button>
   )
 }
 
@@ -88,34 +142,26 @@ export function MobileBottomNav({
           {barItems.map((item) => {
             const active = pathMatches(currentPath, item.href, item.end)
             return (
-              <button
+              <TabButton
                 key={item.id}
-                type="button"
-                className={cn(
-                  'flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-caption',
-                  active ? 'text-primary' : 'text-muted-foreground',
-                )}
-                aria-current={active ? 'page' : undefined}
+                active={active}
+                label={item.label}
+                ariaCurrent={active ? 'page' : undefined}
                 onClick={() => onNavigate(item.href)}
-              >
-                <NavGlyph item={item} />
-                <span className="max-w-full truncate">{item.label}</span>
-              </button>
+                glyph={<NavGlyph item={item} active={active} />}
+              />
             )
           })}
-          <button
-            type="button"
-            className={cn(
-              'flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-caption',
-              menuActive || menuOpen ? 'text-primary' : 'text-muted-foreground',
-            )}
-            aria-expanded={menuOpen}
-            aria-haspopup="dialog"
+          <TabButton
+            active={menuActive || menuOpen}
+            label={menuLabel}
+            ariaExpanded={menuOpen}
+            ariaHaspopup="dialog"
             onClick={() => setMenuOpen(true)}
-          >
-            <Menu className="size-4" aria-hidden />
-            <span className="max-w-full truncate">{menuLabel}</span>
-          </button>
+            glyph={
+              <NavGlyph active={menuActive || menuOpen} fallback={<Menu className="size-4" aria-hidden />} />
+            }
+          />
         </div>
       </nav>
 
