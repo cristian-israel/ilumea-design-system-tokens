@@ -407,28 +407,15 @@ Leve tom frio pra não ficar sem vida. Ajustar vendo na tela.
 
 ### 8.6 Tema de um projeto: `theme.css` (opcional)
 
-**Sem cor principal:** o projeto nem precisa do arquivo. Fica tudo monocromático.
+**Contrato atual (valores e sidebar):** [`docs/tokens/superficies-e-tema.md`](./tokens/superficies-e-tema.md) · exemplo vivo: `packages/tokens/src/theme.css`.
 
-**Com cor principal:** é o único arquivo que muda de projeto pra projeto.
+**Sem cor principal:** o projeto nem precisa do arquivo. Fica tudo monocromático (primary = cinza dos tokens).
 
-```css
-/* projeto-x/packages/theme/theme.css */
-:root {
-  --primary: #5B4BC4;            /* cor principal (nunca verde nem vermelho) */
-  --primary-foreground: #F7F7F8;
-  --ring: #5B4BC4;
-}
-
-.dark {
-  --primary: #9C90F0;
-  --primary-foreground: #131415;
-  --ring: #9C90F0;
-}
-```
+**Com cor principal:** o host sobrescreve primary/brand/ring; no **claro**, também deve distinguir `--sidebar` da mesa (`background`) — tipicamente tinta sobre `card`. Nunca primary verde/vermelha.
 
 Ordem de importação no `index.css` de cada web: **tokens do design system primeiro, `theme.css` do projeto depois**.
 
-> **Tailwind:** confirmar a versão em uso. Na v4, os tokens são expostos via `@theme` no CSS. Na v3, via preset no `tailwind.config`. O shadcn atual funciona com variáveis CSS nos dois casos; só muda onde mapear.
+> **Tailwind:** v4 via `@theme` em `@ilumea/tokens/tailwind`.
 
 ---
 

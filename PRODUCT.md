@@ -20,10 +20,10 @@ Um único DS monocromático (light/dark), shadcn como base, duas camadas (`token
 
 ## Capabilities
 
-- Tokens CSS + preset Tailwind v4
-- Componentes base `@ilumea/ui` (Button, Input, Card, Badge, Toast, overlays…)
-- App-kit: AppShell, DataTable, rotas/overlays, atalhos/paleta
-- Storybook (peças isoladas) e playground (integração com mocks)
+- Tokens CSS + preset Tailwind v4 (escada `background` / `card` / `surface-inset`; theme opcional)
+- Componentes base `@ilumea/ui` (Button, Input, Card, Badge, ArrayInput, Toast, overlays…)
+- App-kit: AppShell, DataTable, form draft + `RHFFieldArray`, rotas/overlays, atalhos/paleta
+- Storybook (peças isoladas) e playground (integração com mocks; Design = superfícies + paleta natural)
 
 ## Constraints
 

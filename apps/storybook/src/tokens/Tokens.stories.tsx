@@ -85,10 +85,15 @@ function TokensPage() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-label font-medium">Superfícies</h2>
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-md border border-border bg-background p-3 text-caption">background</div>
           <div className="rounded-md border border-border bg-card p-3 text-caption shadow-sm">card</div>
+          <div className="rounded-md border border-border bg-surface-inset p-3 text-caption">surface-inset</div>
           <div className="rounded-md border border-border bg-muted p-3 text-caption">muted</div>
+        </div>
+        <div className="rounded-md border border-border bg-card p-3">
+          <p className="mb-2 text-caption text-muted-foreground">Card → inset</p>
+          <div className="rounded-md border border-border bg-surface-inset p-2 text-caption">surface-inset</div>
         </div>
       </section>
     </div>

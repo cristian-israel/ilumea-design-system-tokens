@@ -11,7 +11,7 @@
 
 | Pacote | Papel | Situação |
 | --- | --- | --- |
-| `@ilumea/tokens` | CSS vars + Tailwind theme | Estável (Public Sans, escala tipográfica, status, controls). Storybook Foundation. |
+| `@ilumea/tokens` | CSS vars + Tailwind theme | Estável (Public Sans, escala tipográfica, status, controls, `surface-inset`, escada clara). Storybook Foundation + [tokens/superficies-e-tema.md](./tokens/superficies-e-tema.md). |
 | `@ilumea/ui` | Primitivos shadcn/Radix + overlay manager + preferências | Catálogo amplo; Storybook cobre só um pedaço (Button, Input, Card, Badge, Toast, Select, ArrayInput). |
 | `@ilumea/app-kit` | Shell, DataTable, form draft, actions, permissões, atalhos, FileViewer, status | Contratos maduros; playground cobre shell/tabela/form/overlays; Storybook **não** documenta app-kit (de propósito). |
 
@@ -56,7 +56,7 @@ Legenda: **D** = doc/contrato · **S** = Storybook · **P** = playground · **C*
 | --- | --- | --- | --- |
 | Shell | AppShell, PageContainer, MobileBottomNav, LoginShell | navigation `.config.md`, shell/* | `/`, login, design |
 | Data | DataTable, storage, last-update | data-table/* | `/tabela` |
-| Form | useFormWithDraft, FormBody/Actions, adapters, RHF* | form/* | `/formularios` |
+| Form | useFormWithDraft, FormBody/Actions, adapters, RHF*, `RHFFieldArray` | form/* | `/formularios`, Componentes → Form |
 | Actions | useActionDialog, useConfirmDialog | actions `.config.md` | Componentes → Feedback |
 | Permissões | Can, RequirePermission, PermissionsProvider | shell/permissoes.md | Feedback + filiais |
 | Atalhos | ShortcutsProvider, useRegisterShortcuts | shell/atalhos.md | shell shortcuts hook |
@@ -72,6 +72,9 @@ Legenda: **D** = doc/contrato · **S** = Storybook · **P** = playground · **C*
 | Plano §4.2: `src/shortcuts/` “(pendente)” | Atalhos **feitos** — ver `docs/shell/atalhos.md` |
 | Plano §13: “navegação inferior (mobile first)” como futuro | `mobileNav` **existe** (barra ícone-only + Menu drawer) |
 | Fonte “em aberto” §19 | **Public Sans** fechada em DESIGN.md / tokens |
+| Off-whites do claro se misturando | Escada `background` / `card` / `surface-inset` + doc tokens |
+| Sem input de array de objetos | `RHFFieldArray` + contrato form |
+| Theme só primary | Theme também define sidebar clara distinta da mesa |
 
 ---
 

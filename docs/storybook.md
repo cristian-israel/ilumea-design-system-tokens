@@ -17,12 +17,13 @@ Toolbar **Tema** (Light / Dark) aplica `.dark` no `documentElement`.
 
 | Grupo | Stories |
 | --- | --- |
-| Foundation/Tokens | Overview (cinzas, status, tipografia, controles, superfícies) |
+| Foundation/Tokens | Overview (cinzas, status, tipografia, controles, superfícies incl. `surface-inset`) |
 | UI/Button | Default, Variants, Sizes, Disabled |
 | UI/Input | Default, WithLabel, Disabled |
 | UI/Card | Basic |
 | UI/Badge | Variants, BooleanLike |
 | UI/Toast | Triggers |
 | UI/Select | Single, Multi |
+| UI/ArrayInput | Chips / list / number |
 
-Paleta de preview alinhada ao playground (primary pastel).
+Paleta de preview alinhada ao playground (primary de marca). Superfícies e theme: [`docs/tokens/superficies-e-tema.md`](./tokens/superficies-e-tema.md). `RHFFieldArray` vive no playground (`/formularios`), não no Storybook.

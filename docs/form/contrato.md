@@ -1,13 +1,14 @@
 # Formulários (app-kit)
 
-Tipos: `UseFormWithDraftOptions`, `FormActionsProps`, `FormBodyProps`, adapters — ver `@ilumea/app-kit`.  
-Config agente: `packages/app-kit/src/form/.config.md`. Índice: [docs/README.md](../README.md).
+Tipos: `UseFormWithDraftOptions`, `FormActionsProps`, `FormBodyProps`, adapters, `RHFFieldArrayProps` — ver `@ilumea/app-kit`.  
+Config agente: `packages/app-kit/src/form/.config.md`. Índice: [docs/README.md](../README.md).  
+Superfícies aninhadas: [tokens/superficies-e-tema.md](../tokens/superficies-e-tema.md).
 
 ## Camadas
 
 | Peça | Papel |
 |---|---|
-| `FormBody` / `FormFieldSlot` | Grid (`cols` 1–3) — agnóstico de host |
+| `FormBody` / `FormFieldSlot` | Grid (`cols` 1–3) — agnóstico de host; `colSpan` para largura cheia |
 | `FormActions` | Cancelar · Limpar · Submit (única fileira) |
 | Adapters | `FormModalLayout`, `FormSheetLayout`, `FormDrawerLayout`, `FormPageShell` |
 | `useFormWithDraft` | RHF + rascunho Zustand (`draft` default `true`) |
@@ -19,8 +20,19 @@ O host (modal/sheet/…) **não** traz botões de gerenciamento. Só o adapter e
 
 ## Listas no formulário
 
-- Valores escalares repetidos → **`RHFArrayInput`** (`ArrayInput` do ui).
-- Array de objetos (defs de campo, itens compostos) → **`RHFFieldArray`**: título, `defaultItem`, `children({ index, path })` montam os controles da linha (`path` = `nome.0`). Reordenar por grip (arrastar); setas do teclado no handle.
+| Precisa de | Peça | Camada |
+| --- | --- | --- |
+| `string[]` / `number[]` (tags, IDs) | `ArrayInput` → `RHFArrayInput` | ui / app-kit |
+| Array de objetos (defs `chave`/`rótulo`/…, itens compostos) | `RHFFieldArray` | app-kit |
+
+### `RHFFieldArray`
+
+- Props principais: `control`, `name`, `title`, `description?`, `addLabel`, `defaultItem`, `itemLabel?` (só `aria-label`), `emptyMessage?`, `reorderable?` (default `true`), `disabled?`, `children({ index, path, id })`.
+- Reordenar: **grip** (arrastar). Teclado: `↑`/`↓` no handle. Sem botões de seta na UI.
+- Linha em repouso: `bg-surface-inset` (pai modal/página = `card`). Arraste: sobe para `bg-card` + sombra; alvo: `border-ring` + `bg-muted`. Motion: `--duration-fast` / `--ease-out`; `motion-reduce` sem scale.
+- O miolo da linha (inputs) fica no consumidor — o kit não conhece domínio.
+
+Demo: playground **Formulários** (campo “Campos”) e **Componentes → Formulário → ArrayInput**.
 
 ## Draft
 

@@ -11,6 +11,7 @@ Sem neon, sem preto puro, sem branco estourado, sem elementos decorativos aleat�
 
 # Regras
 - Nunca usar valor solto de cor, espaçamento, fonte, raio ou sombra. Só tokens.
+- Superfícies no claro: mesa `background`, painel `card`, recuo aninhado `surface-inset` — ver `docs/tokens/superficies-e-tema.md`. Não empilhar off-whites iguais.
 - Só usar componentes de @ilumea/ui e @ilumea/app-kit, baseados no shadcn.
 - Proibido elemento nativo do navegador onde existe componente da biblioteca: select, dialog, alert, confirm, prompt, input date cru, tooltip por title.
 - Se faltar um componente genérico, criar no design system primeiro.
