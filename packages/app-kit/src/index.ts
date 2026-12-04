@@ -63,6 +63,11 @@ export { RHFDatePicker } from './form/rhf-date-picker'
 export { RHFInput } from './form/rhf-input'
 export { RHFArrayInput } from './form/rhf-array-input'
 export type { RHFArrayInputProps } from './form/rhf-array-input'
+export { RHFFieldArray } from './form/rhf-field-array'
+export type {
+  RHFFieldArrayProps,
+  RHFFieldArrayRenderArgs,
+} from './form/rhf-field-array'
 export { RHFMultiSelect } from './form/rhf-multi-select'
 export { RHFRadioGroup } from './form/rhf-radio-group'
 export { RHFSingleSelect } from './form/rhf-single-select'

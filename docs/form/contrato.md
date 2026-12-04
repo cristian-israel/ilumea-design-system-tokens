@@ -12,8 +12,15 @@ Config agente: `packages/app-kit/src/form/.config.md`. Índice: [docs/README.md]
 | Adapters | `FormModalLayout`, `FormSheetLayout`, `FormDrawerLayout`, `FormPageShell` |
 | `useFormWithDraft` | RHF + rascunho Zustand (`draft` default `true`) |
 | `RHF*` | Wrappers dos controles `@ilumea/ui` |
+| `RHFArrayInput` | Lista de escalares (`string[]` / `number[]`) — chips ou list |
+| `RHFFieldArray` | Lista de objetos — casca add/reorder/remove + render prop da linha |
 
 O host (modal/sheet/…) **não** traz botões de gerenciamento. Só o adapter embute `FormActions`.
+
+## Listas no formulário
+
+- Valores escalares repetidos → **`RHFArrayInput`** (`ArrayInput` do ui).
+- Array de objetos (defs de campo, itens compostos) → **`RHFFieldArray`**: título, `defaultItem`, `children({ index, path })` montam os controles da linha (`path` = `nome.0`).
 
 ## Draft
 
