@@ -20,7 +20,7 @@ O host (modal/sheet/…) **não** traz botões de gerenciamento. Só o adapter e
 ## Listas no formulário
 
 - Valores escalares repetidos → **`RHFArrayInput`** (`ArrayInput` do ui).
-- Array de objetos (defs de campo, itens compostos) → **`RHFFieldArray`**: título, `defaultItem`, `children({ index, path })` montam os controles da linha (`path` = `nome.0`).
+- Array de objetos (defs de campo, itens compostos) → **`RHFFieldArray`**: título, `defaultItem`, `children({ index, path })` montam os controles da linha (`path` = `nome.0`). Reordenar por grip (arrastar); setas do teclado no handle.
 
 ## Draft
 
