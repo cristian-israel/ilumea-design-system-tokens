@@ -4,7 +4,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@ilumea/ui'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 
 import { cn } from '../lib/cn'
 import { filterNavGroups } from '../navigation/filter-nav'
@@ -189,6 +189,11 @@ export function AppShell({
               'flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain',
               hasMobileNav && 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0',
             )}
+            style={
+              hasMobileNav
+                ? ({ viewTransitionName: 'ilumea-shell-page' } as CSSProperties)
+                : undefined
+            }
           >
             {children}
           </main>

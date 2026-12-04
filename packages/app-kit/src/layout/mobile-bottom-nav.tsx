@@ -34,11 +34,28 @@ function NavGlyph({
   return (
     <span
       className={cn(
-        'relative inline-flex size-8 items-center justify-center rounded-full transition-colors',
+        'relative inline-flex size-8 items-center justify-center rounded-full transition-[color,background-color] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
         active ? 'bg-primary-subtle text-primary' : 'text-muted-foreground',
       )}
     >
-      {Icon ? <Icon className="size-4" aria-hidden /> : fallback}
+      {Icon ? (
+        <Icon
+          className={cn(
+            'size-4 transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+            active ? 'scale-110' : 'scale-100',
+          )}
+          aria-hidden
+        />
+      ) : fallback ? (
+        <span
+          className={cn(
+            'inline-flex transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+            active ? 'scale-110' : 'scale-100',
+          )}
+        >
+          {fallback}
+        </span>
+      ) : null}
       {item?.badge != null && item.badge !== '' ? (
         <span className="absolute -top-0.5 -right-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-destructive px-0.5 text-[9px] font-medium text-destructive-foreground">
           {item.badge}
@@ -68,24 +85,17 @@ function TabButton({
   return (
     <button
       type="button"
+      aria-label={label}
       className={cn(
-        'relative flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-caption transition-colors',
-        active ? 'font-medium text-primary' : 'text-muted-foreground',
+        'relative flex min-h-14 items-center justify-center px-1 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] active:scale-[0.97]',
+        active ? 'text-primary' : 'text-muted-foreground',
       )}
       aria-current={ariaCurrent}
       aria-expanded={ariaExpanded}
       aria-haspopup={ariaHaspopup}
       onClick={onClick}
     >
-      <span
-        className={cn(
-          'absolute inset-x-3 top-0 h-0.5 rounded-full bg-primary transition-opacity',
-          active ? 'opacity-100' : 'opacity-0',
-        )}
-        aria-hidden
-      />
       {glyph}
-      <span className="max-w-full truncate">{label}</span>
     </button>
   )
 }
@@ -123,6 +133,14 @@ export function MobileBottomNav({
   const menuActive = menuItems.some((item) => pathMatches(currentPath, item.href, item.end))
   const menuLabel = config.menuLabel ?? 'Menu'
   const menuTitle = config.menuTitle ?? 'Menu'
+  const columns = barItems.length + 1
+
+  const activeIndex = useMemo(() => {
+    const barIndex = barItems.findIndex((item) => pathMatches(currentPath, item.href, item.end))
+    if (barIndex >= 0) return barIndex
+    if (menuActive || menuOpen) return barItems.length
+    return -1
+  }, [barItems, currentPath, menuActive, menuOpen])
 
   const go = (href: string) => {
     onNavigate(href)
@@ -136,9 +154,23 @@ export function MobileBottomNav({
         aria-label="Principal"
       >
         <div
-          className="grid"
-          style={{ gridTemplateColumns: `repeat(${barItems.length + 1}, minmax(0, 1fr))` }}
+          className="relative grid"
+          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
         >
+          <span
+            aria-hidden
+            className={cn(
+              'pointer-events-none absolute top-0 h-0.5 transition-[transform,opacity] duration-[var(--duration-base)] ease-[var(--ease-out)]',
+              activeIndex < 0 ? 'opacity-0' : 'opacity-100',
+            )}
+            style={{
+              width: `${100 / columns}%`,
+              transform: `translate3d(${Math.max(activeIndex, 0) * 100}%, 0, 0)`,
+            }}
+          >
+            <span className="mx-auto block h-full w-[calc(100%-1.5rem)] rounded-full bg-primary" />
+          </span>
+
           {barItems.map((item) => {
             const active = pathMatches(currentPath, item.href, item.end)
             return (
@@ -159,7 +191,10 @@ export function MobileBottomNav({
             ariaHaspopup="dialog"
             onClick={() => setMenuOpen(true)}
             glyph={
-              <NavGlyph active={menuActive || menuOpen} fallback={<Menu className="size-4" aria-hidden />} />
+              <NavGlyph
+                active={menuActive || menuOpen}
+                fallback={<Menu className="size-4" aria-hidden />}
+              />
             }
           />
         </div>
@@ -179,7 +214,7 @@ export function MobileBottomNav({
                     key={item.id}
                     type="button"
                     className={cn(
-                      'flex h-11 items-center gap-2 rounded-lg px-3 text-body',
+                      'flex h-11 items-center gap-2 rounded-lg px-3 text-body transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] active:scale-[0.99]',
                       active
                         ? 'bg-muted text-primary'
                         : 'text-foreground hover:bg-muted',
@@ -198,7 +233,7 @@ export function MobileBottomNav({
                   key={item.id}
                   type="button"
                   className={cn(
-                    'flex h-11 items-center gap-2 rounded-lg px-3 text-body hover:bg-muted',
+                    'flex h-11 items-center gap-2 rounded-lg px-3 text-body transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-muted active:scale-[0.99]',
                     item.destructive ? 'text-destructive' : 'text-foreground',
                   )}
                   onClick={() => {
