@@ -4,7 +4,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useDebouncedValue } from '../hooks/use-debounced-value'
 import { cn } from '../lib/cn'
 import { iconClassName } from '../lib/icon'
-import { Badge } from './badge'
+import { Badge, type BadgeProps } from './badge'
 import { Button } from './button'
 import {
   Command,
@@ -24,11 +24,18 @@ import {
 } from './select-options'
 import { SelectOptionsTruncatedHint } from './select-options-truncated-hint'
 
+export type MultiSelectOptionBadge = {
+  label: string
+  variant?: NonNullable<BadgeProps['variant']>
+}
+
 export type MultiSelectOption<V extends string | number = string> = {
   label: string
   value: V
   /** Contagem faceted (ex.: DataTable). */
   count?: number
+  /** Etiqueta curta à esquerda (ex.: método HTTP GET/DELETE). */
+  badge?: MultiSelectOptionBadge
 }
 
 export type MultiSelectProps<V extends string | number = string> = {
@@ -204,6 +211,14 @@ export function MultiSelect<V extends string | number = string>({
                       value={String(option[filterSearchOptions])}
                       onSelect={() => toggleValue(option.value)}
                     >
+                      {option.badge ? (
+                        <Badge
+                          variant={option.badge.variant ?? 'outline'}
+                          className="shrink-0 font-mono font-normal"
+                        >
+                          {option.badge.label}
+                        </Badge>
+                      ) : null}
                       <span className="min-w-0 flex-1 truncate">{option.label}</span>
                       {option.count != null ? (
                         <span className="text-caption text-muted-foreground tabular-nums">
@@ -233,16 +248,24 @@ export function MultiSelect<V extends string | number = string>({
 
       {showSelected && value.length > 0 ? (
         <div className="flex flex-wrap gap-1">
-          {value.map((item) => (
-            <Badge
-              key={String(item)}
-              variant="secondary"
-              className="cursor-pointer"
-              onClick={() => toggleValue(item)}
-            >
-              {optionsMap.get(item)?.label ?? String(item)} ×
-            </Badge>
-          ))}
+          {value.map((item) => {
+            const option = optionsMap.get(item)
+            const methodBadge = option?.badge
+            return (
+              <Badge
+                key={String(item)}
+                variant={methodBadge?.variant ?? 'secondary'}
+                className="cursor-pointer gap-1 font-normal"
+                onClick={() => toggleValue(item)}
+              >
+                {methodBadge ? (
+                  <span className="font-mono text-caption">{methodBadge.label}</span>
+                ) : null}
+                <span className="truncate">{option?.label ?? String(item)}</span>
+                <span aria-hidden>×</span>
+              </Badge>
+            )
+          })}
         </div>
       ) : null}
     </div>

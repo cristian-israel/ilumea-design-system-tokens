@@ -13,6 +13,8 @@ type RHFMultiSelectProps<T extends FieldValues> = {
   disabled?: boolean
   placeholder?: string
   className?: string
+  /** Mostra chips das opções selecionadas abaixo do gatilho. Padrão: false. */
+  showSelected?: boolean
 }
 
 export function RHFMultiSelect<T extends FieldValues>({
@@ -25,6 +27,7 @@ export function RHFMultiSelect<T extends FieldValues>({
   disabled,
   placeholder,
   className,
+  showSelected = false,
 }: RHFMultiSelectProps<T>) {
   void _formId
   return (
@@ -51,6 +54,7 @@ export function RHFMultiSelect<T extends FieldValues>({
               onChange={(next) => field.onChange(next)}
               disabled={disabled}
               placeholder={placeholder}
+              showSelected={showSelected}
               className="w-full"
             />
           </FormControl>
