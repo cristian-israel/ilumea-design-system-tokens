@@ -1,6 +1,6 @@
 {
   "name": "@cristian-israel/ilumea_ui",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Componentes base da Ilumea, em cima do shadcn.",
   "license": "UNLICENSED",
   "type": "module",
