@@ -1,5 +1,4 @@
 import {
-  Badge,
   Button,
   Card,
   CardContent,
@@ -7,9 +6,6 @@ import {
   CardTitle,
   Label,
   Switch,
-  clearClearDraftOnSubmitForForm,
-  resolveClearDraftOnSubmit,
-  setClearDraftOnSubmitForForm,
   toast,
   toastPositions,
   useIsMobileViewport,
@@ -18,8 +14,10 @@ import {
   type TableDensity,
   type ToastPosition,
 } from '@cristian-israel/ilumea_ui'
+import { useState } from 'react'
 
 import { useDraftFormCatalog } from '../form/draft-form-registry'
+import { DraftFormsPreferencesModal } from './draft-forms-preferences-modal'
 
 const modeOptions: { id: PreferencesMode; label: string; hint: string }[] = [
   { id: 'system', label: 'Sistema', hint: 'Segue o sistema operacional' },
@@ -80,6 +78,11 @@ export function PreferencesPanel({ sections: sectionsProp }: PreferencesPanelPro
   const setPreferences = usePreferencesStore((state) => state.setPreferences)
   const draftForms = useDraftFormCatalog()
   const isMobile = useIsMobileViewport()
+  const [draftModalOpen, setDraftModalOpen] = useState(false)
+  const overrideCount = draftForms.reduce(
+    (acc, entry) => (entry.draftKey in preferences.clearDraftOnSubmitByForm ? acc + 1 : acc),
+    0,
+  )
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
@@ -155,7 +158,7 @@ export function PreferencesPanel({ sections: sectionsProp }: PreferencesPanelPro
       {sections.behavior ? (
       <Card>
         <CardHeader>
-          <CardTitle>Comportamento</CardTitle>
+          <CardTitle>Rascunhos (formulários)</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-3">
@@ -168,65 +171,37 @@ export function PreferencesPanel({ sections: sectionsProp }: PreferencesPanelPro
               <Label htmlFor="pref-clear-draft">Limpar rascunho no submit</Label>
             </div>
             <p className="text-caption text-muted-foreground">
-              Padrão para formulários sem regra própria. Filtros e overrides por formulário podem
-              diferir.
+              Quando ativo, o rascunho é limpo ao enviar formulários sem regra própria. Filtros e
+              configurações individuais podem diferir.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-border pt-3">
-            <p className="text-label font-medium text-foreground">Por formulário</p>
-            {draftForms.length === 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+            <div className="flex flex-col gap-0.5">
+              <p className="text-label font-medium text-foreground">Por formulário</p>
               <p className="text-caption text-muted-foreground">
-                Abra um formulário com rascunho para ele aparecer aqui.
+                {draftForms.length === 0
+                  ? 'Nenhum formulário registrado ainda.'
+                  : overrideCount > 0
+                    ? `${draftForms.length} ${draftForms.length === 1 ? 'formulário' : 'formulários'} (${overrideCount} ${overrideCount === 1 ? 'personalizado' : 'personalizados'}).`
+                    : `${draftForms.length} ${draftForms.length === 1 ? 'formulário disponível' : 'formulários disponíveis'}.`}
               </p>
-            ) : (
-              <ul className="flex flex-col gap-3">
-                {draftForms.map((entry) => {
-                  const hasOverride = entry.draftKey in preferences.clearDraftOnSubmitByForm
-                  const effective = resolveClearDraftOnSubmit(
-                    entry.draftKey,
-                    entry.clearDraftOnSubmitDefault,
-                    preferences,
-                  )
-                  const switchId = `pref-clear-draft-${entry.draftKey}`
-                  return (
-                    <li key={entry.draftKey} className="flex flex-col gap-2">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex min-w-0 flex-1 flex-col gap-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Label htmlFor={switchId} className="truncate">
-                              {entry.label}
-                            </Label>
-                            <Badge variant={hasOverride ? 'secondary' : 'outline'}>
-                              {hasOverride ? 'Personalizado' : 'Padrão'}
-                            </Badge>
-                          </div>
-                        </div>
-                        <Switch
-                          id={switchId}
-                          checked={effective}
-                          onCheckedChange={(checked) =>
-                            setClearDraftOnSubmitForForm(entry.draftKey, checked)
-                          }
-                        />
-                      </div>
-                      {hasOverride ? (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="w-fit"
-                          onClick={() => clearClearDraftOnSubmitForForm(entry.draftKey)}
-                        >
-                          Voltar ao padrão
-                        </Button>
-                      ) : null}
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setDraftModalOpen(true)}
+            >
+              Configurar formulários
+            </Button>
           </div>
+
+          <DraftFormsPreferencesModal
+            open={draftModalOpen}
+            onOpenChange={setDraftModalOpen}
+            draftForms={draftForms}
+          />
         </CardContent>
       </Card>
       ) : null}
