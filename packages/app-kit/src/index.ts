@@ -75,6 +75,17 @@ export { RHFTextarea } from './form/rhf-textarea'
 export { useFormWithDraft } from './form/use-form-with-draft'
 export type { UseFormWithDraftOptions, UseFormWithDraftResult } from './form/use-form-with-draft'
 export type { DraftMode } from './form/draft-store-factory'
+export {
+  DRAFT_FORMS_STORAGE_KEY,
+  getDraftFormCatalog,
+  getDraftFormEntry,
+  registerDraftForm,
+  useDraftFormCatalog,
+} from './form/draft-form-registry'
+export type {
+  DraftFormCatalogEntry,
+  RegisterDraftFormInput,
+} from './form/draft-form-registry'
 
 export { FormPageShell } from './interfaces/form-page-shell'
 export type { FormPageShellProps } from './interfaces/form-page-shell'

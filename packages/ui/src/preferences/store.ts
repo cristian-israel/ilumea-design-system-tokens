@@ -35,8 +35,13 @@ export type Preferences = {
    * `auto` = browser recalcula pelo conteúdo da página.
    */
   tableColumnLayout: TableColumnLayout
-  /** Se true, rascunho de formulário zera no submit. */
+  /** Se true, rascunho de formulário zera no submit (fallback global). */
   clearDraftOnSubmit: boolean
+  /**
+   * Overrides por `draftKey`. Chave ausente = herda default do form ou o global.
+   * Não invente chaves aqui — o catálogo de forms fica no app-kit.
+   */
+  clearDraftOnSubmitByForm: Record<string, boolean>
 }
 
 export type ResolvedMode = 'light' | 'dark'
@@ -57,6 +62,7 @@ export const defaultPreferences: Preferences = {
   tableGridHorizontal: true,
   tableColumnLayout: 'auto',
   clearDraftOnSubmit: true,
+  clearDraftOnSubmitByForm: {},
 }
 
 type StoredPreferences = Partial<Preferences> & {
@@ -114,11 +120,55 @@ function readStored(): Preferences {
         typeof parsed.clearDraftOnSubmit === 'boolean'
           ? parsed.clearDraftOnSubmit
           : defaultPreferences.clearDraftOnSubmit,
+      clearDraftOnSubmitByForm: parseClearDraftOnSubmitByForm(parsed.clearDraftOnSubmitByForm),
       ...resolveGrid(parsed),
     }
   } catch {
     return defaultPreferences
   }
+}
+
+function parseClearDraftOnSubmitByForm(raw: unknown): Record<string, boolean> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
+  const out: Record<string, boolean> = {}
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof value === 'boolean' && key.length > 0) out[key] = value
+  }
+  return out
+}
+
+/**
+ * Resolve se o rascunho deve limpar no submit:
+ * override do usuário → default do form → global.
+ */
+export function resolveClearDraftOnSubmit(
+  draftKey: string,
+  formDefault?: boolean,
+  preferences: Pick<Preferences, 'clearDraftOnSubmit' | 'clearDraftOnSubmitByForm'> = usePreferencesStore.getState()
+    .preferences,
+): boolean {
+  const override = preferences.clearDraftOnSubmitByForm[draftKey]
+  if (typeof override === 'boolean') return override
+  if (typeof formDefault === 'boolean') return formDefault
+  return preferences.clearDraftOnSubmit
+}
+
+export function setClearDraftOnSubmitForForm(draftKey: string, value: boolean): void {
+  const { preferences, setPreferences } = usePreferencesStore.getState()
+  setPreferences({
+    clearDraftOnSubmitByForm: {
+      ...preferences.clearDraftOnSubmitByForm,
+      [draftKey]: value,
+    },
+  })
+}
+
+export function clearClearDraftOnSubmitForForm(draftKey: string): void {
+  const { preferences, setPreferences } = usePreferencesStore.getState()
+  if (!(draftKey in preferences.clearDraftOnSubmitByForm)) return
+  const next = { ...preferences.clearDraftOnSubmitByForm }
+  delete next[draftKey]
+  setPreferences({ clearDraftOnSubmitByForm: next })
 }
 
 export function resolveMode(mode: PreferencesMode): ResolvedMode {

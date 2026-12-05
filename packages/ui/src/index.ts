@@ -160,8 +160,11 @@ export type { OverlaySize, SheetSize } from './overlay/size'
 export {
   PREFERENCES_STORAGE_KEY,
   THEME_INIT_SCRIPT,
+  clearClearDraftOnSubmitForForm,
   defaultPreferences,
   preferencesModes,
+  resolveClearDraftOnSubmit,
+  setClearDraftOnSubmitForForm,
   tableColumnLayouts,
   tableDensities,
   toastPositions,

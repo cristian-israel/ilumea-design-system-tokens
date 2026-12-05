@@ -1,9 +1,13 @@
-import { usePreferencesStore } from '@cristian-israel/ilumea_ui'
+import {
+  resolveClearDraftOnSubmit,
+  usePreferencesStore,
+} from '@cristian-israel/ilumea_ui'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, type DefaultValues, type UseFormProps, type UseFormReturn } from 'react-hook-form'
 import type { StoreApi } from 'zustand'
 import type { ZodTypeAny } from 'zod'
 
+import { registerDraftForm } from './draft-form-registry'
 import {
   getOrCreateDraftStore,
   onDraftStoreHydrated,
@@ -29,7 +33,23 @@ export type UseFormWithDraftOptions<T extends object> = UseFormProps<T> & {
   draftMode?: DraftMode
   draftSchema?: ZodTypeAny
   excludeFields?: (keyof T)[]
-  /** Override da preferência global `clearDraftOnSubmit`. `false` preserva o rascunho no submit (ex.: filtros). */
+  /**
+   * Chave estável para preferências / catálogo.
+   * Default: `formId`. Em edit com id na chave, passe a base sem o id.
+   */
+  draftKey?: string
+  /** Rótulo humano no catálogo de Preferências. Fallback: `draftKey`. */
+  draftLabel?: string
+  /**
+   * Default de produto do form (independente do global).
+   * Filtros: `false` (mantém após Aplicar).
+   * Alias legado: `clearDraftOnSubmit`.
+   */
+  clearDraftOnSubmitDefault?: boolean
+  /**
+   * @deprecated Prefira `clearDraftOnSubmitDefault`. Mantido como alias.
+   * Default de produto do form; override do usuário e global vêm depois na resolução.
+   */
   clearDraftOnSubmit?: boolean
 }
 
@@ -43,6 +63,9 @@ export function useFormWithDraft<T extends object>({
   draftMode = 'cache',
   draftSchema,
   excludeFields = [],
+  draftKey: draftKeyProp,
+  draftLabel,
+  clearDraftOnSubmitDefault,
   clearDraftOnSubmit,
   ...useFormProps
 }: UseFormWithDraftOptions<T>): UseFormWithDraftResult<T> {
@@ -50,6 +73,14 @@ export function useFormWithDraft<T extends object>({
   const defaults = (useFormProps.defaultValues ?? {}) as DefaultValues<T>
   const defaultsRef = useRef(defaults)
   defaultsRef.current = defaults
+
+  const draftKey = (draftKeyProp ?? formId).trim() || formId
+  const formDefault =
+    typeof clearDraftOnSubmitDefault === 'boolean'
+      ? clearDraftOnSubmitDefault
+      : typeof clearDraftOnSubmit === 'boolean'
+        ? clearDraftOnSubmit
+        : undefined
 
   const form = useForm<T>({
     ...useFormProps,
@@ -65,6 +96,15 @@ export function useFormWithDraft<T extends object>({
   const syncingRef = useRef(false)
   const restoredRef = useRef(false)
   const [hydrated, setHydrated] = useState(!draft || draftMode !== 'persist')
+
+  useEffect(() => {
+    if (!draft) return
+    registerDraftForm({
+      draftKey,
+      label: draftLabel,
+      clearDraftOnSubmitDefault: formDefault,
+    })
+  }, [draft, draftKey, draftLabel, formDefault])
 
   useEffect(() => {
     if (!draft) {
@@ -121,8 +161,8 @@ export function useFormWithDraft<T extends object>({
     (onValid, onInvalid) => {
       return form.handleSubmit(
         async (data, event) => {
-          const shouldClear =
-            clearDraftOnSubmit ?? usePreferencesStore.getState().preferences.clearDraftOnSubmit
+          const preferences = usePreferencesStore.getState().preferences
+          const shouldClear = resolveClearDraftOnSubmit(draftKey, formDefault, preferences)
           if (!draft || !shouldClear) {
             return onValid(data, event)
           }
@@ -139,7 +179,7 @@ export function useFormWithDraft<T extends object>({
         onInvalid,
       )
     },
-    [clearDraftOnSubmit, discardDraft, draft, form],
+    [discardDraft, draft, draftKey, form, formDefault],
   )
 
   // Evita objeto `form` novo a cada render (quebra deps de useEffect que listam `form`).

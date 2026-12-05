@@ -1,4 +1,5 @@
 import {
+  Badge,
   Button,
   Card,
   CardContent,
@@ -6,6 +7,9 @@ import {
   CardTitle,
   Label,
   Switch,
+  clearClearDraftOnSubmitForForm,
+  resolveClearDraftOnSubmit,
+  setClearDraftOnSubmitForForm,
   toast,
   toastPositions,
   useIsMobileViewport,
@@ -14,6 +18,8 @@ import {
   type TableDensity,
   type ToastPosition,
 } from '@cristian-israel/ilumea_ui'
+
+import { useDraftFormCatalog } from '../form/draft-form-registry'
 
 const modeOptions: { id: PreferencesMode; label: string; hint: string }[] = [
   { id: 'system', label: 'Sistema', hint: 'Segue o sistema operacional' },
@@ -72,6 +78,7 @@ export function PreferencesPanel({ sections: sectionsProp }: PreferencesPanelPro
   const sections = { ...defaultSections, ...sectionsProp }
   const preferences = usePreferencesStore((state) => state.preferences)
   const setPreferences = usePreferencesStore((state) => state.setPreferences)
+  const draftForms = useDraftFormCatalog()
   const isMobile = useIsMobileViewport()
 
   return (
@@ -150,18 +157,76 @@ export function PreferencesPanel({ sections: sectionsProp }: PreferencesPanelPro
         <CardHeader>
           <CardTitle>Comportamento</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <div className="flex items-center gap-3">
-            <Switch
-              id="pref-clear-draft"
-              checked={preferences.clearDraftOnSubmit}
-              onCheckedChange={(checked) => setPreferences({ clearDraftOnSubmit: checked })}
-            />
-            <Label htmlFor="pref-clear-draft">Limpar rascunho no submit</Label>
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <Switch
+                id="pref-clear-draft"
+                checked={preferences.clearDraftOnSubmit}
+                onCheckedChange={(checked) => setPreferences({ clearDraftOnSubmit: checked })}
+              />
+              <Label htmlFor="pref-clear-draft">Limpar rascunho no submit</Label>
+            </div>
+            <p className="text-caption text-muted-foreground">
+              Padrão para formulários sem regra própria. Filtros e overrides por formulário podem
+              diferir.
+            </p>
           </div>
-          <p className="text-caption text-muted-foreground">
-            Vale para formulários com draft. Padrão: limpar no submit.
-          </p>
+
+          <div className="flex flex-col gap-3 border-t border-border pt-3">
+            <p className="text-label font-medium text-foreground">Por formulário</p>
+            {draftForms.length === 0 ? (
+              <p className="text-caption text-muted-foreground">
+                Abra um formulário com rascunho para ele aparecer aqui.
+              </p>
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {draftForms.map((entry) => {
+                  const hasOverride = entry.draftKey in preferences.clearDraftOnSubmitByForm
+                  const effective = resolveClearDraftOnSubmit(
+                    entry.draftKey,
+                    entry.clearDraftOnSubmitDefault,
+                    preferences,
+                  )
+                  const switchId = `pref-clear-draft-${entry.draftKey}`
+                  return (
+                    <li key={entry.draftKey} className="flex flex-col gap-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 flex-1 flex-col gap-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Label htmlFor={switchId} className="truncate">
+                              {entry.label}
+                            </Label>
+                            <Badge variant={hasOverride ? 'secondary' : 'outline'}>
+                              {hasOverride ? 'Personalizado' : 'Padrão'}
+                            </Badge>
+                          </div>
+                        </div>
+                        <Switch
+                          id={switchId}
+                          checked={effective}
+                          onCheckedChange={(checked) =>
+                            setClearDraftOnSubmitForForm(entry.draftKey, checked)
+                          }
+                        />
+                      </div>
+                      {hasOverride ? (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="w-fit"
+                          onClick={() => clearClearDraftOnSubmitForForm(entry.draftKey)}
+                        >
+                          Voltar ao padrão
+                        </Button>
+                      ) : null}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
         </CardContent>
       </Card>
       ) : null}

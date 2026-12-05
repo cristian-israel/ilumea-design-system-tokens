@@ -38,7 +38,11 @@ Demo: playground **Formulários** (campo “Campos”) e **Componentes → Formu
 
 - `draft: true` (padrão): store por `formId`; `draftMode: 'cache' | 'persist'`
 - `draft: false`: só `useForm` + `clearAll` = reset
-- Preferência `clearDraftOnSubmit` (padrão `true`): limpa rascunho e volta aos defaults no submit válido; `false` mantém valores
+- `draftKey` (default = `formId`): chave estável para preferências; em edit com id na chave, passe a base sem o id
+- `draftLabel`: rótulo no catálogo de Preferências (fallback: `draftKey`)
+- Limpar no submit — resolução: override do usuário (`clearDraftOnSubmitByForm[draftKey]`) → `clearDraftOnSubmitDefault` do form → preferência global `clearDraftOnSubmit` (padrão `true`)
+- Filtros: `clearDraftOnSubmitDefault: false` (mantém após Aplicar, independente do global). Alias legado: `clearDraftOnSubmit`
+- Catálogo automático: forms com `draft: true` registram-se ao montar; Preferências lista e permite override por form
 - Create / filtro: `persist`; edit populado: `cache`
 
 ## Create vs edit

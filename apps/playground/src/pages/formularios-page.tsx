@@ -161,12 +161,14 @@ function DemoFields({
   )
 }
 
-function useDemoForm(formId: string, kind: DraftKind) {
+function useDemoForm(formId: string, kind: DraftKind, draftLabel: string) {
   const action = useActionDialog()
   const { form, clearAll } = useFormWithDraft<FormValues>({
     formId,
     draft: kind !== 'none',
     draftMode: kind === 'persist' ? 'persist' : 'cache',
+    draftKey: formId,
+    draftLabel,
     resolver: zodResolver(schema),
     defaultValues,
   })
@@ -182,7 +184,11 @@ function useDemoForm(formId: string, kind: DraftKind) {
 }
 
 function ModalDemoForm({ formId, kind, onClose }: { formId: string; kind: DraftKind; onClose: () => void }) {
-  const { form, clearAll, submit, busy } = useDemoForm(formId, kind)
+  const { form, clearAll, submit, busy } = useDemoForm(
+    formId,
+    kind,
+    `Playground · modal · ${draftCopy[kind].title}`,
+  )
 
   return (
     <Form {...form}>
@@ -218,10 +224,10 @@ function DraftComboPanel({ kind }: { kind: DraftKind }) {
   const [sheetOpen, setSheetOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
-  const page = useDemoForm(pageId, kind)
-  const sheet = useDemoForm(sheetId, kind)
-  const drawer = useDemoForm(drawerId, kind)
   const copy = draftCopy[kind]
+  const page = useDemoForm(pageId, kind, `Playground · página · ${copy.title}`)
+  const sheet = useDemoForm(sheetId, kind, `Playground · sheet · ${copy.title}`)
+  const drawer = useDemoForm(drawerId, kind, `Playground · drawer · ${copy.title}`)
 
   return (
     <div className="flex flex-col gap-4">
