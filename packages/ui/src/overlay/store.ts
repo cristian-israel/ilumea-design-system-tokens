@@ -20,6 +20,8 @@ export type ModalConfig = {
   contentClassName?: string
   /** Path para navigate(replace) no dismiss. Requer `onOverlayRedirect` no UIProvider. */
   redirectOnClose?: string
+  /** Intercepta dismiss (X, Esc, clique fora). Retorne false para manter o modal aberto. */
+  beforeClose?: () => boolean | Promise<boolean>
   onClose?: () => void
 }
 
@@ -32,6 +34,8 @@ export type SheetConfig = {
   size?: SheetSize
   preventDismiss?: boolean
   redirectOnClose?: string
+  /** Intercepta dismiss (X, Esc, clique fora). Retorne false para manter o sheet aberto. */
+  beforeClose?: () => boolean | Promise<boolean>
   onClose?: () => void
 }
 
@@ -43,6 +47,8 @@ export type DrawerConfig = {
   preventDismiss?: boolean
   /** Path para navigate(replace) no dismiss. Requer `onOverlayRedirect` no UIProvider. */
   redirectOnClose?: string
+  /** Intercepta dismiss (Esc, arrastar, clique fora). Retorne false para manter o drawer aberto. */
+  beforeClose?: () => boolean | Promise<boolean>
   onClose?: () => void
 }
 

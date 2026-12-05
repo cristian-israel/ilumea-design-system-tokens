@@ -14,11 +14,12 @@ import {
   type TableDensity,
   type ToastPosition,
 } from '@cristian-israel/ilumea_ui'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 
 import { useOptionalPermissions } from '../permissions/permissions-provider'
 import {
-  DraftFormsPreferencesModal,
+  closeDraftFormsPreferencesModal,
+  openDraftFormsPreferencesModal,
   type DraftFormPreferenceItem,
 } from './draft-forms-preferences-modal'
 
@@ -83,7 +84,12 @@ export function PreferencesPanel({ sections: sectionsProp, draftForms }: Prefere
   const setPreferences = usePreferencesStore((state) => state.setPreferences)
   const permissions = useOptionalPermissions()
   const isMobile = useIsMobileViewport()
-  const [draftModalOpen, setDraftModalOpen] = useState(false)
+
+  useEffect(() => {
+    return () => {
+      closeDraftFormsPreferencesModal()
+    }
+  }, [])
 
   const visibleDraftForms = useMemo<DraftFormPreferenceItem[]>(() => {
     if (!draftForms || draftForms.length === 0) return []
@@ -219,17 +225,11 @@ export function PreferencesPanel({ sections: sectionsProp, draftForms }: Prefere
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => setDraftModalOpen(true)}
+                  onClick={() => openDraftFormsPreferencesModal({ draftForms: visibleDraftForms })}
                 >
                   Configurar formulários
                 </Button>
               </div>
-
-              <DraftFormsPreferencesModal
-                open={draftModalOpen}
-                onOpenChange={setDraftModalOpen}
-                draftForms={visibleDraftForms}
-              />
             </>
           ) : null}
         </CardContent>
