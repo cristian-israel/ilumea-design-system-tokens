@@ -211,7 +211,7 @@ export function PreferencesPanel({ sections: sectionsProp, draftForms }: Prefere
                   <p className="text-label font-medium text-foreground">Por formulário</p>
                   <p className="text-caption text-muted-foreground">
                     {overrideCount > 0
-                      ? `${visibleDraftForms.length} ${visibleDraftForms.length === 1 ? 'formulário' : 'formulários'} (${overrideCount} ${overrideCount === 1 ? 'personalizado' : 'personalizados'}).`
+                      ? `${visibleDraftForms.length} ${visibleDraftForms.length === 1 ? 'formulário' : 'formulários'} (${overrideCount} ${overrideCount === 1 ? 'alterado' : 'alterados'}).`
                       : `${visibleDraftForms.length} ${visibleDraftForms.length === 1 ? 'formulário disponível' : 'formulários disponíveis'}.`}
                   </p>
                 </div>
