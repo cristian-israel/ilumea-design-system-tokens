@@ -128,7 +128,7 @@ importers:
   packages/app-kit:
     dependencies:
       '@cristian-israel/ilumea_ui':
-        specifier: file:../ui
+        specifier: workspace:*
         version: link:../ui
       '@tanstack/react-table':
         specifier: ^8.21.3
