@@ -14,6 +14,7 @@ import {
   RHFSwitch,
   useActionDialog,
   useFormWithDraft,
+  type DraftFormPreferenceItem,
 } from '@cristian-israel/ilumea_app_kit'
 import {
   Button,
@@ -92,6 +93,15 @@ const draftCopy: Record<DraftKind, { title: string; description: string }> = {
   },
 }
 
+export const PLAYGROUND_DRAFT_FORMS: DraftFormPreferenceItem[] = (
+  ['persist', 'cache'] as const
+).flatMap((kind) => [
+  { draftKey: `pg-form-${kind}-page`, label: `Playground · página · ${draftCopy[kind].title}` },
+  { draftKey: `pg-form-${kind}-modal`, label: `Playground · modal · ${draftCopy[kind].title}` },
+  { draftKey: `pg-form-${kind}-sheet`, label: `Playground · sheet · ${draftCopy[kind].title}` },
+  { draftKey: `pg-form-${kind}-drawer`, label: `Playground · drawer · ${draftCopy[kind].title}` },
+])
+
 function DemoFields({
   formId,
   control,
@@ -161,14 +171,13 @@ function DemoFields({
   )
 }
 
-function useDemoForm(formId: string, kind: DraftKind, draftLabel: string) {
+function useDemoForm(formId: string, kind: DraftKind) {
   const action = useActionDialog()
   const { form, clearAll } = useFormWithDraft<FormValues>({
     formId,
     draft: kind !== 'none',
     draftMode: kind === 'persist' ? 'persist' : 'cache',
     draftKey: formId,
-    draftLabel,
     resolver: zodResolver(schema),
     defaultValues,
   })
@@ -184,11 +193,7 @@ function useDemoForm(formId: string, kind: DraftKind, draftLabel: string) {
 }
 
 function ModalDemoForm({ formId, kind, onClose }: { formId: string; kind: DraftKind; onClose: () => void }) {
-  const { form, clearAll, submit, busy } = useDemoForm(
-    formId,
-    kind,
-    `Playground · modal · ${draftCopy[kind].title}`,
-  )
+  const { form, clearAll, submit, busy } = useDemoForm(formId, kind)
 
   return (
     <Form {...form}>
@@ -225,9 +230,9 @@ function DraftComboPanel({ kind }: { kind: DraftKind }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
 
   const copy = draftCopy[kind]
-  const page = useDemoForm(pageId, kind, `Playground · página · ${copy.title}`)
-  const sheet = useDemoForm(sheetId, kind, `Playground · sheet · ${copy.title}`)
-  const drawer = useDemoForm(drawerId, kind, `Playground · drawer · ${copy.title}`)
+  const page = useDemoForm(pageId, kind)
+  const sheet = useDemoForm(sheetId, kind)
+  const drawer = useDemoForm(drawerId, kind)
 
   return (
     <div className="flex flex-col gap-4">

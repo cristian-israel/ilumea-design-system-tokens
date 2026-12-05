@@ -14,10 +14,13 @@ import {
   type TableDensity,
   type ToastPosition,
 } from '@cristian-israel/ilumea_ui'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
-import { useDraftFormCatalog } from '../form/draft-form-registry'
-import { DraftFormsPreferencesModal } from './draft-forms-preferences-modal'
+import { useOptionalPermissions } from '../permissions/permissions-provider'
+import {
+  DraftFormsPreferencesModal,
+  type DraftFormPreferenceItem,
+} from './draft-forms-preferences-modal'
 
 const modeOptions: { id: PreferencesMode; label: string; hint: string }[] = [
   { id: 'system', label: 'Sistema', hint: 'Segue o sistema operacional' },
@@ -52,6 +55,8 @@ export type PreferencesPanelSections = {
 
 export type PreferencesPanelProps = {
   sections?: PreferencesPanelSections
+  /** Catálogo explícito de formulários com rascunho fornecido pelo projeto. */
+  draftForms?: readonly DraftFormPreferenceItem[]
 }
 
 const defaultSections: Required<PreferencesPanelSections> = {
@@ -72,14 +77,37 @@ function sectionsBlurb(sections: Required<PreferencesPanelSections>): string {
   return `${head.charAt(0).toUpperCase()}${head.slice(1)}. As escolhas ficam neste navegador.`
 }
 
-export function PreferencesPanel({ sections: sectionsProp }: PreferencesPanelProps) {
+export function PreferencesPanel({ sections: sectionsProp, draftForms }: PreferencesPanelProps) {
   const sections = { ...defaultSections, ...sectionsProp }
   const preferences = usePreferencesStore((state) => state.preferences)
   const setPreferences = usePreferencesStore((state) => state.setPreferences)
-  const draftForms = useDraftFormCatalog()
+  const permissions = useOptionalPermissions()
   const isMobile = useIsMobileViewport()
   const [draftModalOpen, setDraftModalOpen] = useState(false)
-  const overrideCount = draftForms.reduce(
+
+  const visibleDraftForms = useMemo<DraftFormPreferenceItem[]>(() => {
+    if (!draftForms || draftForms.length === 0) return []
+    const byKey = new Map<string, DraftFormPreferenceItem>()
+    for (const raw of draftForms) {
+      const draftKey = raw.draftKey.trim()
+      if (!draftKey) continue
+      if (raw.permission && permissions && !permissions.hasPermission(raw.permission)) {
+        continue
+      }
+      const label = raw.label.trim() || draftKey
+      byKey.set(draftKey, {
+        draftKey,
+        label,
+        clearDraftOnSubmitDefault: raw.clearDraftOnSubmitDefault,
+        permission: raw.permission,
+      })
+    }
+    return Array.from(byKey.values()).sort((a, b) =>
+      a.label.localeCompare(b.label, 'pt-BR', { sensitivity: 'base' }),
+    )
+  }, [draftForms, permissions])
+
+  const overrideCount = visibleDraftForms.reduce(
     (acc, entry) => (entry.draftKey in preferences.clearDraftOnSubmitByForm ? acc + 1 : acc),
     0,
   )
@@ -176,32 +204,34 @@ export function PreferencesPanel({ sections: sectionsProp }: PreferencesPanelPro
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-            <div className="flex flex-col gap-0.5">
-              <p className="text-label font-medium text-foreground">Por formulário</p>
-              <p className="text-caption text-muted-foreground">
-                {draftForms.length === 0
-                  ? 'Nenhum formulário registrado ainda.'
-                  : overrideCount > 0
-                    ? `${draftForms.length} ${draftForms.length === 1 ? 'formulário' : 'formulários'} (${overrideCount} ${overrideCount === 1 ? 'personalizado' : 'personalizados'}).`
-                    : `${draftForms.length} ${draftForms.length === 1 ? 'formulário disponível' : 'formulários disponíveis'}.`}
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setDraftModalOpen(true)}
-            >
-              Configurar formulários
-            </Button>
-          </div>
+          {visibleDraftForms.length > 0 ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+                <div className="flex flex-col gap-0.5">
+                  <p className="text-label font-medium text-foreground">Por formulário</p>
+                  <p className="text-caption text-muted-foreground">
+                    {overrideCount > 0
+                      ? `${visibleDraftForms.length} ${visibleDraftForms.length === 1 ? 'formulário' : 'formulários'} (${overrideCount} ${overrideCount === 1 ? 'personalizado' : 'personalizados'}).`
+                      : `${visibleDraftForms.length} ${visibleDraftForms.length === 1 ? 'formulário disponível' : 'formulários disponíveis'}.`}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setDraftModalOpen(true)}
+                >
+                  Configurar formulários
+                </Button>
+              </div>
 
-          <DraftFormsPreferencesModal
-            open={draftModalOpen}
-            onOpenChange={setDraftModalOpen}
-            draftForms={draftForms}
-          />
+              <DraftFormsPreferencesModal
+                open={draftModalOpen}
+                onOpenChange={setDraftModalOpen}
+                draftForms={visibleDraftForms}
+              />
+            </>
+          ) : null}
         </CardContent>
       </Card>
       ) : null}

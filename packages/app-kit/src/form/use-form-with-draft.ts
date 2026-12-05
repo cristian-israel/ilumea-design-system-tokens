@@ -7,7 +7,6 @@ import { useForm, type DefaultValues, type UseFormProps, type UseFormReturn } fr
 import type { StoreApi } from 'zustand'
 import type { ZodTypeAny } from 'zod'
 
-import { registerDraftForm } from './draft-form-registry'
 import {
   getOrCreateDraftStore,
   onDraftStoreHydrated,
@@ -38,8 +37,6 @@ export type UseFormWithDraftOptions<T extends object> = UseFormProps<T> & {
    * Default: `formId`. Em edit com id na chave, passe a base sem o id.
    */
   draftKey?: string
-  /** Rótulo humano no catálogo de Preferências. Fallback: `draftKey`. */
-  draftLabel?: string
   /**
    * Default de produto do form (independente do global).
    * Filtros: `false` (mantém após Aplicar).
@@ -64,7 +61,6 @@ export function useFormWithDraft<T extends object>({
   draftSchema,
   excludeFields = [],
   draftKey: draftKeyProp,
-  draftLabel,
   clearDraftOnSubmitDefault,
   clearDraftOnSubmit,
   ...useFormProps
@@ -96,15 +92,6 @@ export function useFormWithDraft<T extends object>({
   const syncingRef = useRef(false)
   const restoredRef = useRef(false)
   const [hydrated, setHydrated] = useState(!draft || draftMode !== 'persist')
-
-  useEffect(() => {
-    if (!draft) return
-    registerDraftForm({
-      draftKey,
-      label: draftLabel,
-      clearDraftOnSubmitDefault: formDefault,
-    })
-  }, [draft, draftKey, draftLabel, formDefault])
 
   useEffect(() => {
     if (!draft) {

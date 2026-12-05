@@ -15,12 +15,21 @@ import {
   usePreferencesStore,
 } from '@cristian-israel/ilumea_ui'
 
-import type { DraftFormCatalogEntry } from '../form/draft-form-registry'
+import type { PermissionRequirement } from '../permissions/types'
+
+export type DraftFormPreferenceItem = {
+  draftKey: string
+  label: string
+  /** Default de produto do form (ex.: filtros = false). Ausente = herda global. */
+  clearDraftOnSubmitDefault?: boolean
+  /** Permissão opcional avaliada via PermissionsProvider, quando presente. */
+  permission?: PermissionRequirement
+}
 
 type DraftFormsPreferencesModalProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  draftForms: DraftFormCatalogEntry[]
+  draftForms: readonly DraftFormPreferenceItem[]
 }
 
 export function DraftFormsPreferencesModal({
@@ -29,6 +38,21 @@ export function DraftFormsPreferencesModal({
   draftForms,
 }: DraftFormsPreferencesModalProps) {
   const preferences = usePreferencesStore((state) => state.preferences)
+  const setPreferences = usePreferencesStore((state) => state.setPreferences)
+
+  const overrideCount = draftForms.reduce(
+    (acc, entry) => (entry.draftKey in preferences.clearDraftOnSubmitByForm ? acc + 1 : acc),
+    0,
+  )
+
+  const handleResetAll = () => {
+    if (overrideCount === 0) return
+    const next = { ...preferences.clearDraftOnSubmitByForm }
+    for (const entry of draftForms) {
+      delete next[entry.draftKey]
+    }
+    setPreferences({ clearDraftOnSubmitByForm: next })
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -44,7 +68,7 @@ export function DraftFormsPreferencesModal({
         <div className="max-h-[60vh] overflow-y-auto pr-1">
           {draftForms.length === 0 ? (
             <p className="text-caption text-muted-foreground">
-              Abra um formulário com rascunho para ele aparecer aqui.
+              Nenhum formulário disponível.
             </p>
           ) : (
             <ul className="flex flex-col gap-2">
@@ -66,8 +90,8 @@ export function DraftFormsPreferencesModal({
                         <Label htmlFor={switchId} className="truncate">
                           {entry.label}
                         </Label>
-                        <Badge variant={hasOverride ? 'secondary' : 'outline'}>
-                          {hasOverride ? 'Personalizado' : 'Padrão'}
+                        <Badge variant={hasOverride ? 'warning' : 'info'}>
+                          {hasOverride ? 'Alterado' : 'Padrão'}
                         </Badge>
                       </div>
                       <Switch
@@ -96,7 +120,16 @@ export function DraftFormsPreferencesModal({
           )}
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="flex-wrap items-center justify-between gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={overrideCount === 0}
+            onClick={handleResetAll}
+          >
+            Resetar todos ao padrão
+          </Button>
           <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
             Fechar
           </Button>
