@@ -7,6 +7,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Input,
   Label,
   Switch,
   clearClearDraftOnSubmitForForm,
@@ -14,6 +15,8 @@ import {
   setClearDraftOnSubmitForForm,
   usePreferencesStore,
 } from '@cristian-israel/ilumea_ui'
+import { Search } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 
 import type { PermissionRequirement } from '../permissions/types'
 
@@ -32,6 +35,14 @@ type DraftFormsPreferencesModalProps = {
   draftForms: readonly DraftFormPreferenceItem[]
 }
 
+function normalizeSearchText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+}
+
 export function DraftFormsPreferencesModal({
   open,
   onOpenChange,
@@ -39,6 +50,19 @@ export function DraftFormsPreferencesModal({
 }: DraftFormsPreferencesModalProps) {
   const preferences = usePreferencesStore((state) => state.preferences)
   const setPreferences = usePreferencesStore((state) => state.setPreferences)
+  const [query, setQuery] = useState('')
+
+  useEffect(() => {
+    if (!open) setQuery('')
+  }, [open])
+
+  const filteredDraftForms = useMemo(() => {
+    const normalizedQuery = normalizeSearchText(query)
+    if (!normalizedQuery) return draftForms
+    return draftForms.filter((entry) =>
+      normalizeSearchText(entry.label).includes(normalizedQuery),
+    )
+  }, [draftForms, query])
 
   const overrideCount = draftForms.reduce(
     (acc, entry) => (entry.draftKey in preferences.clearDraftOnSubmitByForm ? acc + 1 : acc),
@@ -56,7 +80,7 @@ export function DraftFormsPreferencesModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="md" draggable={false}>
+      <DialogContent size="xl" draggable={false}>
         <DialogHeader>
           <DialogTitle>Rascunhos por formulário</DialogTitle>
           <DialogDescription>
@@ -65,14 +89,35 @@ export function DraftFormsPreferencesModal({
           </DialogDescription>
         </DialogHeader>
 
+        {draftForms.length > 0 ? (
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Pesquisar formulário…"
+              aria-label="Pesquisar formulário"
+              className="pl-9"
+            />
+          </div>
+        ) : null}
+
         <div className="max-h-[60vh] overflow-y-auto pr-1">
           {draftForms.length === 0 ? (
             <p className="text-caption text-muted-foreground">
               Nenhum formulário disponível.
             </p>
+          ) : filteredDraftForms.length === 0 ? (
+            <p className="py-4 text-center text-caption text-muted-foreground">
+              Nenhum formulário encontrado para “{query.trim()}”.
+            </p>
           ) : (
-            <ul className="flex flex-col gap-2">
-              {draftForms.map((entry) => {
+            <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
+              {filteredDraftForms.map((entry) => {
                 const hasOverride = entry.draftKey in preferences.clearDraftOnSubmitByForm
                 const effective = resolveClearDraftOnSubmit(
                   entry.draftKey,
@@ -83,14 +128,14 @@ export function DraftFormsPreferencesModal({
                 return (
                   <li
                     key={entry.draftKey}
-                    className="flex flex-col gap-2 rounded-md border border-border px-3 py-2.5"
+                    className="flex flex-col justify-between gap-2 rounded-md border border-border px-3 py-2.5"
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                        <Label htmlFor={switchId} className="truncate">
+                      <div className="flex min-w-0 flex-1 items-center gap-2">
+                        <Label htmlFor={switchId} className="min-w-0 truncate" title={entry.label}>
                           {entry.label}
                         </Label>
-                        <Badge variant={hasOverride ? 'warning' : 'info'}>
+                        <Badge variant={hasOverride ? 'warning' : 'info'} className="shrink-0">
                           {hasOverride ? 'Alterado' : 'Padrão'}
                         </Badge>
                       </div>
