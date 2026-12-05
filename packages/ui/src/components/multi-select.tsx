@@ -205,16 +205,23 @@ export function MultiSelect<V extends string | number = string>({
               <CommandGroup>
                 {displayedOptions.map((option) => {
                   const selected = value.includes(option.value)
+                  // value do cmdk precisa ser único (várias opções podem ter o mesmo label).
+                  // A busca continua via shouldFilter={false} + filterSelectOptions.
                   return (
                     <CommandItem
                       key={String(option.value)}
-                      value={String(option[filterSearchOptions])}
+                      value={String(option.value)}
+                      keywords={[
+                        option.label,
+                        String(option.value),
+                        option.badge?.label ?? '',
+                      ].filter(Boolean)}
                       onSelect={() => toggleValue(option.value)}
                     >
                       {option.badge ? (
                         <Badge
                           variant={option.badge.variant ?? 'outline'}
-                          className="shrink-0 font-mono font-normal"
+                          className="pointer-events-none shrink-0 font-mono font-normal"
                         >
                           {option.badge.label}
                         </Badge>
