@@ -15,8 +15,9 @@ A tela de usuário é a mesma do operador, com a parte de operação fora. Use `
 
 No grupo `id: "sistema"`, o shell deixa esta cauda por último, nesta ordem:
 
-1. `saude`
-2. `atualizacao`
-3. `preferencias`
+1. `atualizacao`
+2. `preferencias`
 
 Outros itens do grupo permanecem antes, na ordem declarada. Item ausente é pulado.
+
+Saúde fica no grupo `id: "metricas"`, antes de `logs`. Logs é o último item desse grupo.

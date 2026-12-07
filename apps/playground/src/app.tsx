@@ -219,6 +219,7 @@ export function App() {
               <Route path="navegacao" element={<Navigate to="/design" replace />} />
               <Route path="preferencias" element={<PreferenciasPage />} />
               <Route path="saude" element={<SaudePage />} />
+              <Route path="logs" element={<PlaceholderPage title="Logs" />} />
               <Route path="atualizacao" element={<AtualizacaoPage />} />
               <Route path="comunicados" element={<ComunicadosPage />} />
               <Route path="config" element={<PlaceholderPage title="Configurações" />} />

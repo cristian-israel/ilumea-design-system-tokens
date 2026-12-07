@@ -8,6 +8,7 @@ import {
   PanelLeft,
   Megaphone,
   RefreshCw,
+  ScrollText,
   Settings,
   SlidersHorizontal,
   Users,
@@ -28,6 +29,7 @@ export const navSimples: NavGroup[] = [
       { id: 'comunicados', label: 'Comunicados', href: '/comunicados', icon: Megaphone },
       { id: 'config', label: 'Configurações', href: '/config', icon: Settings },
       { id: 'saude', label: 'Saúde', href: '/saude', icon: Activity },
+      { id: 'logs', label: 'Logs', href: '/logs', icon: ScrollText },
       { id: 'atualizacao', label: 'Atualização', href: '/atualizacao', icon: RefreshCw },
       { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
     ],
@@ -96,9 +98,16 @@ export const navGrupos: NavGroup[] = [
         icon: Settings,
         permission: 'admin:ver',
       },
-      { id: 'saude', label: 'Saúde', href: '/saude', icon: Activity },
       { id: 'atualizacao', label: 'Atualização', href: '/atualizacao', icon: RefreshCw },
       { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
+    ],
+  },
+  {
+    id: 'metricas',
+    label: 'Métricas',
+    items: [
+      { id: 'saude', label: 'Saúde', href: '/saude', icon: Activity },
+      { id: 'logs', label: 'Logs', href: '/logs', icon: ScrollText },
     ],
   },
 ]
