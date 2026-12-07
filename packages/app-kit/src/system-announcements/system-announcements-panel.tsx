@@ -6,7 +6,7 @@ import type { ColumnConfig, RowAction } from '../data-table/types'
 import { ListPageShell } from '../interfaces/list-page-shell'
 import { openSystemAnnouncementFormModal } from './announcement-form-modal'
 import { openSystemAnnouncementModal } from './announcement-modal'
-import type { SystemAnnouncementItem, SystemAnnouncementsPanelProps } from './types'
+import { isAnnouncementVigente, type SystemAnnouncementItem, type SystemAnnouncementsPanelProps } from './types'
 
 const SEVERITY_LABEL = {
   info: 'Informativo',
@@ -24,14 +24,6 @@ function formatWhen(value?: string | null) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
   return date.toLocaleString('pt-BR')
-}
-
-function vigenciaAberta(item: SystemAnnouncementItem) {
-  if (item.deliveryMode !== 'persistent' || !item.isActive) return false
-  if (!item.expiresAt) return true
-  const expires = Date.parse(item.expiresAt)
-  if (!Number.isFinite(expires)) return true
-  return expires > Date.now()
 }
 
 export function SystemAnnouncementsPanel({
@@ -54,6 +46,11 @@ export function SystemAnnouncementsPanel({
     return (value: string) => map.get(value) ?? value
   }, [targetOptions])
 
+  const rows = useMemo(
+    () => items.map((item) => ({ ...item, isActive: isAnnouncementVigente(item) })),
+    [items],
+  )
+
   const columns = useMemo<ColumnConfig<SystemAnnouncementItem>[]>(() => {
     const actions: RowAction<SystemAnnouncementItem>[] = [
       {
@@ -65,7 +62,7 @@ export function SystemAnnouncementsPanel({
       actions.push({
         title: 'Encerrar vigência',
         permission: permissions?.close,
-        hidden: (row) => !vigenciaAberta(row),
+        hidden: (row) => !isAnnouncementVigente(row),
         onClick: (row) => {
           void onClose(row)
         },
@@ -147,7 +144,7 @@ export function SystemAnnouncementsPanel({
       <DataTable
         tableId="ilumea-system-announcements"
         columns={columns}
-        data={items}
+        data={rows}
         isLoading={isLoading}
         preencherAltura={fillHeight}
         idKey="id"

@@ -440,6 +440,10 @@ export function DataTable<T extends object>({
     setPageIndex(0)
   }
 
+  const contextActions = contextTarget
+    ? rowActions.filter((action) => !action.hidden?.(contextTarget.row.original))
+    : []
+
   const showStatusPanel = !isLoading && (Boolean(error) || rows.length === 0)
   const emptyPanel = error ? (
     <EmptyState
@@ -755,19 +759,17 @@ export function DataTable<T extends object>({
             <ContextMenuContent className="w-56">
               {contextTarget ? (
                 <>
-                  {rowActions.filter((action) => !action.hidden?.(contextTarget.row.original)).length > 0 ? (
+                  {contextActions.length > 0 ? (
                     <>
                       <ContextMenuLabel>Ações do registro</ContextMenuLabel>
-                      {rowActions
-                        .filter((action) => !action.hidden?.(contextTarget.row.original))
-                        .map((action) => (
-                          <ContextMenuItem
-                            key={action.title}
-                            onSelect={() => action.onClick(contextTarget.row.original)}
-                          >
-                            {action.title}
-                          </ContextMenuItem>
-                        ))}
+                      {contextActions.map((action) => (
+                        <ContextMenuItem
+                          key={action.title}
+                          onSelect={() => action.onClick(contextTarget.row.original)}
+                        >
+                          {action.title}
+                        </ContextMenuItem>
+                      ))}
                       <ContextMenuSeparator />
                     </>
                   ) : null}

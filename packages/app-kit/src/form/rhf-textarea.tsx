@@ -45,8 +45,8 @@ export function RHFTextarea<T extends FieldValues>({
               id={id}
               placeholder={placeholder}
               disabled={disabled}
-              maxLength={maxLength}
               {...field}
+              maxLength={maxLength}
               value={field.value ?? ''}
             />
           </FormControl>

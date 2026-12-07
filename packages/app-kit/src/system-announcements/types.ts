@@ -39,6 +39,16 @@ export type SystemAnnouncementsPermissions = {
   delete?: string
 }
 
+export function isAnnouncementVigente(
+  item: Pick<SystemAnnouncementItem, 'deliveryMode' | 'isActive' | 'expiresAt'>,
+) {
+  if (item.deliveryMode !== 'persistent' || !item.isActive) return false
+  if (!item.expiresAt) return true
+  const expires = Date.parse(item.expiresAt)
+  if (!Number.isFinite(expires)) return true
+  return expires > Date.now()
+}
+
 export type SystemAnnouncementsPanelProps = {
   title?: string
   description?: string

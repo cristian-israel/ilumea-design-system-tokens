@@ -49,8 +49,8 @@ export function RHFInput<T extends FieldValues>({
               type={type}
               placeholder={placeholder}
               disabled={disabled}
-              maxLength={maxLength}
               {...field}
+              maxLength={maxLength}
               value={field.value ?? ''}
             />
           </FormControl>

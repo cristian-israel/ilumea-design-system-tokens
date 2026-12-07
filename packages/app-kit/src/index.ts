@@ -197,6 +197,7 @@ export { openSystemAnnouncementModal } from './system-announcements/announcement
 export type { OpenSystemAnnouncementModalOptions } from './system-announcements/announcement-modal'
 export { openSystemAnnouncementFormModal } from './system-announcements/announcement-form-modal'
 export {
+  isAnnouncementVigente,
   SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT,
   SYSTEM_ANNOUNCEMENT_TITLE_LIMIT,
 } from './system-announcements/types'
