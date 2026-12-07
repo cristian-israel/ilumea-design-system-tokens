@@ -1,8 +1,8 @@
 import {
   Avatar,
   AvatarFallback,
-  Badge,
   Button,
+  CountBadge,
   EmptyState,
   FloatingSegmentedControl,
   iconClassName,
@@ -120,15 +120,6 @@ function ShellListControls({
 
 const INBOX_SHEET_ID = 'shell-inbox'
 
-function TopbarCountBadge({ count }: { count: number }) {
-  if (count <= 0) return null
-  return (
-    <Badge className="absolute -top-1 -right-1 h-4 min-w-4 justify-center px-1" variant="destructive">
-      {count > 99 ? '99+' : count}
-    </Badge>
-  )
-}
-
 function NotificationRow({
   item,
   onSelect,
@@ -240,7 +231,7 @@ function NotificationsPopover({ list }: { list: ShellTopbarList }) {
       <PopoverTrigger asChild>
         <Button type="button" variant="ghost" size="icon" aria-label="Notificações" className="relative">
           <Bell className="size-4" />
-          <TopbarCountBadge count={list.count ?? 0} />
+          <CountBadge count={list.count ?? 0} variant="destructive" />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
@@ -414,7 +405,7 @@ function InboxSheetButton({ list }: { list: ShellTopbarList }) {
       }}
     >
       <Inbox className="size-4" />
-      <TopbarCountBadge count={list.count ?? unread} />
+      <CountBadge count={list.count ?? unread} variant="destructive" />
     </Button>
   )
 }

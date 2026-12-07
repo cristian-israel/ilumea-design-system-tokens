@@ -1,6 +1,6 @@
 import {
-  Badge,
   Button,
+  CountBadge,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -28,16 +28,6 @@ import type {
 /** Glifo único do chrome da DataTable (toolbar + header). */
 export const dataTableIconClassName = iconClassName.sm
 
-function ToolbarActionBadge({ value }: { value: number | string }) {
-  if (value === 0 || value === '0' || value === '') return null
-  const label = typeof value === 'number' ? (value > 99 ? '99+' : String(value)) : value
-  return (
-    <Badge className="absolute -top-1 -right-1 h-4 min-w-4 justify-center px-1" variant="destructive">
-      {label}
-    </Badge>
-  )
-}
-
 function ToolbarActionButton({ action }: { action: ToolbarAction }) {
   const Icon = action.icon
   const content = (
@@ -47,7 +37,11 @@ function ToolbarActionButton({ action }: { action: ToolbarAction }) {
     </>
   )
   const badge =
-    action.badge != null ? <ToolbarActionBadge value={action.badge} /> : null
+    action.badge == null ? null : typeof action.badge === 'number' ? (
+      <CountBadge count={action.badge} />
+    ) : (
+      <CountBadge label={action.badge} />
+    )
 
   if (action.href && !action.onClick) {
     return (

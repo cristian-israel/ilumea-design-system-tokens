@@ -8,6 +8,7 @@ Peças tipadas exportadas pelo `packages/ui/src/index.ts`. Variantes e estados: 
 |---|---|
 | Button | `ButtonProps` (+ `buttonVariants`) |
 | Badge | `BadgeProps` (+ `badgeVariants`) |
+| CountBadge | `CountBadgeProps` — contagem no canto do botão (`relative` no pai); default primary; sino/caixa usam `variant="destructive"` |
 | Input | `InputProps` |
 | Attachment | `AttachmentProps`, `AttachmentState` |
 | Textarea | `TextareaProps` |
