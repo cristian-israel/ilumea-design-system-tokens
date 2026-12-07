@@ -89,6 +89,13 @@ export type ToolbarReload = {
   disabled?: boolean
   /** Exibir "Recarregar" no menu de contexto (botão direito). Padrão: `true` quando `origem.tipo === 'consulta'`. */
   contextMenu?: boolean
+  /**
+   * Quando `true`, Recarregar fica desabilitado enquanto `filterApplied` for falso.
+   * Use em consultas que só fazem sentido após o modal Filtrar (relatórios).
+   */
+  requireFilter?: boolean
+  /** Host: há critério útil aplicado. Ignorado se `requireFilter` for falso/ausente. */
+  filterApplied?: boolean
 }
 
 export type ToolbarNovo = {

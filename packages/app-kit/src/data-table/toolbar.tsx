@@ -131,6 +131,7 @@ export function DataTableToolbarActions({
   extras,
   reload,
   reloadDisabled,
+  reloadTooltip = 'Recarregar',
   dependencies,
   novo,
   info,
@@ -142,6 +143,7 @@ export function DataTableToolbarActions({
   extras?: ToolbarAction[]
   reload?: () => void
   reloadDisabled?: boolean
+  reloadTooltip?: string
   dependencies?: ToolbarDependency[]
   novo?: ToolbarNovo
   info?: TableInfo
@@ -244,14 +246,14 @@ export function DataTableToolbarActions({
                 type="button"
                 variant="outline"
                 size="icon-sm"
-                aria-label="Recarregar"
+                aria-label={reloadTooltip}
                 disabled={reloadDisabled}
                 onClick={reload}
               >
                 <RefreshCw className={dataTableIconClassName} aria-hidden />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Recarregar</TooltipContent>
+            <TooltipContent>{reloadTooltip}</TooltipContent>
           </Tooltip>
         ) : null}
       </ToolbarSection>,

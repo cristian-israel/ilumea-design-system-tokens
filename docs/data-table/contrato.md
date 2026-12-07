@@ -16,7 +16,7 @@ A tabela **não busca dado**. Recebe `data`, mostra chrome (toolbar, filtros, pa
 | `data` | Linhas já resolvidas |
 | `origem` | Texto do rodapé (`socket` \| `consulta` + `lastUpdatedKey` \| `personalizado`) |
 | `mode` | `client` (padrão) ou `server` + `onStateChange` + `rowCount` |
-| `reload` / `novo` / `dependencies` / `extras` / `download` / `info` | Toolbar |
+| `reload` / `novo` / `dependencies` / `extras` / `download` / `info` | Toolbar. Em consultas com Filtrar: `reload.requireFilter` + `filterApplied` (host) bloqueiam Recarregar sem critério; omitir em CRUD e em consultas que aceitam lista vazia de filtro (ex.: logs). |
 | `download.customItems` | Itens extras no dropdown Baixar (host `onClick`; não misturar com json/csv/excel) |
 | `enableSelection` / `idKey` | Seleção de linhas (`Checkbox` na coluna `_selecao`) |
 

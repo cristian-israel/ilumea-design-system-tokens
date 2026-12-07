@@ -402,6 +402,11 @@ export function DataTable<T extends object>({
     [columns],
   )
   const finePointer = useFinePointer()
+  const reloadBlockedByFilter = Boolean(reload?.requireFilter && !reload.filterApplied)
+  const reloadDisabled = Boolean(reload?.disabled || isLoading || reloadBlockedByFilter)
+  const reloadTooltip = reloadBlockedByFilter
+    ? 'Aplique um filtro antes de recarregar'
+    : 'Recarregar'
   const canContextReload = Boolean(
     reload && (reload.contextMenu ?? origem.tipo === 'consulta'),
   )
@@ -558,7 +563,8 @@ export function DataTable<T extends object>({
           }
           extras={extras}
           reload={reload?.onClick}
-          reloadDisabled={reload?.disabled || isLoading}
+          reloadDisabled={reloadDisabled}
+          reloadTooltip={reloadTooltip}
           dependencies={dependencies}
           novo={novo}
           info={info}
@@ -870,11 +876,14 @@ export function DataTable<T extends object>({
                 <>
                   {contextTarget ? <ContextMenuSeparator /> : null}
                   <ContextMenuItem
-                    disabled={reload?.disabled || isLoading}
-                    onSelect={() => reload?.onClick()}
+                    disabled={reloadDisabled}
+                    onSelect={() => {
+                      if (reloadDisabled) return
+                      reload?.onClick()
+                    }}
                   >
                     <RefreshCw className={dataTableIconClassName} aria-hidden />
-                    Recarregar
+                    {reloadTooltip}
                   </ContextMenuItem>
                 </>
               ) : null}
