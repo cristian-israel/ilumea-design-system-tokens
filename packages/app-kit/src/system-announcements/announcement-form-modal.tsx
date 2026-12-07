@@ -84,7 +84,7 @@ function AnnouncementForm({
         severity: values.severity as SystemAnnouncementSeverity,
         deliveryMode: mode,
         durationMinutes: mode === 'persistent' ? duration : null,
-        targets: values.targets.length > 0 ? values.targets : undefined,
+        targets: Array.isArray(values.targets) && values.targets.length > 0 ? values.targets : undefined,
       })
       useUIStore.getState().closeModal(ANNOUNCEMENT_FORM_MODAL_ID)
     } finally {
@@ -182,17 +182,22 @@ export function openSystemAnnouncementFormModal({
   supportsInstantOnly?: boolean
   targetOptions?: SystemAnnouncementTargetOption[]
   onSubmit: (input: CreateSystemAnnouncementInput) => Promise<void>
-}) {
-  useUIStore.getState().openModal({
-    id: ANNOUNCEMENT_FORM_MODAL_ID,
-    title: 'Novo comunicado',
-    size: 'lg',
-    content: (
-      <AnnouncementForm
-        supportsInstantOnly={supportsInstantOnly}
-        targetOptions={targetOptions}
-        onSubmit={onSubmit}
-      />
-    ),
-  })
+}): () => void {
+  const open = () => {
+    useUIStore.getState().openModal({
+      id: ANNOUNCEMENT_FORM_MODAL_ID,
+      title: 'Novo comunicado',
+      size: 'lg',
+      content: (
+        <AnnouncementForm
+          supportsInstantOnly={supportsInstantOnly}
+          targetOptions={targetOptions}
+          onSubmit={onSubmit}
+        />
+      ),
+    })
+  }
+
+  const timer = window.setTimeout(open, 0)
+  return () => window.clearTimeout(timer)
 }

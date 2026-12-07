@@ -8,6 +8,8 @@ export type OpenReleaseNoteModalOptions = {
   modalId?: string
   /** Quando informado, o botão principal confirma a leitura e o dismiss também. */
   onAcknowledge?: () => void
+  /** Adia a abertura para o próximo tick, para o menu da linha não engolir o modal. Padrão true. */
+  defer?: boolean
 }
 
 function formatWhen(value?: string | null) {
@@ -56,7 +58,10 @@ function ReleaseNoteBody({
   )
 }
 
-export function openReleaseNoteModal(note: SystemReleaseNoteItem, options?: OpenReleaseNoteModalOptions) {
+export function openReleaseNoteModal(
+  note: SystemReleaseNoteItem,
+  options?: OpenReleaseNoteModalOptions,
+): () => void {
   const id = options?.modalId ?? `${RELEASE_NOTE_MODAL_PREFIX}-${note.id}`
   let settled = false
 
@@ -67,21 +72,31 @@ export function openReleaseNoteModal(note: SystemReleaseNoteItem, options?: Open
     useUIStore.getState().closeModal(id)
   }
 
-  useUIStore.getState().openModal({
-    id,
-    title: note.title,
-    size: 'md',
-    onClose: () => {
-      if (!options?.onAcknowledge || settled) return
-      settled = true
-      options.onAcknowledge()
-    },
-    content: (
-      <ReleaseNoteBody
-        note={note}
-        onAcknowledge={options?.onAcknowledge ? acknowledge : undefined}
-        onClose={() => useUIStore.getState().closeModal(id)}
-      />
-    ),
-  })
+  const open = () => {
+    useUIStore.getState().openModal({
+      id,
+      title: note.title,
+      size: 'md',
+      onClose: () => {
+        if (!options?.onAcknowledge || settled) return
+        settled = true
+        options.onAcknowledge()
+      },
+      content: (
+        <ReleaseNoteBody
+          note={note}
+          onAcknowledge={options?.onAcknowledge ? acknowledge : undefined}
+          onClose={() => useUIStore.getState().closeModal(id)}
+        />
+      ),
+    })
+  }
+
+  if (options?.defer === false) {
+    open()
+    return () => undefined
+  }
+
+  const timer = window.setTimeout(open, 0)
+  return () => window.clearTimeout(timer)
 }

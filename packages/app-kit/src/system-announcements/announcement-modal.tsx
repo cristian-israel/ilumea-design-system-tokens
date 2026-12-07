@@ -11,6 +11,11 @@ const SEVERITY_LABEL: Record<SystemAnnouncementSeverity, string> = {
 export type OpenSystemAnnouncementModalOptions = {
   modalId?: string
   onAcknowledge?: () => void
+  /**
+   * Adia a abertura para o próximo tick.
+   * Padrão true: o menu da linha fecha no mesmo clique e, se o modal nascer junto, o dismiss o engole.
+   */
+  defer?: boolean
 }
 
 function AnnouncementBody({
@@ -38,7 +43,7 @@ function AnnouncementBody({
 export function openSystemAnnouncementModal(
   item: SystemAnnouncementItem,
   options?: OpenSystemAnnouncementModalOptions,
-) {
+): () => void {
   const id = options?.modalId ?? `system-announcement-${item.id}`
   let settled = false
 
@@ -49,21 +54,31 @@ export function openSystemAnnouncementModal(
     useUIStore.getState().closeModal(id)
   }
 
-  useUIStore.getState().openModal({
-    id,
-    title: item.title,
-    size: 'md',
-    onClose: () => {
-      if (!options?.onAcknowledge || settled) return
-      settled = true
-      options.onAcknowledge()
-    },
-    content: (
-      <AnnouncementBody
-        item={item}
-        onAcknowledge={options?.onAcknowledge ? acknowledge : undefined}
-        onClose={() => useUIStore.getState().closeModal(id)}
-      />
-    ),
-  })
+  const open = () => {
+    useUIStore.getState().openModal({
+      id,
+      title: item.title,
+      size: 'md',
+      onClose: () => {
+        if (!options?.onAcknowledge || settled) return
+        settled = true
+        options.onAcknowledge()
+      },
+      content: (
+        <AnnouncementBody
+          item={item}
+          onAcknowledge={options?.onAcknowledge ? acknowledge : undefined}
+          onClose={() => useUIStore.getState().closeModal(id)}
+        />
+      ),
+    })
+  }
+
+  if (options?.defer === false) {
+    open()
+    return () => undefined
+  }
+
+  const timer = window.setTimeout(open, 0)
+  return () => window.clearTimeout(timer)
 }

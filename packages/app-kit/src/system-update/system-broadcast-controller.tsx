@@ -73,12 +73,12 @@ export function SystemBroadcastController({
   useEffect(() => {
     const item = currentRef.current
     if (!item || !currentKey) return
-    const id = `system-broadcast-${currentKey}`
-    let settled = false
+    const id = `system-broadcast-${currentKey.replaceAll(':', '-')}`
+    let alive = true
 
     const finish = () => {
-      if (settled) return
-      settled = true
+      if (!alive) return
+      alive = false
       setAcked((prev) => {
         if (prev.has(currentKey)) return prev
         const next = new Set(prev)
@@ -88,13 +88,22 @@ export function SystemBroadcastController({
       void onAcknowledgeRef.current?.(item)
     }
 
-    if (item.kind === 'announcement') {
-      openSystemAnnouncementModal(item.announcement, { modalId: id, onAcknowledge: finish })
-    } else {
-      openReleaseNoteModal(item.note, { modalId: id, onAcknowledge: finish })
-    }
+    const timer = window.setTimeout(() => {
+      if (!alive) return
+      if (item.kind === 'announcement') {
+        openSystemAnnouncementModal(item.announcement, {
+          modalId: id,
+          onAcknowledge: finish,
+          defer: false,
+        })
+      } else {
+        openReleaseNoteModal(item.note, { modalId: id, onAcknowledge: finish, defer: false })
+      }
+    }, 0)
 
     return () => {
+      alive = false
+      window.clearTimeout(timer)
       useUIStore.getState().closeModal(id)
     }
   }, [currentKey])

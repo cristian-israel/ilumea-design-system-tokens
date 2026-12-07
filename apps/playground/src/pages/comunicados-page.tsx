@@ -47,7 +47,7 @@ export function ComunicadosPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 pb-6">
+    <div className="flex flex-col gap-4 pb-6">
       <SystemBroadcastController
         forceReloadAt={forceReloadAt}
         pendingModals={pendingModals}
@@ -62,8 +62,7 @@ export function ComunicadosPage() {
       </div>
 
       <SystemAnnouncementsPanel
-        className="min-h-0 flex-1"
-        fillHeight
+        fillHeight={false}
         supportsInstantOnly={!restOnly}
         items={announcements}
         targetOptions={[...PLAYGROUND_ANNOUNCEMENT_TARGETS]}

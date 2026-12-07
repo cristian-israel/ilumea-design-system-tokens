@@ -129,12 +129,17 @@ export function openReleaseNoteFormModal({
 }: {
   defaultVersion?: string
   onSubmit: (input: CreateSystemReleaseNoteInput) => Promise<void>
-}) {
-  useUIStore.getState().openModal({
-    id: RELEASE_NOTE_FORM_MODAL_ID,
-    title: 'Nova nota de versão',
-    description: 'O destaque da última atualização usa a nota mais recente.',
-    size: 'lg',
-    content: <ReleaseNoteForm defaultVersion={defaultVersion} onSubmit={onSubmit} />,
-  })
+}): () => void {
+  const open = () => {
+    useUIStore.getState().openModal({
+      id: RELEASE_NOTE_FORM_MODAL_ID,
+      title: 'Nova nota de versão',
+      description: 'O destaque da última atualização usa a nota mais recente.',
+      size: 'lg',
+      content: <ReleaseNoteForm defaultVersion={defaultVersion} onSubmit={onSubmit} />,
+    })
+  }
+
+  const timer = window.setTimeout(open, 0)
+  return () => window.clearTimeout(timer)
 }
