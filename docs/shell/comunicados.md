@@ -1,21 +1,21 @@
 # Comunicados
 
-`SystemAnnouncementsPanel` lista avisos e abre o formulário. O aviso para quem está usando o sistema é um notice, não um dialog. O kit não busca, não grava e não escolhe o canal de entrega.
+`SystemAnnouncementsPanel` lista avisos. O formulário de criação pode ir por rota (padrão CRUD) ou pelo manager. O aviso para quem está usando o sistema é um notice, não um dialog. O kit não busca, não grava e não escolhe o canal de entrega.
 
-A fila que abre o aviso sozinho está em [fila-de-avisos.md](./fila-de-avisos.md). O card está em [feedback/overlays.md](../feedback/overlays.md#notice). A posição no menu está em [ordem-do-menu.md](./ordem-do-menu.md).
+A fila que abre o aviso sozinho está em [fila-de-avisos.md](./fila-de-avisos.md). O card está em [feedback/overlays.md](../feedback/overlays.md#notice). A posição no menu está em [ordem-do-menu.md](./ordem-do-menu.md). Create/edit em rota: [interfaces/rotas-overlays.md](../interfaces/rotas-overlays.md).
 
 Playground: **Comunicados**.
 
 ## Painel
 
-A tabela mostra o que o projeto passou em `items`. Recarregar, criar, encerrar e excluir só aparecem se o callback existir. `permissions.create`, `permissions.close` e `permissions.delete` escondem a ação de quem não pode.
+A tabela mostra o que o projeto passou em `items`. Recarregar, criar, encerrar e excluir só aparecem se o callback / href existir. `permissions.create`, `permissions.close` e `permissions.delete` escondem a ação de quem não pode.
 
 | Ação | Efeito no kit |
 | --- | --- |
 | Ver prévia | `showNotice`, botão **Fechar**, sem confirmar leitura |
 | Encerrar vigência | `onClose(item)`. Some no menu da linha e no botão direito quando o item não está vigente |
 | Excluir | `onDelete(item)` |
-| Novo aviso | `openSystemAnnouncementFormModal` |
+| Novo aviso | Com `createHref`: navega (host monta `RouteOverlayGate` + `SystemAnnouncementForm`). Sem href e com `onCreate`: `openSystemAnnouncementFormModal` |
 
 `fillHeight` (padrão `true`) estica a página. Use `false` quando já existe conteúdo abaixo da tabela.
 
@@ -44,6 +44,8 @@ O card do aviso ocupa a faixa disponível, entre `18rem` e `32rem`. Título curt
 `supportsInstantOnly` (padrão `true`) oferece os dois modos. `false` deixa só a vigência. O painel não esconde um instantâneo que já veio em `items`.
 
 `targetOptions` é a lista de destinos do projeto (`value` + `label`). Vazio no aviso significa “sem filtro de destino”. O kit guarda as strings e mostra o `label`. Quem emite para um destino ou para outro é o projeto.
+
+`audience: true` mostra três listas de ids numéricos: cargos, setores e usuários. As três vazias significam “sem restrição neste payload”. O kit não filtra a lista, não conhece administrador e não sabe o que o id representa. O projeto tira da lista, e da fila, o que o leitor não deve ver. Com `audience`, a tabela ganha a coluna **Público**.
 
 `CreateSystemAnnouncementInput` sai do formulário com título e mensagem já sem espaço nas pontas. `durationMinutes` só vai no modo `persistent`; vazio vira `null`.
 

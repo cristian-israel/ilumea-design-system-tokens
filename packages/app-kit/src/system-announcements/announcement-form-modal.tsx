@@ -5,7 +5,9 @@ import { useWatch } from 'react-hook-form'
 import { z } from 'zod'
 
 import { Form } from '../form/form-field'
+import { FormFieldSlot } from '../form/form-body'
 import { FormModalLayout } from '../form/form-modal'
+import { RHFArrayInput } from '../form/rhf-array-input'
 import { RHFInput } from '../form/rhf-input'
 import { RHFMultiSelect } from '../form/rhf-multi-select'
 import { RHFRadioGroup } from '../form/rhf-radio-group'
@@ -21,7 +23,7 @@ import {
 } from './types'
 
 export const ANNOUNCEMENT_FORM_MODAL_ID = 'system-announcement-form'
-const ANNOUNCEMENT_FORM_ID = 'system-announcement-create'
+export const SYSTEM_ANNOUNCEMENT_FORM_ID = 'system-announcement-create'
 
 const announcementFormSchema = z.object({
   title: z
@@ -44,6 +46,9 @@ const announcementFormSchema = z.object({
   deliveryMode: z.enum(['instant', 'persistent']),
   durationMinutes: z.string().trim(),
   targets: z.array(z.string()),
+  cargoIds: z.array(z.number()),
+  setorIds: z.array(z.number()),
+  userIds: z.array(z.number()),
 })
 
 type AnnouncementFormValues = z.infer<typeof announcementFormSchema>
@@ -55,21 +60,31 @@ function parseDuration(value: string): number | null {
   return Math.round(parsed)
 }
 
-function AnnouncementForm({
-  supportsInstantOnly,
-  targetOptions,
-  onSubmit,
-}: {
-  supportsInstantOnly: boolean
+function positiveIds(values: number[]) {
+  return [...new Set(values.filter((value) => Number.isFinite(value) && value > 0))]
+}
+
+export type SystemAnnouncementFormProps = {
+  supportsInstantOnly?: boolean
   targetOptions?: SystemAnnouncementTargetOption[]
+  audience?: boolean
   onSubmit: (input: CreateSystemAnnouncementInput) => Promise<void>
-}) {
+  onClose: () => void
+}
+
+export function SystemAnnouncementForm({
+  supportsInstantOnly = true,
+  targetOptions,
+  audience = false,
+  onSubmit,
+  onClose,
+}: SystemAnnouncementFormProps) {
   const [busy, setBusy] = useState(false)
   const { form, clearAll } = useFormWithDraft<AnnouncementFormValues>({
-    formId: ANNOUNCEMENT_FORM_ID,
+    formId: SYSTEM_ANNOUNCEMENT_FORM_ID,
     draft: true,
     draftMode: 'persist',
-    draftKey: ANNOUNCEMENT_FORM_ID,
+    draftKey: SYSTEM_ANNOUNCEMENT_FORM_ID,
     resolver: zodResolver(announcementFormSchema),
     defaultValues: {
       title: '',
@@ -78,6 +93,9 @@ function AnnouncementForm({
       deliveryMode: supportsInstantOnly ? 'instant' : 'persistent',
       durationMinutes: '',
       targets: [],
+      cargoIds: [],
+      setorIds: [],
+      userIds: [],
     },
   })
 
@@ -101,8 +119,11 @@ function AnnouncementForm({
         deliveryMode: mode,
         durationMinutes: mode === 'persistent' ? duration : null,
         targets: Array.isArray(values.targets) && values.targets.length > 0 ? values.targets : undefined,
+        cargoIds: audience ? positiveIds(values.cargoIds) : undefined,
+        setorIds: audience ? positiveIds(values.setorIds) : undefined,
+        userIds: audience ? positiveIds(values.userIds) : undefined,
       })
-      useUIStore.getState().closeModal(ANNOUNCEMENT_FORM_MODAL_ID)
+      onClose()
     } finally {
       setBusy(false)
     }
@@ -112,34 +133,38 @@ function AnnouncementForm({
     <Form {...form}>
       <form onSubmit={submit}>
         <FormModalLayout
-          cols={1}
+          cols={2}
           actions={{
             mode: 'create',
             busy,
-            onCancel: () => useUIStore.getState().closeModal(ANNOUNCEMENT_FORM_MODAL_ID),
+            onCancel: onClose,
             onClear: clearAll,
           }}
         >
-          <RHFInput
-            formId={ANNOUNCEMENT_FORM_ID}
-            control={form.control}
-            name="title"
-            label="Título"
-            required
-            maxLength={SYSTEM_ANNOUNCEMENT_TITLE_LIMIT.max}
-            description={`De ${SYSTEM_ANNOUNCEMENT_TITLE_LIMIT.min} a ${SYSTEM_ANNOUNCEMENT_TITLE_LIMIT.max} caracteres`}
-          />
-          <RHFTextarea
-            formId={ANNOUNCEMENT_FORM_ID}
-            control={form.control}
-            name="message"
-            label="Mensagem"
-            required
-            maxLength={SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT.max}
-            description={`De ${SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT.min} a ${SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT.max} caracteres`}
-          />
+          <FormFieldSlot colSpan={2}>
+            <RHFInput
+              formId={SYSTEM_ANNOUNCEMENT_FORM_ID}
+              control={form.control}
+              name="title"
+              label="Título"
+              required
+              maxLength={SYSTEM_ANNOUNCEMENT_TITLE_LIMIT.max}
+              description={`De ${SYSTEM_ANNOUNCEMENT_TITLE_LIMIT.min} a ${SYSTEM_ANNOUNCEMENT_TITLE_LIMIT.max} caracteres`}
+            />
+          </FormFieldSlot>
+          <FormFieldSlot colSpan={2}>
+            <RHFTextarea
+              formId={SYSTEM_ANNOUNCEMENT_FORM_ID}
+              control={form.control}
+              name="message"
+              label="Mensagem"
+              required
+              maxLength={SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT.max}
+              description={`De ${SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT.min} a ${SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT.max} caracteres`}
+            />
+          </FormFieldSlot>
           <RHFRadioGroup
-            formId={ANNOUNCEMENT_FORM_ID}
+            formId={SYSTEM_ANNOUNCEMENT_FORM_ID}
             control={form.control}
             name="severity"
             label="Severidade"
@@ -152,7 +177,7 @@ function AnnouncementForm({
           />
           {supportsInstantOnly ? (
             <RHFRadioGroup
-              formId={ANNOUNCEMENT_FORM_ID}
+              formId={SYSTEM_ANNOUNCEMENT_FORM_ID}
               control={form.control}
               name="deliveryMode"
               label="Entrega"
@@ -163,13 +188,13 @@ function AnnouncementForm({
               ]}
             />
           ) : (
-            <p className="text-caption text-muted-foreground">
+            <p className="self-end text-caption text-muted-foreground">
               Este projeto não tem socket. O comunicado fica vigente até expirar ou ser encerrado.
             </p>
           )}
           {showDuration ? (
             <RHFInput
-              formId={ANNOUNCEMENT_FORM_ID}
+              formId={SYSTEM_ANNOUNCEMENT_FORM_ID}
               control={form.control}
               name="durationMinutes"
               label="Vigência em minutos"
@@ -179,7 +204,7 @@ function AnnouncementForm({
           ) : null}
           {targetOptions && targetOptions.length > 0 ? (
             <RHFMultiSelect
-              formId={ANNOUNCEMENT_FORM_ID}
+              formId={SYSTEM_ANNOUNCEMENT_FORM_ID}
               control={form.control}
               name="targets"
               label="Alvos"
@@ -187,6 +212,41 @@ function AnnouncementForm({
               placeholder="Todos, se nenhum for escolhido"
               showSelected
             />
+          ) : null}
+          {audience ? (
+            <>
+              <FormFieldSlot colSpan={2}>
+                <p className="text-caption text-muted-foreground">
+                  Sem cargo, setor ou usuário, todo mundo que pode ver o aviso vê. O administrador sempre vê.
+                </p>
+              </FormFieldSlot>
+              <RHFArrayInput
+                formId={SYSTEM_ANNOUNCEMENT_FORM_ID}
+                control={form.control}
+                name="cargoIds"
+                valueType="number"
+                label="Cargos"
+                placeholder="ID do cargo"
+              />
+              <RHFArrayInput
+                formId={SYSTEM_ANNOUNCEMENT_FORM_ID}
+                control={form.control}
+                name="setorIds"
+                valueType="number"
+                label="Setores"
+                placeholder="ID do setor"
+              />
+              <FormFieldSlot colSpan={2}>
+                <RHFArrayInput
+                  formId={SYSTEM_ANNOUNCEMENT_FORM_ID}
+                  control={form.control}
+                  name="userIds"
+                  valueType="number"
+                  label="Usuários"
+                  placeholder="ID do usuário"
+                />
+              </FormFieldSlot>
+            </>
           ) : null}
         </FormModalLayout>
       </form>
@@ -197,10 +257,12 @@ function AnnouncementForm({
 export function openSystemAnnouncementFormModal({
   supportsInstantOnly = true,
   targetOptions,
+  audience,
   onSubmit,
 }: {
   supportsInstantOnly?: boolean
   targetOptions?: SystemAnnouncementTargetOption[]
+  audience?: boolean
   onSubmit: (input: CreateSystemAnnouncementInput) => Promise<void>
 }): () => void {
   const open = () => {
@@ -209,10 +271,12 @@ export function openSystemAnnouncementFormModal({
       title: 'Novo comunicado',
       size: 'lg',
       content: (
-        <AnnouncementForm
+        <SystemAnnouncementForm
           supportsInstantOnly={supportsInstantOnly}
           targetOptions={targetOptions}
+          audience={audience}
           onSubmit={onSubmit}
+          onClose={() => useUIStore.getState().closeModal(ANNOUNCEMENT_FORM_MODAL_ID)}
         />
       ),
     })

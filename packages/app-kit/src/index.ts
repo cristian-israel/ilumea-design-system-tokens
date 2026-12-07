@@ -195,7 +195,13 @@ export type {
 export { SystemAnnouncementsPanel } from './system-announcements/system-announcements-panel'
 export { openSystemAnnouncementModal } from './system-announcements/announcement-modal'
 export type { OpenSystemAnnouncementModalOptions } from './system-announcements/announcement-modal'
-export { openSystemAnnouncementFormModal } from './system-announcements/announcement-form-modal'
+export {
+  ANNOUNCEMENT_FORM_MODAL_ID,
+  SYSTEM_ANNOUNCEMENT_FORM_ID,
+  SystemAnnouncementForm,
+  openSystemAnnouncementFormModal,
+} from './system-announcements/announcement-form-modal'
+export type { SystemAnnouncementFormProps } from './system-announcements/announcement-form-modal'
 export {
   isAnnouncementVigente,
   SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT,

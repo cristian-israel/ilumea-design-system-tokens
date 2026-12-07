@@ -26,6 +26,14 @@ function formatWhen(value?: string | null) {
   return date.toLocaleString('pt-BR')
 }
 
+function audienceCaption(item: Pick<SystemAnnouncementItem, 'cargoIds' | 'setorIds' | 'userIds'>) {
+  const parts: string[] = []
+  if (item.cargoIds?.length) parts.push(`Cargos ${item.cargoIds.join(', ')}`)
+  if (item.setorIds?.length) parts.push(`Setores ${item.setorIds.join(', ')}`)
+  if (item.userIds?.length) parts.push(`Usuários ${item.userIds.join(', ')}`)
+  return parts.length > 0 ? parts.join(' · ') : ''
+}
+
 export function SystemAnnouncementsPanel({
   title = 'Comunicados',
   description = 'Avisos para quem está online agora ou para quem abrir o sistema dentro da vigência.',
@@ -34,8 +42,10 @@ export function SystemAnnouncementsPanel({
   isLoading,
   supportsInstantOnly = true,
   targetOptions,
+  audience = false,
   permissions,
   fillHeight = true,
+  createHref,
   onRefresh,
   onCreate,
   onClose,
@@ -115,6 +125,17 @@ export function SystemAnnouncementsPanel({
           return targets.map((target) => targetLabel(target)).join(', ')
         },
       },
+      ...(audience
+        ? ([
+            {
+              accessorKey: 'cargoIds',
+              title: 'Público',
+              type: 'string',
+              disableFilter: true,
+              onRenderCell: (_value, row) => audienceCaption(row) || '—',
+            },
+          ] as ColumnConfig<SystemAnnouncementItem>[])
+        : []),
       { accessorKey: 'isActive', title: 'Vigente', type: 'boolean' },
       {
         accessorKey: 'expiresAt',
@@ -137,7 +158,15 @@ export function SystemAnnouncementsPanel({
         actions,
       },
     ]
-  }, [onClose, onDelete, permissions?.close, permissions?.delete, targetLabel, targetOptions?.length])
+  }, [
+    audience,
+    onClose,
+    onDelete,
+    permissions?.close,
+    permissions?.delete,
+    targetLabel,
+    targetOptions?.length,
+  ])
 
   return (
     <ListPageShell title={title} description={description} className={className}>
@@ -151,16 +180,21 @@ export function SystemAnnouncementsPanel({
         origem={{ tipo: 'personalizado', texto: 'A lista é informada pela aplicação.' }}
         reload={onRefresh ? { onClick: () => void onRefresh() } : undefined}
         novo={
-          onCreate
+          createHref || onCreate
             ? {
                 label: 'Novo',
                 permission: permissions?.create,
-                onClick: () =>
-                  openSystemAnnouncementFormModal({
-                    supportsInstantOnly,
-                    targetOptions,
-                    onSubmit: onCreate,
-                  }),
+                ...(createHref
+                  ? { href: createHref }
+                  : {
+                      onClick: () =>
+                        openSystemAnnouncementFormModal({
+                          supportsInstantOnly,
+                          targetOptions,
+                          audience,
+                          onSubmit: onCreate!,
+                        }),
+                    }),
               }
             : undefined
         }

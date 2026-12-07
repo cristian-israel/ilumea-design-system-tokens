@@ -22,6 +22,10 @@ export type SystemAnnouncementItem = {
   seenCount?: number
   createdAt: string
   authorName?: string | null
+  /** Vazio significa todo mundo que pode ver o aviso neste app. */
+  cargoIds?: number[]
+  setorIds?: number[]
+  userIds?: number[]
 }
 
 export type CreateSystemAnnouncementInput = {
@@ -31,6 +35,9 @@ export type CreateSystemAnnouncementInput = {
   deliveryMode: SystemAnnouncementDeliveryMode
   durationMinutes?: number | null
   targets?: string[]
+  cargoIds?: number[]
+  setorIds?: number[]
+  userIds?: number[]
 }
 
 export type SystemAnnouncementsPermissions = {
@@ -58,9 +65,17 @@ export type SystemAnnouncementsPanelProps = {
   /** Quando `false`, o formulário só oferece entrega por vigência. Padrão: `true`. */
   supportsInstantOnly?: boolean
   targetOptions?: SystemAnnouncementTargetOption[]
+  /** Formulário pede cargo, setor e usuário. Vazio fica visível para todos. */
+  audience?: boolean
   permissions?: SystemAnnouncementsPermissions
   /** `false` em páginas que já têm conteúdo abaixo da tabela. Padrão: `true`. */
   fillHeight?: boolean
+  /**
+   * Deep link de criação (modo rota → overlay).
+   * Quando informado, o botão Novo navega; o host monta o formulário com `RouteOverlayGate`.
+   * Sem `createHref`, e com `onCreate`, o painel abre `openSystemAnnouncementFormModal` (manager só).
+   */
+  createHref?: string
   onRefresh?: () => void | Promise<void>
   onCreate?: (input: CreateSystemAnnouncementInput) => Promise<void>
   onClose?: (item: SystemAnnouncementItem) => Promise<void>
