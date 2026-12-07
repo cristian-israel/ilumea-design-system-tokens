@@ -95,6 +95,22 @@ export { LoginShell } from './auth/login-shell'
 export type { LoginLegalLink, LoginShellProps } from './auth/login-shell'
 export { AppKitProvider } from './provider/app-kit-provider'
 export type { AppKitProviderProps } from './provider/app-kit-provider'
+export {
+  AppUpdateProvider,
+  useAppUpdate,
+  useOptionalAppUpdate,
+} from './app-update/app-update-provider'
+export {
+  formatBuildLabel,
+  formatBuildTooltip,
+  shortBuildId,
+} from './app-update/version-utils'
+export type {
+  AppBuildInfo,
+  AppUpdateConfig,
+  AppUpdateContextValue,
+  AppUpdateTabTitleMode,
+} from './app-update/types'
 export { PRELOADER_BOOT_ID } from './preloader/types'
 export { PreloaderProvider, useOptionalPreloader, usePreloader } from './preloader/preloader-provider'
 export type {

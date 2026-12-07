@@ -7,12 +7,17 @@ export default defineConfig({
   plugins: [react(), dts({ tsconfigPath: './tsconfig.json', rollupTypes: true })],
   build: {
     lib: {
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: {
+        index: resolve(__dirname, 'src/index.ts'),
+        vite: resolve(__dirname, 'src/vite/app-version-plugin.ts'),
+      },
       formats: ['es'],
-      fileName: 'index',
+      fileName: (_format, entryName) => `${entryName}.js`,
     },
     rollupOptions: {
       external: [
+        /^node:/,
+        'vite',
         'react',
         'react-dom',
         'react/jsx-runtime',

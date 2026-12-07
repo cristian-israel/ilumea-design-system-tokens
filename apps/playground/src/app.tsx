@@ -1,5 +1,6 @@
 import {
   ActionDialogProvider,
+  AppUpdateProvider,
   FileViewerProvider,
   NotFoundPage,
   PermissionsProvider,
@@ -127,27 +128,29 @@ function AppProviders({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <UIProvider onOverlayRedirect={(path) => navigate(path, { replace: true })}>
-      <PermissionsProvider can={can}>
-        <PlaygroundPermissionsContext.Provider value={permissionsControl}>
-          <PreloaderProvider
-            brandName="Ilumea"
-            defaultMessage="Conferindo autenticação..."
-            currentPath={location.pathname}
-            onNavigate={(to, options) => navigate(to, { replace: options?.replace ?? true })}
-            minDurationMs={320}
-            timeoutMs={scenario === 'timeout' ? 2500 : 12000}
-            onRetry={handleRetry}
-          >
-            <PlaygroundBootContext.Provider value={{ triggerScenario }}>
-              <BootOrchestrator scenario={scenario} runId={runId}>
-                <FileViewerProvider>{children}</FileViewerProvider>
-              </BootOrchestrator>
-            </PlaygroundBootContext.Provider>
-          </PreloaderProvider>
-        </PlaygroundPermissionsContext.Provider>
-      </PermissionsProvider>
-    </UIProvider>
+    <AppUpdateProvider currentPath={location.pathname}>
+      <UIProvider onOverlayRedirect={(path) => navigate(path, { replace: true })}>
+        <PermissionsProvider can={can}>
+          <PlaygroundPermissionsContext.Provider value={permissionsControl}>
+            <PreloaderProvider
+              brandName="Ilumea"
+              defaultMessage="Conferindo autenticação..."
+              currentPath={location.pathname}
+              onNavigate={(to, options) => navigate(to, { replace: options?.replace ?? true })}
+              minDurationMs={320}
+              timeoutMs={scenario === 'timeout' ? 2500 : 12000}
+              onRetry={handleRetry}
+            >
+              <PlaygroundBootContext.Provider value={{ triggerScenario }}>
+                <BootOrchestrator scenario={scenario} runId={runId}>
+                  <FileViewerProvider>{children}</FileViewerProvider>
+                </BootOrchestrator>
+              </PlaygroundBootContext.Provider>
+            </PreloaderProvider>
+          </PlaygroundPermissionsContext.Provider>
+        </PermissionsProvider>
+      </UIProvider>
+    </AppUpdateProvider>
   )
 }
 

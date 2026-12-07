@@ -1,14 +1,21 @@
 import {
+  Badge,
   Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
 } from '@cristian-israel/ilumea_ui'
-import { ChevronsUpDown, LogOut } from 'lucide-react'
+import { ChevronsUpDown, LogOut, RefreshCw } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { useOptionalAppUpdate } from '../app-update/app-update-provider'
+import { formatBuildLabel, formatBuildTooltip, shortBuildId } from '../app-update/version-utils'
 import { cn } from '../lib/cn'
 import { formatNameAndSurname, getUserInitials } from '../lib/format-user'
 import type { LogoutPlacement, ShellHeaderMenuItem, ShellUserMenuItem } from '../navigation/types'
@@ -24,12 +31,88 @@ export function SidebarBrand({
   headerMenu?: ShellHeaderMenuItem[]
   collapsed?: boolean
 }) {
-  const mark =
+  const appUpdate = useOptionalAppUpdate()
+  const hasUpdate = Boolean(appUpdate?.hasUpdate)
+  const showVersion = Boolean(appUpdate?.showVersionInShell && appUpdate.current)
+  const versionLabel = showVersion ? formatBuildLabel(appUpdate?.current) : ''
+  const versionTooltip = appUpdate
+    ? formatBuildTooltip(appUpdate.current, appUpdate.remote, hasUpdate)
+    : ''
+  const hasHeaderMenu = Boolean(headerMenu?.length)
+
+  const baseMark =
     brandLogo ?? (
       <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-caption font-semibold text-primary-foreground">
         {brandName.slice(0, 1).toUpperCase()}
       </span>
     )
+
+  const mark = (
+    <span className="relative inline-flex shrink-0">
+      {baseMark}
+      {collapsed && hasUpdate ? (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-warning ring-2 ring-sidebar motion-safe:animate-pulse"
+        />
+      ) : null}
+    </span>
+  )
+
+  const updateBadgeContent = (
+    <Badge
+      variant="warning"
+      className="h-4 gap-1 px-1.5 py-0 text-caption leading-none motion-safe:animate-pulse"
+    >
+      <RefreshCw className="size-2.5 shrink-0" aria-hidden />
+      <span>Atualizar</span>
+    </Badge>
+  )
+
+  const subtitleNode = hasUpdate ? (
+    <TooltipProvider delayDuration={150}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          {hasHeaderMenu ? (
+            <span
+              role="button"
+              tabIndex={0}
+              onClick={(event) => {
+                event.preventDefault()
+                event.stopPropagation()
+                appUpdate?.reloadApp()
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  appUpdate?.reloadApp()
+                }
+              }}
+              className="mt-0.5 inline-flex w-fit cursor-pointer rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+            >
+              {updateBadgeContent}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => appUpdate?.reloadApp()}
+              className="mt-0.5 inline-flex w-fit cursor-pointer rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+            >
+              {updateBadgeContent}
+            </button>
+          )}
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          {versionTooltip ? `${versionTooltip} · Clique para atualizar` : 'Nova versão disponível · Clique para atualizar'}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  ) : versionLabel ? (
+    <span className="truncate text-caption text-muted-foreground" title={versionTooltip}>
+      {versionLabel}
+    </span>
+  ) : null
 
   const body = collapsed ? (
     mark
@@ -38,14 +121,39 @@ export function SidebarBrand({
       {mark}
       <div className="grid min-w-0 flex-1 text-left text-caption leading-tight">
         <span className="truncate font-semibold text-sidebar-foreground">{brandName}</span>
+        {subtitleNode}
       </div>
-      {headerMenu?.length ? (
+      {hasHeaderMenu ? (
         <ChevronsUpDown className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden />
       ) : null}
     </>
   )
 
-  if (!headerMenu?.length) {
+  if (!hasHeaderMenu) {
+    if (collapsed && hasUpdate) {
+      return (
+        <div className="flex h-14 shrink-0 items-center justify-center px-2">
+          <TooltipProvider delayDuration={150}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={`${brandName} — Nova versão disponível. Clique para atualizar.`}
+                  onClick={() => appUpdate?.reloadApp()}
+                  className="flex size-10 items-center justify-center rounded-md outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+                >
+                  {mark}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                {versionTooltip ? `${versionTooltip} · Clique para atualizar` : 'Nova versão disponível · Clique para atualizar'}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+      )
+    }
+
     return (
       <div
         className={cn(
@@ -75,7 +183,22 @@ export function SidebarBrand({
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side={collapsed ? 'right' : 'bottom'} align="start" className="w-56">
-          {headerMenu.map((item) => (
+          {hasUpdate ? (
+            <>
+              <DropdownMenuItem
+                onSelect={() => appUpdate?.reloadApp()}
+                className="gap-2 font-medium text-warning-subtle-foreground focus:bg-warning-subtle focus:text-warning-subtle-foreground"
+              >
+                <RefreshCw className="size-4 shrink-0" aria-hidden />
+                <span className="min-w-0 flex-1 truncate">
+                  Atualizar agora
+                  {appUpdate?.remote ? ` (${shortBuildId(appUpdate.remote.buildId)})` : ''}
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          ) : null}
+          {headerMenu!.map((item) => (
             <DropdownMenuItem key={item.id} onSelect={item.onSelect}>
               {item.label}
             </DropdownMenuItem>
