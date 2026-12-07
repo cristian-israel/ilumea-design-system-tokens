@@ -15,9 +15,10 @@ import {
   useSystemBroadcastMock,
 } from '../mocks/system-broadcast'
 
-type Profile = 'static' | 'rest' | 'full'
+type Profile = 'user' | 'static' | 'rest' | 'full'
 
 const profiles: { id: Profile; label: string }[] = [
+  { id: 'user', label: 'Usuário' },
   { id: 'static', label: 'Estático' },
   { id: 'rest', label: 'REST' },
   { id: 'full', label: 'Completo' },
@@ -29,7 +30,7 @@ function wait(ms: number) {
 
 export function AtualizacaoPage() {
   const { notes } = useSystemBroadcastMock()
-  const [profile, setProfile] = useState<Profile>('full')
+  const [profile, setProfile] = useState<Profile>('user')
   const [sessions, setSessions] = useState<SystemSessionsSummary | null>(null)
   const [loadingSessions, setLoadingSessions] = useState(false)
   const [refreshingNotes, setRefreshingNotes] = useState(false)
@@ -59,12 +60,15 @@ export function AtualizacaoPage() {
       </div>
 
       <SystemUpdatePanel
+        audience={profile === 'user' ? 'user' : 'operator'}
         description={
-          profile === 'static'
-            ? 'Front sem backend: só a build desta sessão e as notas já publicadas.'
-            : profile === 'rest'
-              ? 'Projeto com API, sem socket: reload e notas graváveis, sem card de sessões.'
-              : 'Projeto com API e socket: sessões, reload e notas graváveis.'
+          profile === 'user'
+            ? undefined
+            : profile === 'static'
+              ? 'Front sem backend: só a build desta sessão e as notas já publicadas.'
+              : profile === 'rest'
+                ? 'Projeto com API, sem socket: reload e notas graváveis, sem card de sessões.'
+                : 'Projeto com API e socket: sessões, reload e notas graváveis.'
         }
         sessions={
           profile === 'full'

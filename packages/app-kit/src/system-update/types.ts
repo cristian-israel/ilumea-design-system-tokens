@@ -57,9 +57,16 @@ export type SystemReleaseNotesAdapter = {
   onDelete?: (item: SystemReleaseNoteItem) => Promise<void>
 }
 
+export type SystemUpdateAudience = 'user' | 'operator'
+
 export type SystemUpdatePanelProps = {
   title?: string
   description?: string
+  /**
+   * `user`: notas e a build desta sessão.
+   * `operator`: inclui sessões conectadas, reload e gestão das notas.
+   */
+  audience?: SystemUpdateAudience
   sessions?: SystemSessionsAdapter | null
   forceReload?: SystemForceReloadAdapter | null
   releaseNotes?: SystemReleaseNotesAdapter | null

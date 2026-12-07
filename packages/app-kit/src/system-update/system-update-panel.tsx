@@ -23,6 +23,7 @@ import type {
   SystemForceReloadResult,
   SystemReleaseNoteItem,
   SystemReleaseNotesAdapter,
+  SystemUpdateAudience,
   SystemUpdatePanelProps,
 } from './types'
 
@@ -262,25 +263,47 @@ function ReleaseNotesSection({ releaseNotes }: { releaseNotes: SystemReleaseNote
   )
 }
 
+const userDescription = 'Notas da versão e a build carregada nesta sessão.'
+const operatorDescription =
+  'Build desta sessão, notas de versão e, quando o projeto permitir, sessões e reload forçado.'
+
+function notesForAudience(
+  releaseNotes: SystemReleaseNotesAdapter | null | undefined,
+  audience: SystemUpdateAudience,
+): SystemReleaseNotesAdapter | null {
+  if (!releaseNotes) return null
+  if (audience === 'operator') return releaseNotes
+  return {
+    items: releaseNotes.items,
+    isLoading: releaseNotes.isLoading,
+  }
+}
+
 export function SystemUpdatePanel({
   title = 'Atualização',
-  description = 'Build desta sessão, notas de versão e, quando o projeto permitir, sessões e reload forçado.',
+  description,
+  audience = 'operator',
   sessions,
   forceReload,
   releaseNotes,
 }: SystemUpdatePanelProps) {
+  const isUser = audience === 'user'
+  const visibleSessions = isUser ? null : sessions
+  const visibleReload = isUser ? null : forceReload
+  const visibleNotes = notesForAudience(releaseNotes, audience)
+  const resolvedDescription = description ?? (isUser ? userDescription : operatorDescription)
   const appUpdate = useOptionalAppUpdate()
   const [reason, setReason] = useState('')
-  const [includeCurrentTab, setIncludeCurrentTab] = useState(forceReload?.includeCurrentTabDefault ?? false)
+  const [includeCurrentTab, setIncludeCurrentTab] = useState(visibleReload?.includeCurrentTabDefault ?? false)
   const [pending, setPending] = useState(false)
   const [lastResult, setLastResult] = useState<SystemForceReloadResult | null>(null)
-  const busy = Boolean(forceReload?.isBusy) || pending
+  const busy = Boolean(visibleReload?.isBusy) || pending
 
   const trigger = async () => {
-    if (!forceReload || busy) return
+    if (!visibleReload || busy) return
     setPending(true)
     try {
-      const result = await forceReload.onTrigger({
+      const result = await visibleReload.onTrigger({
         includeCurrentTab,
         reason: reason.trim() || undefined,
       })
@@ -290,7 +313,7 @@ export function SystemUpdatePanel({
     }
   }
 
-  const reloadControls = forceReload ? (
+  const reloadControls = visibleReload ? (
     <div className="grid gap-4">
       <div className="grid max-w-xl gap-2">
         <Label htmlFor="system-reload-reason">Motivo para log de auditoria (opcional)</Label>
@@ -313,8 +336,8 @@ export function SystemUpdatePanel({
         <Label htmlFor="system-reload-include-tab">Incluir esta aba atual</Label>
       </div>
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
-        {forceReload.onQuickAnnouncement ? (
-          <Button type="button" variant="secondary" disabled={busy} onClick={forceReload.onQuickAnnouncement}>
+        {visibleReload.onQuickAnnouncement ? (
+          <Button type="button" variant="secondary" disabled={busy} onClick={visibleReload.onQuickAnnouncement}>
             <BellRing className="size-4" />
             Avisar atualização em breve
           </Button>
@@ -345,41 +368,41 @@ export function SystemUpdatePanel({
     <div className="flex w-full flex-col gap-4">
       <div>
         <h1 className="font-heading text-title font-medium">{title}</h1>
-        <p className="text-body text-muted-foreground">{description}</p>
+        <p className="text-body text-muted-foreground">{resolvedDescription}</p>
       </div>
 
-      {appUpdate || sessions ? (
-        <div className={appUpdate && sessions ? 'grid gap-4 md:grid-cols-2' : 'grid gap-4'}>
+      {appUpdate || visibleSessions ? (
+        <div className={appUpdate && visibleSessions ? 'grid gap-4 md:grid-cols-2' : 'grid gap-4'}>
           <BuildCard />
-          {sessions ? (
+          {visibleSessions ? (
             <Card>
               <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2 space-y-0">
                 <div className="space-y-1">
-                  <CardTitle>{sessions.title ?? 'Sessões conectadas'}</CardTitle>
+                  <CardTitle>{visibleSessions.title ?? 'Sessões conectadas'}</CardTitle>
                   <CardDescription>
-                    {sessions.description ?? 'Conexões que podem receber o comando agora.'}
+                    {visibleSessions.description ?? 'Conexões que podem receber o comando agora.'}
                   </CardDescription>
                 </div>
-                <Badge variant={sessions.summary ? 'info' : 'outline'}>
+                <Badge variant={visibleSessions.summary ? 'info' : 'outline'}>
                   <Radio className="mr-1 size-3" aria-hidden />
-                  {sessions.summary
-                    ? `${sessions.summary.totalSessions} ativa(s)`
-                    : (sessions.badgeLabel ?? 'Sob consulta')}
+                  {visibleSessions.summary
+                    ? `${visibleSessions.summary.totalSessions} ativa(s)`
+                    : (visibleSessions.badgeLabel ?? 'Sob consulta')}
                 </Badge>
               </CardHeader>
               <CardContent className="flex flex-col gap-3 text-caption">
-                {sessions.summary ? (
+                {visibleSessions.summary ? (
                   <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface-inset p-3">
                     <div className="flex flex-col gap-0.5">
                       <span className="text-muted-foreground">Abas / sockets</span>
                       <span className="font-heading text-title font-medium text-foreground">
-                        {sessions.summary.totalSessions}
+                        {visibleSessions.summary.totalSessions}
                       </span>
                     </div>
                     <div className="flex flex-col gap-0.5">
                       <span className="text-muted-foreground">Usuários únicos</span>
                       <span className="font-heading text-title font-medium text-foreground">
-                        {sessions.summary.uniqueUsers ?? '—'}
+                        {visibleSessions.summary.uniqueUsers ?? '—'}
                       </span>
                     </div>
                   </div>
@@ -394,11 +417,11 @@ export function SystemUpdatePanel({
                     type="button"
                     size="sm"
                     variant="secondary"
-                    disabled={sessions.isLoading || busy}
-                    onClick={() => void sessions.onConsult()}
+                    disabled={visibleSessions.isLoading || busy}
+                    onClick={() => void visibleSessions.onConsult()}
                   >
-                    <RefreshCw className={sessions.isLoading ? 'size-4 motion-safe:animate-spin' : 'size-4'} />
-                    {sessions.summary ? 'Atualizar contagem' : 'Consultar sessões'}
+                    <RefreshCw className={visibleSessions.isLoading ? 'size-4 motion-safe:animate-spin' : 'size-4'} />
+                    {visibleSessions.summary ? 'Atualizar contagem' : 'Consultar sessões'}
                   </Button>
                 </div>
               </CardContent>
@@ -407,7 +430,7 @@ export function SystemUpdatePanel({
         </div>
       ) : null}
 
-      {forceReload ? (
+      {visibleReload ? (
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2 space-y-0">
             <div className="space-y-1">
@@ -416,9 +439,9 @@ export function SystemUpdatePanel({
                 Recarrega as outras abas na hora. Com o switch desligado, esta aba permanece aberta.
               </CardDescription>
             </div>
-            {forceReload.permission ? (
+            {visibleReload.permission ? (
               <Can
-                permission={forceReload.permission}
+                permission={visibleReload.permission}
                 fallback={<Badge variant="outline">Somente leitura</Badge>}
               >
                 <Badge variant="warning">Ação administrativa</Badge>
@@ -428,12 +451,12 @@ export function SystemUpdatePanel({
             )}
           </CardHeader>
           <CardContent>
-            {forceReload.permission ? (
+            {visibleReload.permission ? (
               <Can
-                permission={forceReload.permission}
+                permission={visibleReload.permission}
                 fallback={
                   <p className="text-body text-muted-foreground">
-                    Sua conta não possui a permissão {forceReload.permission} para disparar o reload.
+                    Sua conta não possui a permissão {visibleReload.permission} para disparar o reload.
                   </p>
                 }
               >
@@ -446,7 +469,7 @@ export function SystemUpdatePanel({
         </Card>
       ) : null}
 
-      {releaseNotes ? <ReleaseNotesSection releaseNotes={releaseNotes} /> : null}
+      {visibleNotes ? <ReleaseNotesSection releaseNotes={visibleNotes} /> : null}
     </div>
   )
 }

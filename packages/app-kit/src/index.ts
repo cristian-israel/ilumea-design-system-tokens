@@ -188,6 +188,7 @@ export type {
   SystemReleaseNotesAdapter,
   SystemSessionsAdapter,
   SystemSessionsSummary,
+  SystemUpdateAudience,
   SystemUpdatePanelProps,
 } from './system-update/types'
 
@@ -207,7 +208,7 @@ export type {
 
 export { AppNavButton } from './navigation/app-nav-button'
 export type { AppNavButtonProps } from './navigation/app-nav-button'
-export { filterNavGroups, filterNavItems } from './navigation/filter-nav'
+export { filterNavGroups, filterNavItems, orderSystemNavItems, SYSTEM_NAV_TAIL } from './navigation/filter-nav'
 export { getPermissionForPath } from './navigation/find-nav-permission'
 export { flattenNavItems, filterNavByQuery } from './navigation/flatten-nav'
 export { createFavoritesStore } from './navigation/favorites'

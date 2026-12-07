@@ -16,6 +16,7 @@ Configs locais (ler antes de editar a área): `packages/*/src/**/.config.md`.
 | Overlays (modal/sheet/drawer/alert) | `ModalConfig`, `SheetConfig`, `DrawerConfig`, `AlertConfig` | [feedback/overlays.md](./feedback/overlays.md) | [overlay](../.cursor/rules/overlay.mdc) |
 | Preferências / tema claro-escuro | `Preferences`, `THEME_INIT_SCRIPT` em `@cristian-israel/ilumea_ui` | [ui/base.md](./ui/base.md#tema-e-transição-usepreferencesstore), Preferências no playground | — |
 | Diagnóstico (API / Socket) | `SystemHealthPanelProps`, `ApiHealthClient`, `SocketHealthClient` | [shell/health-monitor.md](./shell/health-monitor.md) | — |
+| Atualização (notas / operação) | `SystemUpdatePanelProps`, `SystemUpdateAudience` | [shell/atualizacao.md](./shell/atualizacao.md) | — |
 | DataTable | `DataTableProps`, `ColumnConfig`, … | [data-table/contrato.md](./data-table/contrato.md) | [data-table](../.cursor/rules/data-table.mdc) |
 | Formulário / draft / RHF / listas | `UseFormWithDraftOptions`, `RHFFieldArrayProps`, … | [form/contrato.md](./form/contrato.md) | [form](../.cursor/rules/form.mdc) |
 | Action / Confirm | `ActionState`, `ConfirmOptions` | [feedback/overlays.md](./feedback/overlays.md) | [action-dialog](../.cursor/rules/action-dialog.mdc) |

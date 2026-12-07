@@ -25,11 +25,11 @@ export const navSimples: NavGroup[] = [
       { id: 'clientes', label: 'Clientes', href: '/clientes', icon: Users },
       { id: 'formularios', label: 'Formulários', href: '/formularios', icon: FileText },
       { id: 'design', label: 'Design', href: '/design', icon: PanelLeft },
-      { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
-      { id: 'saude', label: 'Saúde', href: '/saude', icon: Activity },
-      { id: 'atualizacao', label: 'Atualização', href: '/atualizacao', icon: RefreshCw },
       { id: 'comunicados', label: 'Comunicados', href: '/comunicados', icon: Megaphone },
       { id: 'config', label: 'Configurações', href: '/config', icon: Settings },
+      { id: 'saude', label: 'Saúde', href: '/saude', icon: Activity },
+      { id: 'atualizacao', label: 'Atualização', href: '/atualizacao', icon: RefreshCw },
+      { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
     ],
   },
 ]
@@ -88,9 +88,6 @@ export const navGrupos: NavGroup[] = [
     label: 'Sistema',
     items: [
       { id: 'design', label: 'Design', href: '/design', icon: PanelLeft },
-      { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
-      { id: 'saude', label: 'Saúde', href: '/saude', icon: Activity },
-      { id: 'atualizacao', label: 'Atualização', href: '/atualizacao', icon: RefreshCw },
       { id: 'comunicados', label: 'Comunicados', href: '/comunicados', icon: Megaphone },
       {
         id: 'admin',
@@ -99,6 +96,9 @@ export const navGrupos: NavGroup[] = [
         icon: Settings,
         permission: 'admin:ver',
       },
+      { id: 'saude', label: 'Saúde', href: '/saude', icon: Activity },
+      { id: 'atualizacao', label: 'Atualização', href: '/atualizacao', icon: RefreshCw },
+      { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
     ],
   },
 ]
