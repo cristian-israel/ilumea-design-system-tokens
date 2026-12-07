@@ -8,6 +8,7 @@ import { usePreferencesStore } from '../preferences/store'
 import { AlertManager } from './alert-manager'
 import { DrawerManager } from './drawer-manager'
 import { ModalManager } from './modal-manager'
+import { NoticeManager } from './notice-manager'
 import { SheetManager } from './sheet-manager'
 import { useUIStore } from './store'
 
@@ -55,6 +56,7 @@ export function UIProvider({ children, onOverlayRedirect }: UIProviderProps) {
       <DrawerManager />
       <ModalManager />
       <AlertManager />
+      <NoticeManager />
       <PreferencesEffects />
     </TooltipProvider>
   )

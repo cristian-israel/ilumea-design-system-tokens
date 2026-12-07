@@ -35,7 +35,7 @@ export function ComunicadosPage() {
           announcement: {
             id,
             title: 'Comunicado simulado',
-            message: 'Este modal veio da fila local do playground.',
+            message: 'Este aviso veio da fila local do playground.',
             severity: 'info',
             deliveryMode: 'persistent',
             isActive: true,
@@ -78,12 +78,12 @@ export function ComunicadosPage() {
         <CardHeader>
           <CardTitle>Fila</CardTitle>
           <CardDescription>
-            Simula o que o host recebe no boot ou pelo socket. O controlador abre um modal por vez.
+            Simula o que o host recebe no boot ou pelo socket. O controlador abre um aviso por vez.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           <Button type="button" variant="secondary" onClick={enqueueModal}>
-            Simular modal pendente
+            Simular aviso pendente
           </Button>
           <Button type="button" variant="outline" onClick={() => setForceReloadAt(new Date().toISOString())}>
             Simular reload desta aba

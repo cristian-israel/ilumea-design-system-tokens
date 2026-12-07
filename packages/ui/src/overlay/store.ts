@@ -71,6 +71,20 @@ export type AlertConfig = {
   onClose?: () => void
 }
 
+export type NoticeSeverity = 'info' | 'warning' | 'destructive'
+
+/** Aviso em card, sem dialog. Um só botão. Fila de um por vez. */
+export type NoticeConfig = {
+  id: string
+  title: ReactNode
+  description?: ReactNode
+  severity?: NoticeSeverity
+  /** Rótulo do único botão. Padrão: Fechar. */
+  actionLabel?: string
+  /** Dispara só no clique do botão. `closeNotice` programático não chama. */
+  onClose?: () => void
+}
+
 type ModalState = ModalConfig & { open: boolean }
 type SheetState = SheetConfig & { open: boolean }
 type DrawerState = DrawerConfig & { open: boolean }
@@ -81,6 +95,8 @@ type UIStore = {
   drawers: DrawerState[]
   alert: AlertConfig | null
   alertQueue: AlertConfig[]
+  notice: NoticeConfig | null
+  noticeQueue: NoticeConfig[]
   /** Bloqueia dismiss de modal enquanto ActionDialog está ocupado. */
   actionBusy: boolean
   overlayNavigate: ((path: string) => void) | null
@@ -103,6 +119,8 @@ type UIStore = {
   showAlert: (alert: AlertConfig) => void
   closeAlert: () => void
   resetAlertQueue: () => void
+  showNotice: (notice: NoticeConfig) => void
+  closeNotice: (id?: string) => void
 }
 
 export function runOverlayRedirect(redirectOnClose?: string) {
@@ -116,6 +134,8 @@ export const useUIStore = create<UIStore>((set, get) => ({
   drawers: [],
   alert: null,
   alertQueue: [],
+  notice: null,
+  noticeQueue: [],
   actionBusy: false,
   overlayNavigate: null,
   setOverlayNavigate: (fn) => set({ overlayNavigate: fn }),
@@ -161,4 +181,20 @@ export const useUIStore = create<UIStore>((set, get) => ({
     set({ alert: next, alertQueue: next ? alertQueue.slice(1) : [] })
   },
   resetAlertQueue: () => set({ alertQueue: [] }),
+  showNotice: (data) => {
+    const { notice, noticeQueue } = get()
+    if (notice?.id === data.id) return
+    if (noticeQueue.some((item) => item.id === data.id)) return
+    if (!notice) set({ notice: data })
+    else set({ noticeQueue: [...noticeQueue, data] })
+  },
+  closeNotice: (id) => {
+    const { notice, noticeQueue } = get()
+    if (id && notice?.id !== id) {
+      set({ noticeQueue: noticeQueue.filter((item) => item.id !== id) })
+      return
+    }
+    const next = noticeQueue[0] ?? null
+    set({ notice: next, noticeQueue: next ? noticeQueue.slice(1) : [] })
+  },
 }))

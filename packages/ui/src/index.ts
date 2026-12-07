@@ -155,7 +155,7 @@ export type { UIProviderProps } from './overlay/ui-provider'
 export { overlayBackdropClassName } from './lib/overlay-backdrop'
 export { MOBILE_VIEWPORT_QUERY, useIsMobileViewport } from './lib/use-is-mobile-viewport'
 export { useUIStore } from './overlay/store'
-export type { AlertConfig, DrawerConfig, ModalConfig, SheetConfig } from './overlay/store'
+export type { AlertConfig, DrawerConfig, ModalConfig, NoticeConfig, NoticeSeverity, SheetConfig } from './overlay/store'
 export type { OverlaySize, SheetSize } from './overlay/size'
 export {
   PREFERENCES_STORAGE_KEY,

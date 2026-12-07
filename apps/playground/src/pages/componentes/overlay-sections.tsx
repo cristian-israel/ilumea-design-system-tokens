@@ -7,6 +7,7 @@ export function OverlaySections() {
   const openSheet = useUIStore((state) => state.openSheet)
   const openDrawer = useUIStore((state) => state.openDrawer)
   const showAlert = useUIStore((state) => state.showAlert)
+  const showNotice = useUIStore((state) => state.showNotice)
 
   return (
     <div className="flex flex-col gap-4">
@@ -71,6 +72,26 @@ export function OverlaySections() {
           }
         >
           Abrir Alert
+        </Button>
+      </ComponentSection>
+
+      <ComponentSection
+        title="Aviso"
+        description="Card no topo, sem dialog. Um botão. Comunicados usam este canal."
+      >
+        <Button
+          variant="secondary"
+          onClick={() =>
+            showNotice({
+              id: 'exemplo-aviso',
+              title: 'Manutenção hoje à noite',
+              description: 'O sistema pode ficar indisponível por alguns minutos.',
+              severity: 'warning',
+              actionLabel: 'Entendi',
+            })
+          }
+        >
+          Abrir aviso
         </Button>
       </ComponentSection>
     </div>

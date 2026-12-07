@@ -104,7 +104,9 @@ export function SystemBroadcastController({
     return () => {
       alive = false
       window.clearTimeout(timer)
-      useUIStore.getState().closeModal(id)
+      const store = useUIStore.getState()
+      if (item.kind === 'announcement') store.closeNotice(id)
+      else store.closeModal(id)
     }
   }, [currentKey])
 
