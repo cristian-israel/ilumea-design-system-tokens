@@ -25,7 +25,7 @@ Delay customizado só quando houver motivo explícito: `useDebouncedValue(query,
 
 - `SingleSelect` / `MultiSelect` — busca das opções
 - `DataTable` — campo **Buscar** (filtro global)
-- Sidebar — **Buscar rota**
+- Sidebar — **Buscar rota** (o breadcrumb escreve o rótulo nesse campo)
 
 Paleta de comandos (`Cmd+K`) ainda usa o filtro interno do `cmdk` (lista curta de atalhos). Se ganhar catálogo grande, migrar para o mesmo padrão.
 

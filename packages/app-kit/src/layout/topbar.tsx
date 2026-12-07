@@ -429,7 +429,7 @@ export function ShellTopbar({
   topbarActions,
   notifications,
   inbox,
-  onNavigate,
+  onSearchNav,
   onOpenMobile,
   onToggleSidebar,
   showSidebarControls,
@@ -441,7 +441,8 @@ export function ShellTopbar({
   topbarActions?: ReactNode
   notifications?: ShellTopbarList
   inbox?: ShellTopbarList
-  onNavigate: (href: string) => void
+  /** Preenche a busca de rotas da sidebar com o rótulo do trecho. */
+  onSearchNav?: (label: string) => void
   onOpenMobile: () => void
   onToggleSidebar: () => void
   showSidebarControls: boolean
@@ -487,12 +488,11 @@ export function ShellTopbar({
               return (
                 <span key={`${crumb.label}-${index}`} className="flex min-w-0 items-center gap-1">
                   {index > 0 ? <span>/</span> : null}
-                  {crumb.href && !last ? (
+                  {onSearchNav ? (
                     <button
                       type="button"
-                      className="truncate hover:text-foreground"
-                      data-ilumea-href={crumb.href}
-                      onClick={() => onNavigate(crumb.href!)}
+                      className={cn('truncate hover:text-foreground', last && 'text-foreground')}
+                      onClick={() => onSearchNav(crumb.label)}
                     >
                       {crumb.label}
                     </button>

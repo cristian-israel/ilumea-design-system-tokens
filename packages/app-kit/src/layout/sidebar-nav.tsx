@@ -12,7 +12,7 @@ import {
   useDebouncedValue,
 } from '@cristian-israel/ilumea_ui'
 import { ChevronDown, ChevronRight, Star } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 import { cn } from '../lib/cn'
 import { createFavoritesStore, type FavoritesStore } from '../navigation/favorites'
@@ -153,6 +153,7 @@ function BranchItem({
   forceOpen,
   navHrefs,
   collapseRoutesSignal,
+  onRouteExpanded,
 }: {
   item: NavItem
   currentPath: string
@@ -164,11 +165,17 @@ function BranchItem({
   forceOpen?: boolean
   navHrefs: readonly string[]
   collapseRoutesSignal: number
+  onRouteExpanded: (id: string, expanded: boolean) => void
 }) {
   const Icon = item.icon
   const active = itemOrChildActive(item, currentPath, navHrefs)
   const children = item.children ?? []
   const expanded = forceOpen || open
+
+  useEffect(() => {
+    onRouteExpanded(item.id, expanded)
+    return () => onRouteExpanded(item.id, false)
+  }, [item.id, expanded, onRouteExpanded])
 
   return (
     <div className="grid gap-0.5">
@@ -209,6 +216,7 @@ function BranchItem({
               forceOpen={forceOpen}
               navHrefs={navHrefs}
               collapseRoutesSignal={collapseRoutesSignal}
+              onRouteExpanded={onRouteExpanded}
             />
           ))}
         </div>
@@ -216,6 +224,8 @@ function BranchItem({
     </div>
   )
 }
+
+const noopRouteExpanded = (_id: string, _expanded: boolean) => {}
 
 function PopoverBranchItem({
   item,
@@ -298,6 +308,7 @@ function NavItemNode({
   forcePopover,
   navHrefs,
   collapseRoutesSignal = 0,
+  onRouteExpanded,
 }: {
   item: NavItem
   currentPath: string
@@ -309,6 +320,7 @@ function NavItemNode({
   forcePopover?: boolean
   navHrefs: readonly string[]
   collapseRoutesSignal?: number
+  onRouteExpanded?: (id: string, expanded: boolean) => void
 }) {
   const branchActive = itemOrChildActive(item, currentPath, navHrefs)
   const [open, setOpen] = useState(forceOpen || branchActive)
@@ -361,6 +373,7 @@ function NavItemNode({
         forceOpen={forceOpen}
         navHrefs={navHrefs}
         collapseRoutesSignal={collapseRoutesSignal}
+        onRouteExpanded={onRouteExpanded ?? noopRouteExpanded}
       />
     )
   }
@@ -386,6 +399,7 @@ function NavGroupBlock({
   forceOpen,
   navHrefs,
   collapseRoutesSignal,
+  onRouteExpanded,
 }: {
   group: NavGroup
   currentPath: string
@@ -395,6 +409,7 @@ function NavGroupBlock({
   forceOpen?: boolean
   navHrefs: readonly string[]
   collapseRoutesSignal: number
+  onRouteExpanded: (id: string, expanded: boolean) => void
 }) {
   const groupActive = useMemo(
     () => group.items.some((item) => itemOrChildActive(item, currentPath, navHrefs)),
@@ -432,6 +447,7 @@ function NavGroupBlock({
               forceOpen={forceOpen}
               navHrefs={navHrefs}
               collapseRoutesSignal={collapseRoutesSignal}
+              onRouteExpanded={onRouteExpanded}
             />
           ))}
         </div>
@@ -549,6 +565,10 @@ export function SidebarNav({
   favoritesStore,
   collapsed = false,
   collapseRoutesSignal = 0,
+  query,
+  onQueryChange,
+  focusSearchSignal = 0,
+  onExpandedRoutesChange,
 }: {
   groups: NavGroup[]
   currentPath: string
@@ -557,9 +577,33 @@ export function SidebarNav({
   collapsed?: boolean
   /** Incrementar fecha os ramos de rota. Grupos não entram nesse sinal. */
   collapseRoutesSignal?: number
+  query: string
+  onQueryChange: (value: string) => void
+  /** Incrementar foca o campo Buscar rota quando a sidebar está expandida. */
+  focusSearchSignal?: number
+  /** Algum ramo de rota está aberto. Grupos não entram. */
+  onExpandedRoutesChange?: (expanded: boolean) => void
 }) {
-  const [query, setQuery] = useState('')
+  const searchRef = useRef<HTMLInputElement>(null)
+  const focusedSearchSignal = useRef(0)
+  const expandedRouteIds = useRef(new Set<string>())
+  const onExpandedRoutesChangeRef = useRef(onExpandedRoutesChange)
+  onExpandedRoutesChangeRef.current = onExpandedRoutesChange
   const debouncedQuery = useDebouncedValue(query)
+
+  const reportRouteExpanded = useCallback((id: string, expanded: boolean) => {
+    const ids = expandedRouteIds.current
+    if (expanded) ids.add(id)
+    else ids.delete(id)
+    onExpandedRoutesChangeRef.current?.(ids.size > 0)
+  }, [])
+
+  useEffect(() => {
+    if (!focusSearchSignal || focusSearchSignal === focusedSearchSignal.current || collapsed) return
+    focusedSearchSignal.current = focusSearchSignal
+    searchRef.current?.focus()
+    searchRef.current?.select()
+  }, [focusSearchSignal, collapsed])
   const store = useMemo(() => favoritesStore ?? createFavoritesStore(), [favoritesStore])
   const favoriteIds = useSyncExternalStore(store.subscribe, store.getIds, () => [])
 
@@ -609,8 +653,9 @@ export function SidebarNav({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 px-2 py-2">
       <Input
+        ref={searchRef}
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => onQueryChange(event.target.value)}
         placeholder="Buscar rota"
         className="h-8 text-caption"
       />
@@ -632,6 +677,7 @@ export function SidebarNav({
                   forceOpen
                   navHrefs={navHrefs}
                   collapseRoutesSignal={collapseRoutesSignal}
+                  onRouteExpanded={reportRouteExpanded}
                 />
               ))}
             </div>
@@ -669,6 +715,7 @@ export function SidebarNav({
                 onToggleFavorite={store.toggle}
                 navHrefs={navHrefs}
                 collapseRoutesSignal={collapseRoutesSignal}
+                onRouteExpanded={reportRouteExpanded}
               />
             ))}
           </div>

@@ -35,6 +35,10 @@ function SidebarPanel({
   logoutPlacement,
   collapsed = false,
   collapseRoutesSignal = 0,
+  navQuery,
+  onNavQueryChange,
+  focusSearchSignal = 0,
+  onExpandedRoutesChange,
 }: {
   brandName: string
   brandLogo?: AppShellProps['brandLogo']
@@ -48,6 +52,10 @@ function SidebarPanel({
   logoutPlacement?: AppShellProps['logoutPlacement']
   collapsed?: boolean
   collapseRoutesSignal?: number
+  navQuery: string
+  onNavQueryChange: (value: string) => void
+  focusSearchSignal?: number
+  onExpandedRoutesChange?: (expanded: boolean) => void
 }) {
   return (
     <>
@@ -63,6 +71,10 @@ function SidebarPanel({
         onNavigate={onNavigate}
         collapsed={collapsed}
         collapseRoutesSignal={collapseRoutesSignal}
+        query={navQuery}
+        onQueryChange={onNavQueryChange}
+        focusSearchSignal={focusSearchSignal}
+        onExpandedRoutesChange={onExpandedRoutesChange}
       />
       <SidebarUserFooter
         title={user.title}
@@ -103,6 +115,10 @@ export function AppShell({
   const [sidebarOpen, setSidebarOpen] = useState(defaultSidebarOpen)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [collapseRoutesSignal, setCollapseRoutesSignal] = useState(0)
+  const [navQuery, setNavQuery] = useState('')
+  const [searchFocusTarget, setSearchFocusTarget] = useState<'desktop' | 'mobile' | null>(null)
+  const [searchFocusSignal, setSearchFocusSignal] = useState(0)
+  const [routesExpanded, setRoutesExpanded] = useState(false)
   const permissionsCtx = useOptionalPermissions()
   const resolvedCan = can ?? permissionsCtx?.can ?? (() => true)
   const groups = useMemo(() => filterNavGroups(nav, resolvedCan), [nav, resolvedCan])
@@ -111,6 +127,20 @@ export function AppShell({
   const navigate = (href: string) => {
     onNavigate(href)
     setMobileOpen(false)
+  }
+
+  const searchFromBreadcrumb = (label: string) => {
+    setNavQuery(label)
+    const desktop =
+      typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches
+    if (desktop) {
+      setSidebarOpen(true)
+      setSearchFocusTarget('desktop')
+    } else if (!hasMobileNav) {
+      setMobileOpen(true)
+      setSearchFocusTarget('mobile')
+    }
+    setSearchFocusSignal((value) => value + 1)
   }
 
   return (
@@ -124,7 +154,9 @@ export function AppShell({
         sidebarOpen={sidebarOpen}
         onToggleSidebar={hideSidebar ? undefined : () => setSidebarOpen((value) => !value)}
         onCollapseRoutes={
-          hideSidebar || !sidebarOpen ? undefined : () => setCollapseRoutesSignal((value) => value + 1)
+          hideSidebar || !sidebarOpen || !routesExpanded
+            ? undefined
+            : () => setCollapseRoutesSignal((value) => value + 1)
         }
       >
         <div className="fixed inset-0 flex overflow-hidden overscroll-none bg-background text-foreground">
@@ -152,6 +184,10 @@ export function AppShell({
               logoutPlacement={logoutPlacement}
               collapsed={!sidebarOpen}
               collapseRoutesSignal={collapseRoutesSignal}
+              navQuery={navQuery}
+              onNavQueryChange={setNavQuery}
+              focusSearchSignal={searchFocusTarget === 'desktop' ? searchFocusSignal : 0}
+              onExpandedRoutesChange={setRoutesExpanded}
             />
           </aside>
         ) : null}
@@ -174,6 +210,9 @@ export function AppShell({
                 onLogout={onLogout}
                 logoutPlacement={logoutPlacement}
                 collapseRoutesSignal={collapseRoutesSignal}
+                navQuery={navQuery}
+                onNavQueryChange={setNavQuery}
+                focusSearchSignal={searchFocusTarget === 'mobile' ? searchFocusSignal : 0}
               />
             </SheetContent>
           </Sheet>
@@ -186,7 +225,7 @@ export function AppShell({
             topbarActions={topbarActions}
             notifications={notifications}
             inbox={inbox}
-            onNavigate={navigate}
+            onSearchNav={hideSidebar ? undefined : searchFromBreadcrumb}
             onOpenMobile={() => setMobileOpen(true)}
             onToggleSidebar={() => setSidebarOpen((value) => !value)}
             showSidebarControls={!hideSidebar}

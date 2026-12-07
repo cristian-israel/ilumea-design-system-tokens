@@ -20,8 +20,10 @@ export type NavGroup = {
   items: NavItem[]
 }
 
+/** Trecho do breadcrumb. O clique preenche a busca de rotas do shell com `label`. */
 export type ShellBreadcrumb = {
   label: string
+  /** Legado. O shell usa só `label` na busca de rotas. */
   href?: string
 }
 
