@@ -75,4 +75,4 @@ type SystemReleaseNoteItem = {
 
 ## Menu
 
-No grupo `sistema`, `atualizacao` fica entre `comunicados` e `preferencias`. Contrato: [ordem-do-menu.md](./ordem-do-menu.md).
+No grupo `sistema`, `atualizacao` fica depois de `notificacoes` e antes de `preferencias`. Contrato: [ordem-do-menu.md](./ordem-do-menu.md).

@@ -11,8 +11,9 @@ O `id` do grupo e o `id` do item precisam ser estes. `href` e rótulo ficam com 
 Cauda, de cima para baixo:
 
 1. `comunicados`
-2. `atualizacao`
-3. `preferencias`
+2. `notificacoes`
+3. `atualizacao`
+4. `preferencias`
 
 Qualquer outro item do grupo fica antes, na ordem em que o projeto declarou.
 

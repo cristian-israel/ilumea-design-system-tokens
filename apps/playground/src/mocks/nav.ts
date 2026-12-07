@@ -1,6 +1,7 @@
 import type { NavGroup } from '@cristian-israel/ilumea_app_kit'
 import {
   Activity,
+  Bell,
   Building2,
   ClipboardList,
   FileText,
@@ -30,6 +31,7 @@ export const navSimples: NavGroup[] = [
       { id: 'saude', label: 'Saúde', href: '/saude', icon: Activity },
       { id: 'logs', label: 'Logs', href: '/logs', icon: ScrollText },
       { id: 'comunicados', label: 'Comunicados', href: '/comunicados', icon: Megaphone },
+      { id: 'notificacoes', label: 'Notificações', href: '/notificacoes', icon: Bell },
       { id: 'atualizacao', label: 'Atualização', href: '/atualizacao', icon: RefreshCw },
       { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
     ],
@@ -98,6 +100,7 @@ export const navGrupos: NavGroup[] = [
         permission: 'admin:ver',
       },
       { id: 'comunicados', label: 'Comunicados', href: '/comunicados', icon: Megaphone },
+      { id: 'notificacoes', label: 'Notificações', href: '/notificacoes', icon: Bell },
       { id: 'atualizacao', label: 'Atualização', href: '/atualizacao', icon: RefreshCw },
       { id: 'preferencias', label: 'Preferências', href: '/preferencias', icon: SlidersHorizontal },
     ],

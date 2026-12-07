@@ -1,7 +1,7 @@
 import type { NavGroup, NavItem } from './types'
 
 /** Cauda fixa do grupo `sistema`, de cima para baixo. O restante do grupo fica antes. */
-export const SYSTEM_NAV_TAIL = ['comunicados', 'atualizacao', 'preferencias'] as const
+export const SYSTEM_NAV_TAIL = ['comunicados', 'notificacoes', 'atualizacao', 'preferencias'] as const
 
 /** Cauda fixa do grupo `metricas`. Logs fica por último. */
 export const METRICS_NAV_TAIL = ['logs'] as const

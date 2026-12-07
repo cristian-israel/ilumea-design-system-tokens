@@ -35,6 +35,7 @@ import { HomePage, PlaceholderPage } from './pages/home-page'
 import { LoginPage } from './pages/login-page'
 import { AtualizacaoPage } from './pages/atualizacao-page'
 import { ComunicadosPage } from './pages/comunicados-page'
+import { NotificacoesPage } from './pages/notificacoes-page'
 import { PreferenciasPage } from './pages/preferencias-page'
 import { SaudePage } from './pages/saude-page'
 import { ShellLayout } from './pages/shell-layout'
@@ -222,6 +223,7 @@ export function App() {
               <Route path="logs" element={<PlaceholderPage title="Logs" />} />
               <Route path="atualizacao" element={<AtualizacaoPage />} />
               <Route path="comunicados" element={<ComunicadosPage />} />
+              <Route path="notificacoes" element={<NotificacoesPage />} />
               <Route path="config" element={<PlaceholderPage title="Configurações" />} />
               <Route path="ordens/abertas" element={<PlaceholderPage title="Ordens abertas" />} />
               <Route path="ordens/fechadas" element={<PlaceholderPage title="Ordens fechadas" />} />
