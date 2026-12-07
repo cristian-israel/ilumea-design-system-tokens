@@ -46,7 +46,7 @@ export function NoticeManager() {
   return (
     <>
       <div className={overlayBackdropClassName} data-state="open" aria-hidden />
-      <div className="pointer-events-none fixed inset-x-0 top-2 z-50 flex justify-center px-4">
+      <div className="pointer-events-none fixed inset-x-0 top-[calc(var(--topbar-height)+0.5rem)] z-50 flex justify-center px-4">
         <Card
           role={severity === 'info' ? 'status' : 'alert'}
           className="pointer-events-auto flex w-fit max-w-lg flex-col gap-3 p-4 shadow-md motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 motion-safe:duration-200"
