@@ -45,6 +45,11 @@ export type PreloaderProviderProps = {
   currentPath?: string
   /** Inicia bloqueado no boot até o app liberar (default: `true`). */
   initialActive?: boolean
+  /**
+   * Exibe o overlay. Com `false`, o splash não aparece e `finish({ redirectTo })`
+   * navega na hora (default: `true`).
+   */
+  enabled?: boolean
   /** Marca customizada (SVG/elemento). Fallback: monograma de `brandName`. */
   brand?: ReactNode
   brandName?: string

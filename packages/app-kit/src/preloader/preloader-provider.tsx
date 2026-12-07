@@ -47,6 +47,7 @@ export function PreloaderProvider({
   onNavigate,
   currentPath,
   initialActive = true,
+  enabled = true,
   brand,
   brandName = 'Ilumea',
   defaultMessage = 'Conferindo autenticação...',
@@ -55,7 +56,11 @@ export function PreloaderProvider({
   onRetry,
   bootElementId = PRELOADER_BOOT_ID,
 }: PreloaderProviderProps) {
-  const [state, setState] = useState<PreloaderState>(initialActive ? 'active' : 'idle')
+  const [state, setState] = useState<PreloaderState>(
+    initialActive && enabled ? 'active' : 'idle',
+  )
+  const enabledRef = useRef(enabled)
+  enabledRef.current = enabled
   const [pendingKeys, setPendingKeys] = useState<string[]>([])
   const [message, setMessageState] = useState<string | undefined>(defaultMessage)
   const [error, setError] = useState<PreloaderError | null>(null)
@@ -183,6 +188,19 @@ export function PreloaderProvider({
     performExitAfterMinDuration()
   }, [performExitAfterMinDuration])
 
+  // Preferência desligada: solta a tela na hora, sem overlay.
+  useEffect(() => {
+    if (enabled) return
+    holdsRef.current.clear()
+    finishIntentRef.current = null
+    awaitingRouteRef.current = null
+    clearScheduledReveal()
+    clearTimeoutGuard()
+    setPendingKeys([])
+    setError(null)
+    setState('idle')
+  }, [enabled, clearScheduledReveal, clearTimeoutGuard])
+
   // Handoff sem piscar: remove o preloader estático do index.html assim que o React monta.
   useLayoutEffect(() => {
     if (typeof document === 'undefined' || !bootElementId) return
@@ -244,6 +262,7 @@ export function PreloaderProvider({
 
   const hold = useCallback(
     (key: string, stepMessage?: string) => {
+      if (!enabledRef.current) return
       holdsRef.current.set(key, stepMessage)
       activateIfNeeded()
       syncMessageFromHolds()
@@ -276,6 +295,16 @@ export function PreloaderProvider({
 
   const finish = useCallback(
     (options?: PreloaderFinishOptions) => {
+      if (!enabledRef.current) {
+        holdsRef.current.clear()
+        setPendingKeys([])
+        setError(null)
+        setState('idle')
+        if (options?.redirectTo) {
+          void onNavigateRef.current?.(options.redirectTo, { replace: options?.replace ?? true })
+        }
+        return
+      }
       if (options?.force) {
         holdsRef.current.clear()
         setPendingKeys([])
@@ -291,6 +320,7 @@ export function PreloaderProvider({
 
   const restart = useCallback(
     (nextMessage?: string) => {
+      if (!enabledRef.current) return
       holdsRef.current.clear()
       finishIntentRef.current = null
       globalMessageRef.current = nextMessage ?? defaultMessage
@@ -303,6 +333,7 @@ export function PreloaderProvider({
 
   const fail = useCallback(
     (errorMessage?: string, retryFn?: () => void) => {
+      if (!enabledRef.current) return
       clearScheduledReveal()
       clearTimeoutGuard()
       awaitingRouteRef.current = null
@@ -330,7 +361,7 @@ export function PreloaderProvider({
   const controller = useMemo<PreloaderController>(
     () => ({
       state,
-      visible: state !== 'idle',
+      visible: enabled && state !== 'idle',
       pendingKeys,
       message,
       error,
@@ -341,20 +372,22 @@ export function PreloaderProvider({
       restart,
       fail,
     }),
-    [state, pendingKeys, message, error, hold, release, setMessage, finish, restart, fail],
+    [enabled, state, pendingKeys, message, error, hold, release, setMessage, finish, restart, fail],
   )
 
   return (
     <PreloaderContext.Provider value={controller}>
       {children}
-      <PreloaderOverlay
-        state={state}
-        brand={brand}
-        brandName={brandName}
-        message={message}
-        error={error}
-        onRetry={retryOverrideRef.current || onRetry ? handleRetry : undefined}
-      />
+      {enabled ? (
+        <PreloaderOverlay
+          state={state}
+          brand={brand}
+          brandName={brandName}
+          message={message}
+          error={error}
+          onRetry={retryOverrideRef.current || onRetry ? handleRetry : undefined}
+        />
+      ) : null}
     </PreloaderContext.Provider>
   )
 }

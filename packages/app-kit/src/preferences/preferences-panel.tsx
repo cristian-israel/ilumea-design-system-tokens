@@ -1,5 +1,4 @@
 import {
-  Badge,
   Button,
   Card,
   CardContent,
@@ -15,11 +14,8 @@ import {
   type TableDensity,
   type ToastPosition,
 } from '@cristian-israel/ilumea_ui'
-import { RefreshCw } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 
-import { useOptionalAppUpdate } from '../app-update/app-update-provider'
-import { formatBuildLabel, shortBuildId } from '../app-update/version-utils'
 import { useOptionalPermissions } from '../permissions/permissions-provider'
 import {
   closeDraftFormsPreferencesModal,
@@ -56,8 +52,6 @@ export type PreferencesPanelSections = {
   behavior?: boolean
   /** Densidade e grade da DataTable. Default true — desligue em apps sem tabela. */
   tables?: boolean
-  /** Card de versão e verificação manual de atualização (quando metadados de build existem). Default true. */
-  version?: boolean
 }
 
 export type PreferencesPanelProps = {
@@ -71,7 +65,6 @@ const defaultSections: Required<PreferencesPanelSections> = {
   toasts: true,
   behavior: true,
   tables: true,
-  version: true,
 }
 
 function sectionsBlurb(sections: Required<PreferencesPanelSections>): string {
@@ -90,22 +83,7 @@ export function PreferencesPanel({ sections: sectionsProp, draftForms }: Prefere
   const preferences = usePreferencesStore((state) => state.preferences)
   const setPreferences = usePreferencesStore((state) => state.setPreferences)
   const permissions = useOptionalPermissions()
-  const appUpdate = useOptionalAppUpdate()
   const isMobile = useIsMobileViewport()
-
-  const handleManualVersionCheck = async () => {
-    if (!appUpdate) return
-    const remote = await appUpdate.checkNow({ force: true })
-    if (!remote) {
-      toast.error('Não foi possível consultar o manifesto de versão agora.')
-      return
-    }
-    if (appUpdate.current && remote.buildId !== appUpdate.current.buildId) {
-      toast.warning('Nova versão encontrada! Clique em Atualizar agora quando desejar.')
-      return
-    }
-    toast.info('Você já está na versão mais recente.')
-  }
 
   useEffect(() => {
     return () => {
@@ -313,54 +291,6 @@ export function PreferencesPanel({ sections: sectionsProp, draftForms }: Prefere
           </p>
         </CardContent>
       </Card>
-      ) : null}
-
-      {sections.version && appUpdate && (appUpdate.current || appUpdate.hasUpdate) ? (
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-            <CardTitle>Versão do sistema</CardTitle>
-            {appUpdate.hasUpdate ? <Badge variant="warning">Atualização disponível</Badge> : null}
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted-foreground">
-              {appUpdate.current ? (
-                <span>
-                  Em execução:{' '}
-                  <strong className="font-mono font-medium text-foreground">
-                    {formatBuildLabel(appUpdate.current)}
-                  </strong>
-                </span>
-              ) : null}
-              {appUpdate.hasUpdate && appUpdate.remote ? (
-                <span>
-                  Nova build:{' '}
-                  <strong className="font-mono font-medium text-warning-subtle-foreground">
-                    {shortBuildId(appUpdate.remote.buildId)}
-                  </strong>
-                </span>
-              ) : null}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {appUpdate.hasUpdate ? (
-                <Button type="button" size="sm" onClick={() => appUpdate.reloadApp()}>
-                  <RefreshCw className="size-4" />
-                  Atualizar agora
-                </Button>
-              ) : null}
-              <Button
-                type="button"
-                size="sm"
-                variant={appUpdate.hasUpdate ? 'outline' : 'secondary'}
-                disabled={appUpdate.isChecking}
-                onClick={() => void handleManualVersionCheck()}
-              >
-                <RefreshCw className={appUpdate.isChecking ? 'size-4 motion-safe:animate-spin' : 'size-4'} />
-                Verificar atualização
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
       ) : null}
     </div>
   )

@@ -13,6 +13,7 @@ Exports: `PreloaderProvider`, `usePreloader`, `useOptionalPreloader`, `PRELOADER
 
 | Método / prop | Papel |
 |---|---|
+| `enabled` | Exibe o overlay (default `true`). Com `false`, o splash não aparece e `finish({ redirectTo })` navega na hora |
 | `hold(key, message?)` | Registra pendência nomeada e ativa/mantém o preloader com mensagem opcional |
 | `release(key)` | Libera pendência; se `finish()` já foi chamado e zerar pendências, inicia a saída |
 | `setMessage(msg, key?)` | Atualiza a mensagem da etapa ou global |

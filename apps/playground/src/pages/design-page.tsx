@@ -2,6 +2,7 @@ import { Button, Card, CardContent, CardHeader, CardTitle, Label, Switch } from 
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router'
 
+import { readShowPreloader, writeShowPreloader } from '../show-preloader'
 import type { ShellNavContext } from './shell-layout'
 
 const NATURAL_PALETTE_KEY = 'ilumea:playground:natural-palette'
@@ -26,6 +27,7 @@ function applyNaturalPalette(on: boolean) {
 export function DesignPage() {
   const { mode, setMode } = useOutletContext<ShellNavContext>()
   const [naturalPalette, setNaturalPalette] = useState(readNaturalPalette)
+  const [showPreloader, setShowPreloader] = useState(readShowPreloader)
 
   useEffect(() => {
     applyNaturalPalette(naturalPalette)
@@ -40,6 +42,29 @@ export function DesignPage() {
         <CardContent className="text-body text-muted-foreground">
           Identidade fixa: shell na frente (sidebar flutuante). Mesa flat — header e conteúdo sem
           encapsulamento. Não é preferência do usuário.
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Preloader</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-3">
+          <div className="flex items-center gap-3">
+            <Switch
+              id="show-preloader"
+              checked={showPreloader}
+              onCheckedChange={(checked) => {
+                setShowPreloader(checked)
+                writeShowPreloader(checked)
+              }}
+            />
+            <Label htmlFor="show-preloader">Exibir preloader</Label>
+          </div>
+          <p className="text-caption text-muted-foreground">
+            Desligado, o splash não aparece neste navegador. Ligado de novo, o boot volta no próximo
+            carregamento.
+          </p>
         </CardContent>
       </Card>
 

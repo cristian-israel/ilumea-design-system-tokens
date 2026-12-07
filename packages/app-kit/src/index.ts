@@ -166,6 +166,45 @@ export type {
   SocketHealthClient,
   SystemHealthPanelProps,
 } from './health/types'
+
+export { SystemUpdatePanel } from './system-update/system-update-panel'
+export { openReleaseNoteModal } from './system-update/release-note-modal'
+export type { OpenReleaseNoteModalOptions } from './system-update/release-note-modal'
+export { openReleaseNoteFormModal } from './system-update/release-note-form-modal'
+export {
+  APP_BOOTED_AT,
+  SystemBroadcastController,
+  markSystemForceReloadHandled,
+} from './system-update/system-broadcast-controller'
+export type {
+  SystemBroadcastControllerProps,
+  SystemBroadcastModalItem,
+} from './system-update/system-broadcast-controller'
+export type {
+  CreateSystemReleaseNoteInput,
+  SystemForceReloadAdapter,
+  SystemForceReloadResult,
+  SystemReleaseNoteItem,
+  SystemReleaseNotesAdapter,
+  SystemSessionsAdapter,
+  SystemSessionsSummary,
+  SystemUpdatePanelProps,
+} from './system-update/types'
+
+export { SystemAnnouncementsPanel } from './system-announcements/system-announcements-panel'
+export { openSystemAnnouncementModal } from './system-announcements/announcement-modal'
+export type { OpenSystemAnnouncementModalOptions } from './system-announcements/announcement-modal'
+export { openSystemAnnouncementFormModal } from './system-announcements/announcement-form-modal'
+export type {
+  CreateSystemAnnouncementInput,
+  SystemAnnouncementDeliveryMode,
+  SystemAnnouncementItem,
+  SystemAnnouncementSeverity,
+  SystemAnnouncementTargetOption,
+  SystemAnnouncementsPanelProps,
+  SystemAnnouncementsPermissions,
+} from './system-announcements/types'
+
 export { AppNavButton } from './navigation/app-nav-button'
 export type { AppNavButtonProps } from './navigation/app-nav-button'
 export { filterNavGroups, filterNavItems } from './navigation/filter-nav'

@@ -18,10 +18,16 @@
           if (localStorage.getItem('ilumea:playground:natural-palette') === '1') {
             document.documentElement.classList.add('natural-palette')
           }
+          if (localStorage.getItem('ilumea:playground:show-preloader') === '0') {
+            document.documentElement.setAttribute('data-hide-boot-preloader', '')
+          }
         } catch (_) {}
       })()
     </script>
     <style>
+      html[data-hide-boot-preloader] #ilumea-boot-preloader {
+        display: none;
+      }
       #ilumea-boot-preloader {
         position: fixed;
         inset: 0;

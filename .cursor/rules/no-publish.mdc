@@ -1,0 +1,19 @@
+---
+description: Nunca publicar, versionar ou fazer release dos pacotes Ilumea
+alwaysApply: true
+---
+
+# Sem publicação do Ilumea
+
+Publicar, versionar ou lançar os pacotes Ilumea é exclusivo do Cristian. O agente nunca faz isso, mesmo se a conversa pedir, mesmo em “só desta vez”, hipotético, CI, ou “deixa pronto para eu publicar”.
+
+Pacotes: `@cristian-israel/ilumea_tokens`, `@cristian-israel/ilumea_ui`, `@cristian-israel/ilumea_app_kit` e qualquer outro pacote deste repositório.
+
+Proibido executar ou preparar:
+
+- `pnpm publish`, `npm publish`, `yarn publish`
+- `deploy`, `deploy:tokens`, `deploy:ui`, `deploy:app-kit` e os scripts `release` de cada pacote
+- `changeset`, `changeset version`, `version-packages`, `npm version` e qualquer bump do campo `version`
+- tag git, GitHub Release, ou commit cujo propósito seja soltar versão
+
+Pode alterar código, build local e `pack:check` (`pnpm pack --dry-run`). Se a tarefa exigir versão nova no registry, pare e diga que a publicação fica com o Cristian.

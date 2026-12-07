@@ -27,7 +27,7 @@ export type AppUpdateConfig = {
    * (padrão: `1_200_000` ms = 20 min). Nunca dispara enquanto a aba estiver oculta.
    */
   visibleFallbackIntervalMs?: number
-  /** Exibe o rótulo discreto de versão/build no `AppShell` e `PreferencesPanel`. Padrão: `true`. */
+  /** Exibe o rótulo discreto de versão/build no `AppShell`. Padrão: `true`. */
   showVersionInShell?: boolean
   /**
    * Como sinalizar atualização disponível no `document.title`:

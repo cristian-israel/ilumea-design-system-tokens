@@ -33,10 +33,13 @@ import { DesignPage } from './pages/design-page'
 import { FormulariosPage } from './pages/formularios-page'
 import { HomePage, PlaceholderPage } from './pages/home-page'
 import { LoginPage } from './pages/login-page'
+import { AtualizacaoPage } from './pages/atualizacao-page'
+import { ComunicadosPage } from './pages/comunicados-page'
 import { PreferenciasPage } from './pages/preferencias-page'
 import { SaudePage } from './pages/saude-page'
 import { ShellLayout } from './pages/shell-layout'
 import { TabelaPage } from './pages/tabela/tabela-page'
+import { readShowPreloader, subscribeShowPreloader } from './show-preloader'
 
 type PlaygroundBootContextValue = {
   triggerScenario: (scenario: BootScenario) => void
@@ -90,6 +93,9 @@ function AppProviders({ children }: { children: ReactNode }) {
   const [scenario, setScenario] = useState<BootScenario>(() => getBootScenario())
   const [runId, setRunId] = useState(0)
   const [permissions, setPermissions] = useState<Set<string>>(() => new Set(['clientes:ver']))
+  const [showPreloader, setShowPreloader] = useState(readShowPreloader)
+
+  useEffect(() => subscribeShowPreloader(setShowPreloader), [])
 
   const can = useCallback((permission: string) => permissions.has(permission), [permissions])
 
@@ -137,6 +143,8 @@ function AppProviders({ children }: { children: ReactNode }) {
               defaultMessage="Conferindo autenticação..."
               currentPath={location.pathname}
               onNavigate={(to, options) => navigate(to, { replace: options?.replace ?? true })}
+              enabled={showPreloader}
+              initialActive={showPreloader}
               minDurationMs={320}
               timeoutMs={scenario === 'timeout' ? 2500 : 12000}
               onRetry={handleRetry}
@@ -211,6 +219,8 @@ export function App() {
               <Route path="navegacao" element={<Navigate to="/design" replace />} />
               <Route path="preferencias" element={<PreferenciasPage />} />
               <Route path="saude" element={<SaudePage />} />
+              <Route path="atualizacao" element={<AtualizacaoPage />} />
+              <Route path="comunicados" element={<ComunicadosPage />} />
               <Route path="config" element={<PlaceholderPage title="Configurações" />} />
               <Route path="ordens/abertas" element={<PlaceholderPage title="Ordens abertas" />} />
               <Route path="ordens/fechadas" element={<PlaceholderPage title="Ordens fechadas" />} />
