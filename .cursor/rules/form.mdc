@@ -10,7 +10,7 @@ Quando a tarefa cria ou edita um formulário de tela, leia e siga `packages/app-
 - Use `useFormWithDraft`, com `formId` estável e `zodResolver`. O schema fica no `types` da tela.
 - `draft` default `true`. Create/filtro: `draftMode: 'persist'`; edit populado: `cache`.
 - Casca: `FormBody` + `FormActions` via adapter (`FormModalLayout` / sheet / drawer / `FormPageShell`).
-- Uma fileira de botões só — não duplique footer do Dialog/Sheet.
+- Uma fileira de botões só, na extrema direita. A ação principal é o último botão. Não duplique footer do Dialog/Sheet.
 - Lista de escalares: `RHFArrayInput`. Lista de objetos: `RHFFieldArray` (render prop; fundo `surface-inset`).
 - `clearAll()` no Limpar. Submit: override do usuário → `clearDraftOnSubmitDefault` → global. Filtros: `clearDraftOnSubmitDefault: false`. Passe `draftKey` estável em edit dinâmico e registre o form no catálogo passado a `<PreferencesPanel draftForms={...} />`.
 - Boolean de formulário: Switch / RHFSwitch. Checkbox só multi-opção.

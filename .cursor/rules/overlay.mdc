@@ -9,5 +9,6 @@ Quando a tarefa abre modal, sheet, drawer ou alerta com conteúdo, leia e siga `
 
 - Modal: `useUIStore` `openModal`. Sheet: `openSheet`. Alerta com ações: `showAlert`.
 - A tela manda `id`, título e `content`. Não monte `Dialog` / `Sheet` / `AlertDialog` de novo na página de produto.
+- Ações do overlay ficam na extrema direita. A principal é o último botão.
 - Formulário no overlay: adapters do app-kit (`FormModalLayout`, …).
 - Exceções no primitivo: command palette, drawer do menu, multi-sheet da DataTable.

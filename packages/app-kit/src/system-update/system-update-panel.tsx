@@ -228,12 +228,17 @@ function ReleaseNotesSection({ releaseNotes }: { releaseNotes: SystemReleaseNote
           <CardContent className="flex flex-col gap-3">
             {latest.summary ? <p className="text-body text-foreground">{latest.summary}</p> : null}
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="button" size="sm" onClick={() => openReleaseNoteModal(latest)}>
-                Ver novidades da versão
-              </Button>
               {latest.publishedAt ? (
                 <span className="text-caption text-muted-foreground">{formatWhen(latest.publishedAt)}</span>
               ) : null}
+              <Button
+                type="button"
+                size="sm"
+                className="ml-auto"
+                onClick={() => openReleaseNoteModal(latest)}
+              >
+                Ver novidades da versão
+              </Button>
             </div>
           </CardContent>
         </Card>

@@ -38,6 +38,9 @@ function ReleaseNoteBody({
         {note.authorName ? (
           <span className="text-caption text-muted-foreground">{note.authorName}</span>
         ) : null}
+        <Button type="button" size="sm" className="ml-auto" onClick={onAcknowledge ?? onClose}>
+          {onAcknowledge ? 'Entendi' : 'Fechar'}
+        </Button>
       </div>
       {note.summary ? <p className="text-body text-foreground">{note.summary}</p> : null}
       {note.highlights.length > 0 ? (
@@ -49,11 +52,6 @@ function ReleaseNoteBody({
           ))}
         </ul>
       ) : null}
-      <div className="flex justify-end">
-        <Button type="button" onClick={onAcknowledge ?? onClose}>
-          {onAcknowledge ? 'Entendi' : 'Fechar'}
-        </Button>
-      </div>
     </div>
   )
 }

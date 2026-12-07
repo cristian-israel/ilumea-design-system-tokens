@@ -13,6 +13,8 @@ Mutação de negócio **não** vai para toast. Canais:
 
 Nunca `toast.success` de “salvo / criado / removido” em produto.
 
+Ações do modal, sheet, drawer, alerta e notice ficam na extrema direita da fileira. A principal é o último botão. Ver [ui/base.md](../ui/base.md#ações-à-direita).
+
 ## ActionDialog
 
 ```ts

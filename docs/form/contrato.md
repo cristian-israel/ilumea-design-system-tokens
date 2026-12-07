@@ -9,14 +9,14 @@ Superfícies aninhadas: [tokens/superficies-e-tema.md](../tokens/superficies-e-t
 | Peça | Papel |
 |---|---|
 | `FormBody` / `FormFieldSlot` | Grid (`cols` 1–3) — agnóstico de host; `colSpan` para largura cheia |
-| `FormActions` | Cancelar · Limpar · Submit (única fileira) |
+| `FormActions` | Cancelar · Limpar · Submit, numa fileira só, na extrema direita |
 | Adapters | `FormModalLayout`, `FormSheetLayout`, `FormDrawerLayout`, `FormPageShell` |
 | `useFormWithDraft` | RHF + rascunho Zustand (`draft` default `true`) |
 | `RHF*` | Wrappers dos controles `@cristian-israel/ilumea_ui` |
 | `RHFArrayInput` | Lista de escalares (`string[]` / `number[]`) — chips ou list |
 | `RHFFieldArray` | Lista de objetos — casca add/reorder/remove + render prop da linha |
 
-O host (modal/sheet/…) **não** traz botões de gerenciamento. Só o adapter embute `FormActions`.
+O host (modal/sheet/…) **não** traz botões de gerenciamento. Só o adapter embute `FormActions`. A fileira fica na extrema direita; a ação principal é o último botão. O mesmo vale para modal, card e alerta: [ui/base.md](../ui/base.md#ações-à-direita).
 
 ## Listas no formulário
 

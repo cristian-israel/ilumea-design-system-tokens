@@ -25,6 +25,15 @@ Peças tipadas exportadas pelo `packages/ui/src/index.ts`. Variantes e estados: 
 
 Demais (Dialog, Sheet, Tabs, ContextMenu…) usam `ComponentProps` do primitivo Radix no arquivo; configs de overlay: `ModalConfig`, `SheetConfig`, `DrawerConfig`, `AlertConfig`.
 
+## Ações à direita
+
+A fileira de ação fica na extrema direita. Vale para formulário, modal, sheet, drawer, alerta, notice e card.
+
+- A fileira usa `justify-end`. Um botão sozinho na linha usa `ml-auto`.
+- A ação principal é o último item, à direita. Cancelar e as demais ficam antes.
+- `FormActions`, `DialogFooter` e `AlertDialogFooter` já nascem assim.
+- Exceção: ação que é o conteúdo (toolbar da tabela, controle no meio do campo), não o fecho da superfície.
+
 ## Escala visual
 
 Só tokens: `text-caption|body|label|title|display`, cores semânticas (`background` / `card` / `surface-inset` / …), `h-control-*`. Ver `DESIGN.md`, [tokens/superficies-e-tema.md](../tokens/superficies-e-tema.md) e `.cursor/rules/identidade.mdc`.
