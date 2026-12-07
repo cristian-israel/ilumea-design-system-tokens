@@ -16,7 +16,7 @@ Preferências não lista notas nem “ver novidades”. A versão fica no shell.
 
 ## Painel
 
-`SystemUpdatePanel` lê `useOptionalAppUpdate()` para o card da build. O resto chega por props.
+`SystemUpdatePanel` lê `useOptionalAppUpdate()` para o card da build. O resto chega por props. A página é uma coluna central `max-w-3xl`, a mesma medida de Preferências: título e um card por assunto, empilhados. Não ocupa a largura de uma lista.
 
 | Prop | Papel |
 | --- | --- |

@@ -90,13 +90,7 @@ function BuildCard() {
             </div>
           ) : null}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {hasUpdate ? (
-            <Button type="button" size="sm" onClick={() => appUpdate.reloadApp()}>
-              <RefreshCw className="size-4" />
-              Atualizar minha aba
-            </Button>
-          ) : null}
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Button
             type="button"
             size="sm"
@@ -107,6 +101,12 @@ function BuildCard() {
             <RefreshCw className={appUpdate.isChecking ? 'size-4 motion-safe:animate-spin' : 'size-4'} />
             Conferir /version.json
           </Button>
+          {hasUpdate ? (
+            <Button type="button" size="sm" onClick={() => appUpdate.reloadApp()}>
+              <RefreshCw className="size-4" />
+              Atualizar minha aba
+            </Button>
+          ) : null}
         </div>
       </CardContent>
     </Card>
@@ -336,7 +336,7 @@ export function SystemUpdatePanel({
 
   const reloadControls = visibleReload ? (
     <div className="grid gap-4">
-      <div className="grid max-w-xl gap-2">
+      <div className="grid gap-2">
         <Label htmlFor="system-reload-reason">Motivo para log de auditoria (opcional)</Label>
         <Input
           id="system-reload-reason"
@@ -356,7 +356,7 @@ export function SystemUpdatePanel({
         />
         <Label htmlFor="system-reload-include-tab">Incluir esta aba atual</Label>
       </div>
-      <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
         {visibleReload.onQuickAnnouncement ? (
           <Button type="button" variant="secondary" disabled={busy} onClick={visibleReload.onQuickAnnouncement}>
             <BellRing className="size-4" />
@@ -386,7 +386,7 @@ export function SystemUpdatePanel({
   ) : null
 
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       {chrome ? (
         <div>
           <h1 className="font-heading text-title font-medium">{title}</h1>
@@ -395,7 +395,7 @@ export function SystemUpdatePanel({
       ) : null}
 
       {chrome && (appUpdate || visibleSessions) ? (
-        <div className={appUpdate && visibleSessions ? 'grid gap-4 md:grid-cols-2' : 'grid gap-4'}>
+        <div className="flex flex-col gap-4">
           <BuildCard />
           {visibleSessions ? (
             <Card>
@@ -435,7 +435,7 @@ export function SystemUpdatePanel({
                     <span>Consulte quantos clientes estão conectados agora.</span>
                   </div>
                 )}
-                <div>
+                <div className="flex justify-end">
                   <Button
                     type="button"
                     size="sm"

@@ -43,7 +43,7 @@ export function AtualizacaoPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 pb-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-6">
       <div className="flex flex-wrap gap-2">
         {profiles.map((item) => (
           <Button
