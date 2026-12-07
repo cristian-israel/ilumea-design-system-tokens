@@ -81,6 +81,23 @@ export { DatePicker } from './components/date-picker'
 export type { DatePickerProps } from './components/date-picker'
 export { Input } from './components/input'
 export type { InputProps } from './components/input'
+export {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentGroup,
+  AttachmentMedia,
+  AttachmentTitle,
+  AttachmentTrigger,
+} from './components/attachment'
+export type {
+  AttachmentMediaProps,
+  AttachmentProps,
+  AttachmentState,
+  AttachmentTriggerProps,
+} from './components/attachment'
 export { ArrayInput } from './components/array-input'
 export type {
   ArrayInputProps,

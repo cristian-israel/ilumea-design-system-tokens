@@ -1,5 +1,12 @@
 import { Can, useActionDialog, useConfirmDialog, useOpenFileViewer } from '@cristian-israel/ilumea_app_kit'
 import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
   Badge,
   Button,
   EmptyState,
@@ -8,8 +15,10 @@ import {
   Switch,
   TableLoading,
   toast,
+  type AttachmentState,
 } from '@cristian-israel/ilumea_ui'
-import { FileWarning, Inbox } from 'lucide-react'
+import { FileText, FileWarning, Inbox, X } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { usePlaygroundBoot, usePlaygroundPermissions } from '../../app'
@@ -186,6 +195,8 @@ export function FeedbackSections() {
         </div>
       </ComponentSection>
 
+      <AttachmentDemo />
+
       <ComponentSection
         title="File Viewer"
         description="Galeria: SVG local + imagem remota; navegação entre itens no viewer."
@@ -255,5 +266,77 @@ export function FeedbackSections() {
         </div>
       </ComponentSection>
     </div>
+  )
+}
+
+const ATTACHMENT_STATES: { state: AttachmentState; title: string; description: string }[] = [
+  { state: 'idle', title: 'selecionado.pdf', description: 'Pronto para enviar' },
+  { state: 'uploading', title: 'enviando.zip', description: 'Enviando' },
+  { state: 'processing', title: 'processando.xlsx', description: 'Processando' },
+  { state: 'error', title: 'falhou.pdf', description: 'Não foi possível enviar' },
+  { state: 'done', title: 'enviado.pdf', description: 'PDF · 1,8 MB' },
+]
+
+function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function AttachmentDemo() {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [file, setFile] = useState<File | null>(null)
+
+  return (
+    <ComponentSection
+      title="Attachment"
+      description="Chip de arquivo. O seletor fica escondido; o chip não envia nada."
+    >
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap gap-2">
+          {ATTACHMENT_STATES.map((item) => (
+            <Attachment key={item.state} state={item.state} size="sm">
+              <AttachmentMedia>
+                <FileText />
+              </AttachmentMedia>
+              <AttachmentContent>
+                <AttachmentTitle>{item.title}</AttachmentTitle>
+                <AttachmentDescription>{item.description}</AttachmentDescription>
+              </AttachmentContent>
+            </Attachment>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={inputRef}
+            type="file"
+            className="sr-only"
+            onChange={(event) => {
+              setFile(event.target.files?.[0] ?? null)
+              event.target.value = ''
+            }}
+          />
+          <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
+            Escolher arquivo
+          </Button>
+          {file ? (
+            <Attachment state="idle" size="sm">
+              <AttachmentMedia>
+                <FileText />
+              </AttachmentMedia>
+              <AttachmentContent>
+                <AttachmentTitle>{file.name}</AttachmentTitle>
+                <AttachmentDescription>{formatBytes(file.size)}</AttachmentDescription>
+              </AttachmentContent>
+              <AttachmentActions>
+                <AttachmentAction aria-label={`Remover ${file.name}`} onClick={() => setFile(null)}>
+                  <X />
+                </AttachmentAction>
+              </AttachmentActions>
+            </Attachment>
+          ) : null}
+        </div>
+      </div>
+    </ComponentSection>
   )
 }

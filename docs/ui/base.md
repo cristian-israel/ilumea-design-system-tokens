@@ -9,6 +9,7 @@ Peças tipadas exportadas pelo `packages/ui/src/index.ts`. Variantes e estados: 
 | Button | `ButtonProps` (+ `buttonVariants`) |
 | Badge | `BadgeProps` (+ `badgeVariants`) |
 | Input | `InputProps` |
+| Attachment | `AttachmentProps`, `AttachmentState` |
 | Textarea | `TextareaProps` |
 | Label | `LabelProps` |
 | FieldError | `FieldErrorProps` |
@@ -39,6 +40,14 @@ A fileira de ação fica na extrema direita. Vale para formulário, modal, sheet
 Só tokens: `text-caption|body|label|title|display`, cores semânticas (`background` / `card` / `surface-inset` / …), `h-control-*`. Ver `DESIGN.md`, [tokens/superficies-e-tema.md](../tokens/superficies-e-tema.md) e `.cursor/rules/identidade.mdc`.
 
 Boolean de formulário → [switch.md](./switch.md). Select → [select.md](./select.md). Listas: escalares → `ArrayInput` / `RHFArrayInput`; objetos → `RHFFieldArray` ([form/contrato.md](../form/contrato.md)).
+
+## Attachment
+
+Chip de arquivo, no espírito do Attachment do shadcn. Mostra mídia, nome, metadado, estado e ações. Não envia o arquivo e não abre o seletor: o `input type="file"` fica escondido na tela.
+
+`state`: `idle` (borda tracejada), `uploading`, `processing` (o título brilha; parado com `prefers-reduced-motion`), `error`, `done`. `size`: `default`, `sm`, `xs`. `orientation`: `horizontal` ou `vertical`. Vários chips numa faixa: `AttachmentGroup`.
+
+`FileViewer` continua sendo quem abre e mostra o arquivo. O chip só representa o item na lista ou no formulário.
 
 ## ArrayInput
 
