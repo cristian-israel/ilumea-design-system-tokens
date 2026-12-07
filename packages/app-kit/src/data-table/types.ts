@@ -8,6 +8,8 @@ export type RowAction<T> = {
   onClick: (row: T) => void
   permission?: PermissionRequirement
   permissionMode?: PermissionMode
+  /** Some da linha quando retorna true. A coluna de ações continua se outra ação da mesma linha ficar visível. */
+  hidden?: (row: T) => boolean
 }
 
 export type ColumnDataType =

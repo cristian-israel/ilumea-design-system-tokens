@@ -26,15 +26,24 @@ const releaseNoteFormSchema = z.object({
     }
   }),
   notifyUsersModal: z.boolean(),
+  cargoIds: z.array(z.number()),
+  setorIds: z.array(z.number()),
+  userIds: z.array(z.number()),
 })
 
 type ReleaseNoteFormValues = z.infer<typeof releaseNoteFormSchema>
 
+function positiveIds(values: number[]) {
+  return [...new Set(values.filter((value) => Number.isFinite(value) && value > 0))]
+}
+
 function ReleaseNoteForm({
   defaultVersion,
+  audience = false,
   onSubmit,
 }: {
   defaultVersion?: string
+  audience?: boolean
   onSubmit: (input: CreateSystemReleaseNoteInput) => Promise<void>
 }) {
   const [busy, setBusy] = useState(false)
@@ -50,6 +59,9 @@ function ReleaseNoteForm({
       summary: '',
       highlights: [],
       notifyUsersModal: false,
+      cargoIds: [],
+      setorIds: [],
+      userIds: [],
     },
   })
 
@@ -62,6 +74,9 @@ function ReleaseNoteForm({
         summary: values.summary?.trim() || undefined,
         highlights: values.highlights.map((item) => item.trim()).filter(Boolean),
         notifyUsersModal: values.notifyUsersModal,
+        cargoIds: audience ? positiveIds(values.cargoIds) : undefined,
+        setorIds: audience ? positiveIds(values.setorIds) : undefined,
+        userIds: audience ? positiveIds(values.userIds) : undefined,
       })
       useUIStore.getState().closeModal(RELEASE_NOTE_FORM_MODAL_ID)
     } finally {
@@ -117,6 +132,37 @@ function ReleaseNoteForm({
             name="notifyUsersModal"
             label="Exibir modal de novidades aos usuários"
           />
+          {audience ? (
+            <>
+              <p className="text-caption text-muted-foreground">
+                Sem cargo, setor ou usuário, todo mundo que abre a tela vê a nota. O administrador sempre vê.
+              </p>
+              <RHFArrayInput
+                formId={RELEASE_NOTE_FORM_ID}
+                control={form.control}
+                name="cargoIds"
+                valueType="number"
+                label="Cargos"
+                placeholder="ID do cargo"
+              />
+              <RHFArrayInput
+                formId={RELEASE_NOTE_FORM_ID}
+                control={form.control}
+                name="setorIds"
+                valueType="number"
+                label="Setores"
+                placeholder="ID do setor"
+              />
+              <RHFArrayInput
+                formId={RELEASE_NOTE_FORM_ID}
+                control={form.control}
+                name="userIds"
+                valueType="number"
+                label="Usuários"
+                placeholder="ID do usuário"
+              />
+            </>
+          ) : null}
         </FormModalLayout>
       </form>
     </Form>
@@ -125,9 +171,11 @@ function ReleaseNoteForm({
 
 export function openReleaseNoteFormModal({
   defaultVersion,
+  audience,
   onSubmit,
 }: {
   defaultVersion?: string
+  audience?: boolean
   onSubmit: (input: CreateSystemReleaseNoteInput) => Promise<void>
 }): () => void {
   const open = () => {
@@ -136,7 +184,9 @@ export function openReleaseNoteFormModal({
       title: 'Nova nota de versão',
       description: 'O destaque da última atualização usa a nota mais recente.',
       size: 'lg',
-      content: <ReleaseNoteForm defaultVersion={defaultVersion} onSubmit={onSubmit} />,
+      content: (
+        <ReleaseNoteForm defaultVersion={defaultVersion} audience={audience} onSubmit={onSubmit} />
+      ),
     })
   }
 

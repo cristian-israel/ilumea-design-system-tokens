@@ -131,6 +131,14 @@ function DeleteNoteButton({
   return <Can permission={permission}>{button}</Can>
 }
 
+function audienceCaption(item: SystemReleaseNoteItem): string | null {
+  const parts: string[] = []
+  if (item.cargoIds?.length) parts.push(`Cargos ${item.cargoIds.join(', ')}`)
+  if (item.setorIds?.length) parts.push(`Setores ${item.setorIds.join(', ')}`)
+  if (item.userIds?.length) parts.push(`Usuários ${item.userIds.join(', ')}`)
+  return parts.length > 0 ? parts.join(' · ') : null
+}
+
 function ReleaseNotesSection({ releaseNotes }: { releaseNotes: SystemReleaseNotesAdapter }) {
   const [pendingId, setPendingId] = useState<string | null>(null)
   const latest = releaseNotes.items[0] ?? null
@@ -141,6 +149,7 @@ function ReleaseNotesSection({ releaseNotes }: { releaseNotes: SystemReleaseNote
     if (!releaseNotes.onCreate) return
     openReleaseNoteFormModal({
       onSubmit: releaseNotes.onCreate,
+      audience: releaseNotes.audience,
     })
   }
 
@@ -210,6 +219,9 @@ function ReleaseNotesSection({ releaseNotes }: { releaseNotes: SystemReleaseNote
             <div className="space-y-1">
               <CardTitle>Última atualização</CardTitle>
               <CardDescription>{latest.title}</CardDescription>
+              {audienceCaption(latest) ? (
+                <p className="text-caption text-muted-foreground">{audienceCaption(latest)}</p>
+              ) : null}
             </div>
             <Badge variant="secondary">{latest.version}</Badge>
           </CardHeader>
@@ -241,6 +253,9 @@ function ReleaseNotesSection({ releaseNotes }: { releaseNotes: SystemReleaseNote
                 </div>
                 {item.publishedAt ? (
                   <p className="mt-1 text-caption text-muted-foreground">{formatWhen(item.publishedAt)}</p>
+                ) : null}
+                {audienceCaption(item) ? (
+                  <p className="mt-1 text-caption text-muted-foreground">{audienceCaption(item)}</p>
                 ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -283,6 +298,7 @@ export function SystemUpdatePanel({
   title = 'Atualização',
   description,
   audience = 'operator',
+  chrome = true,
   sessions,
   forceReload,
   releaseNotes,
@@ -366,12 +382,14 @@ export function SystemUpdatePanel({
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <div>
-        <h1 className="font-heading text-title font-medium">{title}</h1>
-        <p className="text-body text-muted-foreground">{resolvedDescription}</p>
-      </div>
+      {chrome ? (
+        <div>
+          <h1 className="font-heading text-title font-medium">{title}</h1>
+          <p className="text-body text-muted-foreground">{resolvedDescription}</p>
+        </div>
+      ) : null}
 
-      {appUpdate || visibleSessions ? (
+      {chrome && (appUpdate || visibleSessions) ? (
         <div className={appUpdate && visibleSessions ? 'grid gap-4 md:grid-cols-2' : 'grid gap-4'}>
           <BuildCard />
           {visibleSessions ? (
@@ -430,7 +448,7 @@ export function SystemUpdatePanel({
         </div>
       ) : null}
 
-      {visibleReload ? (
+      {chrome && visibleReload ? (
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2 space-y-0">
             <div className="space-y-1">

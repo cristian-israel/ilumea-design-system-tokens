@@ -1,7 +1,7 @@
 import { Textarea } from '@cristian-israel/ilumea_ui'
 import type { Control, FieldPath, FieldValues } from 'react-hook-form'
 
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from './form-field'
+import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from './form-field'
 
 type RHFTextareaProps<T extends FieldValues> = {
   formId: string
@@ -11,6 +11,8 @@ type RHFTextareaProps<T extends FieldValues> = {
   required?: boolean
   disabled?: boolean
   placeholder?: string
+  description?: string
+  maxLength?: number
   className?: string
 }
 
@@ -22,6 +24,8 @@ export function RHFTextarea<T extends FieldValues>({
   required,
   disabled,
   placeholder,
+  description,
+  maxLength,
   className,
 }: RHFTextareaProps<T>) {
   const id = `${formId}-${String(name)}`
@@ -41,10 +45,12 @@ export function RHFTextarea<T extends FieldValues>({
               id={id}
               placeholder={placeholder}
               disabled={disabled}
+              maxLength={maxLength}
               {...field}
               value={field.value ?? ''}
             />
           </FormControl>
+          {description ? <FormDescription>{description}</FormDescription> : null}
           <FormMessage />
         </FormItem>
       )}

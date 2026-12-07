@@ -26,6 +26,14 @@ function formatWhen(value?: string | null) {
   return date.toLocaleString('pt-BR')
 }
 
+function vigenciaAberta(item: SystemAnnouncementItem) {
+  if (item.deliveryMode !== 'persistent' || !item.isActive) return false
+  if (!item.expiresAt) return true
+  const expires = Date.parse(item.expiresAt)
+  if (!Number.isFinite(expires)) return true
+  return expires > Date.now()
+}
+
 export function SystemAnnouncementsPanel({
   title = 'Comunicados',
   description = 'Avisos para quem está online agora ou para quem abrir o sistema dentro da vigência.',
@@ -57,6 +65,7 @@ export function SystemAnnouncementsPanel({
       actions.push({
         title: 'Encerrar vigência',
         permission: permissions?.close,
+        hidden: (row) => !vigenciaAberta(row),
         onClick: (row) => {
           void onClose(row)
         },

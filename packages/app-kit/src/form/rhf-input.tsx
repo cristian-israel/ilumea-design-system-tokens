@@ -2,7 +2,7 @@ import { Input } from '@cristian-israel/ilumea_ui'
 import type { ComponentProps } from 'react'
 import type { Control, FieldPath, FieldValues } from 'react-hook-form'
 
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from './form-field'
+import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from './form-field'
 
 type RHFInputProps<T extends FieldValues> = {
   formId: string
@@ -12,6 +12,8 @@ type RHFInputProps<T extends FieldValues> = {
   required?: boolean
   disabled?: boolean
   placeholder?: string
+  description?: string
+  maxLength?: number
   type?: ComponentProps<typeof Input>['type']
   className?: string
 }
@@ -24,6 +26,8 @@ export function RHFInput<T extends FieldValues>({
   required,
   disabled,
   placeholder,
+  description,
+  maxLength,
   type = 'text',
   className,
 }: RHFInputProps<T>) {
@@ -45,10 +49,12 @@ export function RHFInput<T extends FieldValues>({
               type={type}
               placeholder={placeholder}
               disabled={disabled}
+              maxLength={maxLength}
               {...field}
               value={field.value ?? ''}
             />
           </FormControl>
+          {description ? <FormDescription>{description}</FormDescription> : null}
           <FormMessage />
         </FormItem>
       )}

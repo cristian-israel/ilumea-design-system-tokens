@@ -1,3 +1,6 @@
+export const SYSTEM_ANNOUNCEMENT_TITLE_LIMIT = { min: 3, max: 80 } as const
+export const SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT = { min: 10, max: 500 } as const
+
 export type SystemAnnouncementSeverity = 'info' | 'warning' | 'destructive'
 
 export type SystemAnnouncementDeliveryMode = 'instant' | 'persistent'

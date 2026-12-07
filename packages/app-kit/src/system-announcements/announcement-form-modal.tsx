@@ -11,19 +11,35 @@ import { RHFMultiSelect } from '../form/rhf-multi-select'
 import { RHFRadioGroup } from '../form/rhf-radio-group'
 import { RHFTextarea } from '../form/rhf-textarea'
 import { useFormWithDraft } from '../form/use-form-with-draft'
-import type {
-  CreateSystemAnnouncementInput,
-  SystemAnnouncementDeliveryMode,
-  SystemAnnouncementSeverity,
-  SystemAnnouncementTargetOption,
+import {
+  SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT,
+  SYSTEM_ANNOUNCEMENT_TITLE_LIMIT,
+  type CreateSystemAnnouncementInput,
+  type SystemAnnouncementDeliveryMode,
+  type SystemAnnouncementSeverity,
+  type SystemAnnouncementTargetOption,
 } from './types'
 
 export const ANNOUNCEMENT_FORM_MODAL_ID = 'system-announcement-form'
 const ANNOUNCEMENT_FORM_ID = 'system-announcement-create'
 
 const announcementFormSchema = z.object({
-  title: z.string().trim().min(1, 'Informe o título'),
-  message: z.string().trim().min(1, 'Informe a mensagem'),
+  title: z
+    .string()
+    .trim()
+    .min(SYSTEM_ANNOUNCEMENT_TITLE_LIMIT.min, `O título precisa ter pelo menos ${SYSTEM_ANNOUNCEMENT_TITLE_LIMIT.min} caracteres`)
+    .max(SYSTEM_ANNOUNCEMENT_TITLE_LIMIT.max, `O título pode ter no máximo ${SYSTEM_ANNOUNCEMENT_TITLE_LIMIT.max} caracteres`),
+  message: z
+    .string()
+    .trim()
+    .min(
+      SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT.min,
+      `A mensagem precisa ter pelo menos ${SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT.min} caracteres`,
+    )
+    .max(
+      SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT.max,
+      `A mensagem pode ter no máximo ${SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT.max} caracteres`,
+    ),
   severity: z.enum(['info', 'warning', 'destructive']),
   deliveryMode: z.enum(['instant', 'persistent']),
   durationMinutes: z.string().trim(),
@@ -110,6 +126,8 @@ function AnnouncementForm({
             name="title"
             label="Título"
             required
+            maxLength={SYSTEM_ANNOUNCEMENT_TITLE_LIMIT.max}
+            description={`De ${SYSTEM_ANNOUNCEMENT_TITLE_LIMIT.min} a ${SYSTEM_ANNOUNCEMENT_TITLE_LIMIT.max} caracteres`}
           />
           <RHFTextarea
             formId={ANNOUNCEMENT_FORM_ID}
@@ -117,6 +135,8 @@ function AnnouncementForm({
             name="message"
             label="Mensagem"
             required
+            maxLength={SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT.max}
+            description={`De ${SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT.min} a ${SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT.max} caracteres`}
           />
           <RHFRadioGroup
             formId={ANNOUNCEMENT_FORM_ID}

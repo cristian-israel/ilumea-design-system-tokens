@@ -294,6 +294,8 @@ export function DataTable<T extends object>({
       enableHiding: column.type !== 'action',
       cell: ({ row, getValue }) => {
         if (column.type === 'action') {
+          const visibleActions = (column.actions ?? []).filter((action) => !action.hidden?.(row.original))
+          if (visibleActions.length === 0) return null
           return (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -302,7 +304,7 @@ export function DataTable<T extends object>({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                {(column.actions ?? []).map((action) => (
+                {visibleActions.map((action) => (
                   <DropdownMenuItem key={action.title} onSelect={() => action.onClick(row.original)}>
                     {action.title}
                   </DropdownMenuItem>
@@ -753,17 +755,19 @@ export function DataTable<T extends object>({
             <ContextMenuContent className="w-56">
               {contextTarget ? (
                 <>
-                  {rowActions.length > 0 ? (
+                  {rowActions.filter((action) => !action.hidden?.(contextTarget.row.original)).length > 0 ? (
                     <>
                       <ContextMenuLabel>Ações do registro</ContextMenuLabel>
-                      {rowActions.map((action) => (
-                        <ContextMenuItem
-                          key={action.title}
-                          onSelect={() => action.onClick(contextTarget.row.original)}
-                        >
-                          {action.title}
-                        </ContextMenuItem>
-                      ))}
+                      {rowActions
+                        .filter((action) => !action.hidden?.(contextTarget.row.original))
+                        .map((action) => (
+                          <ContextMenuItem
+                            key={action.title}
+                            onSelect={() => action.onClick(contextTarget.row.original)}
+                          >
+                            {action.title}
+                          </ContextMenuItem>
+                        ))}
                       <ContextMenuSeparator />
                     </>
                   ) : null}

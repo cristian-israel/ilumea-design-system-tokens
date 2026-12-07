@@ -7,6 +7,10 @@ export type SystemReleaseNoteItem = {
   publishedAt: string
   authorName?: string | null
   notifyUsersModal?: boolean
+  /** Vazio significa todo mundo que pode abrir a tela. */
+  cargoIds?: number[]
+  setorIds?: number[]
+  userIds?: number[]
 }
 
 export type CreateSystemReleaseNoteInput = {
@@ -15,6 +19,9 @@ export type CreateSystemReleaseNoteInput = {
   summary?: string
   highlights: string[]
   notifyUsersModal: boolean
+  cargoIds?: number[]
+  setorIds?: number[]
+  userIds?: number[]
 }
 
 export type SystemSessionsSummary = {
@@ -55,6 +62,8 @@ export type SystemReleaseNotesAdapter = {
   onRefresh?: () => void | Promise<void>
   onCreate?: (input: CreateSystemReleaseNoteInput) => Promise<void>
   onDelete?: (item: SystemReleaseNoteItem) => Promise<void>
+  /** Formulário pede cargo, setor e usuário. Vazio fica visível para todos. */
+  audience?: boolean
 }
 
 export type SystemUpdateAudience = 'user' | 'operator'
@@ -67,6 +76,8 @@ export type SystemUpdatePanelProps = {
    * `operator`: inclui sessões conectadas, reload e gestão das notas.
    */
   audience?: SystemUpdateAudience
+  /** Esconde título, build, sessões e reload. A seção de notas continua. */
+  chrome?: boolean
   sessions?: SystemSessionsAdapter | null
   forceReload?: SystemForceReloadAdapter | null
   releaseNotes?: SystemReleaseNotesAdapter | null

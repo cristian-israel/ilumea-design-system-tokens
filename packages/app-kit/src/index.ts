@@ -196,6 +196,10 @@ export { SystemAnnouncementsPanel } from './system-announcements/system-announce
 export { openSystemAnnouncementModal } from './system-announcements/announcement-modal'
 export type { OpenSystemAnnouncementModalOptions } from './system-announcements/announcement-modal'
 export { openSystemAnnouncementFormModal } from './system-announcements/announcement-form-modal'
+export {
+  SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT,
+  SYSTEM_ANNOUNCEMENT_TITLE_LIMIT,
+} from './system-announcements/types'
 export type {
   CreateSystemAnnouncementInput,
   SystemAnnouncementDeliveryMode,
