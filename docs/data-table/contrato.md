@@ -24,6 +24,8 @@ A tabela **não busca dado**. Recebe `data`, mostra chrome (toolbar, filtros, pa
 
 `accessorKey`, `title`, `type`. Célula custom: `onRenderCell`. Ações: `type: 'action'`, `accessorKey: '_acoes'`.
 
+`RowAction.hidden(row)` omite aquela ação na linha, no menu da coluna e no botão direito. A coluna continua se outra ação da mesma linha ficar visível. `permission` continua valendo para todas as linhas; `hidden` é o recorte por dado (por exemplo, encerrar vigência só enquanto o comunicado está vigente).
+
 Tipos de coluna: `string`, `number`, `select`, `multiSelect`, `currency`, `date`, `dateTime`, `dateTimeSecond`, `boolean`, `arrayString`, `arrayNumber`, `record`, `action`.
 
 Filtros tipados: [filtros-pendente.md](./filtros-pendente.md). Modo servidor: [modo-servidor.md](./modo-servidor.md). Stress: [break-ui.md](./break-ui.md).
@@ -32,7 +34,7 @@ Filtros tipados: [filtros-pendente.md](./filtros-pendente.md). Modo servidor: [m
 
 Clicar com o botão direito em qualquer célula de uma linha de dados destaca o registro e abre um menu próprio (interrompendo a propagação para o menu global do `AppShell`):
 
-- **Ações do registro**: lista as ações definidas em colunas `type: 'action'` executando para `row.original`.
+- **Ações do registro**: lista as ações definidas em colunas `type: 'action'` executando para `row.original`. Ação com `hidden(row)` não entra.
 - **Abrir em nova guia** / **Copiar link**: só se o clique foi em um alvo de rota na célula (`Link`, `AppNavButton` ou `data-ilumea-href`) — use isso em colunas de referência/FK que levam a outra tela.
 - **Cópia**: copiar o dado formatado da célula clicada, copiar a linha inteira (colunas visíveis separadas por tabulação) ou copiar a linha em JSON.
 - **Seleção**: alternar seleção da linha quando `enableSelection` estiver ativo.

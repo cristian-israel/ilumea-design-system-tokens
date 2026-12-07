@@ -8,6 +8,14 @@ Exports: `PreloaderProvider`, `usePreloader`, `useOptionalPreloader`, `PRELOADER
 
 - Adicione um bloco estático `#ilumea-boot-preloader` + script inline no `<head>` lendo `localStorage['ilumea:preferences:v1']` (fallback `prefers-color-scheme: dark`) para aplicar `.dark` antes do primeiro paint.
 - Ao montar, `PreloaderProvider` assume o overlay e remove `#ilumea-boot-preloader` via `useLayoutEffect`, sem salto visual.
+- `enabled={false}` esconde só o overlay React. O bloco estático do HTML continua até o React montar. Se a preferência já começa desligada, o host esconde `#ilumea-boot-preloader` no próprio `index.html`, antes do primeiro paint. No playground isso é `html[data-hide-boot-preloader]` quando `localStorage['ilumea:playground:show-preloader']` é `'0'`. O interruptor fica em Design.
+
+## Desligado (`enabled={false}`)
+
+- O estado inicial fica `idle`. O overlay não monta.
+- `hold`, `restart` e `fail` não fazem nada.
+- `finish({ redirectTo })` navega na hora, sem espera de pintura nem `minDurationMs`.
+- Ligar de novo no mesmo provider volta a permitir o overlay. `initialActive` só vale no primeiro render: se `enabled` começar `false`, o boot não fica preso mesmo com `initialActive`.
 
 ## API (`usePreloader`)
 

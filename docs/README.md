@@ -13,10 +13,13 @@ Configs locais (ler antes de editar a área): `packages/*/src/**/.config.md`.
 | Button, Badge, Input, ArrayInput, FloatingBar… | `ButtonProps`, `ArrayInputProps`, … em `@cristian-israel/ilumea_ui` | [ui/base.md](./ui/base.md), Storybook `UI/*` | identidade |
 | Select / Multi / debounce | `SingleSelectProps`, `MultiSelectProps` | [ui/select.md](./ui/select.md), [ui/busca-debounce.md](./ui/busca-debounce.md) | — |
 | Switch vs Checkbox | — | [ui/switch.md](./ui/switch.md) | — |
-| Overlays (modal/sheet/drawer/alert) | `ModalConfig`, `SheetConfig`, `DrawerConfig`, `AlertConfig` | [feedback/overlays.md](./feedback/overlays.md) | [overlay](../.cursor/rules/overlay.mdc) |
+| Overlays (modal/sheet/drawer/alert/notice) | `ModalConfig`, `SheetConfig`, `DrawerConfig`, `AlertConfig`, `NoticeConfig` | [feedback/overlays.md](./feedback/overlays.md) | [overlay](../.cursor/rules/overlay.mdc) |
 | Preferências / tema claro-escuro | `Preferences`, `THEME_INIT_SCRIPT` em `@cristian-israel/ilumea_ui` | [ui/base.md](./ui/base.md#tema-e-transição-usepreferencesstore), Preferências no playground | — |
 | Diagnóstico (API / Socket) | `SystemHealthPanelProps`, `ApiHealthClient`, `SocketHealthClient` | [shell/health-monitor.md](./shell/health-monitor.md) | — |
-| Atualização (notas / operação) | `SystemUpdatePanelProps`, `SystemUpdateAudience` | [shell/atualizacao.md](./shell/atualizacao.md) | — |
+| Atualização (build / notas) | `SystemUpdatePanelProps`, `AppUpdateConfig` | [shell/atualizacao.md](./shell/atualizacao.md) | — |
+| Comunicados | `SystemAnnouncementsPanelProps`, `SystemAnnouncementItem` | [shell/comunicados.md](./shell/comunicados.md) | — |
+| Fila de avisos e reload | `SystemBroadcastControllerProps`, `SystemBroadcastModalItem` | [shell/fila-de-avisos.md](./shell/fila-de-avisos.md) | — |
+| Ordem do menu (sistema / métricas) | `SYSTEM_NAV_TAIL`, `METRICS_NAV_TAIL` | [shell/ordem-do-menu.md](./shell/ordem-do-menu.md) | — |
 | DataTable | `DataTableProps`, `ColumnConfig`, … | [data-table/contrato.md](./data-table/contrato.md) | [data-table](../.cursor/rules/data-table.mdc) |
 | Formulário / draft / RHF / listas | `UseFormWithDraftOptions`, `RHFFieldArrayProps`, … | [form/contrato.md](./form/contrato.md) | [form](../.cursor/rules/form.mdc) |
 | Action / Confirm | `ActionState`, `ConfirmOptions` | [feedback/overlays.md](./feedback/overlays.md) | [action-dialog](../.cursor/rules/action-dialog.mdc) |

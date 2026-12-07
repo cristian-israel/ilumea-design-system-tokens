@@ -7,7 +7,7 @@ Mutação de negócio **não** vai para toast. Canais:
 | `useActionDialog` | Criar / editar / excluir / salvar — pending → success/error |
 | `useConfirmDialog` | “Tem certeza?” antes do `action.run` (`Promise<boolean>`) |
 | `showAlert` | Aviso com conteúdo/ações livres (fila, dialog) |
-| `showNotice` | Aviso em card (`bg-card`), sem dialog. Ícone e `label` marcam a severidade. Um botão (padrão Fechar; `actionVariant: 'outline'` dispensa). Fila. `closeNotice` não dispara `onClose` |
+| `showNotice` | Aviso em card, sem dialog. Um botão. Fila. Ver [Notice](#notice) |
 | `toast` | Erro de carga, clipboard, login/logout leve, playground. Posição via preferências no desktop; no mobile sempre `top-center`. |
 | File Viewer | Abrir prévia de arquivo(s) |
 
@@ -60,9 +60,40 @@ open([
 
 `FileViewerProvider` monta o manager. `fetchBlob` opcional para auth/API interna.
 
+## Notice
+
+Canal próprio, montado pelo `UIProvider` (`NoticeManager`). Não é `Dialog` e não é `showAlert`.
+
+```ts
+useUIStore.getState().showNotice({
+  id: 'aviso-1',
+  title: 'Manutenção',
+  description: 'O painel volta em alguns minutos.',
+  severity: 'warning',
+  label: 'Aviso',
+  actionLabel: 'Entendi',
+})
+```
+
+| Campo | Comportamento |
+| --- | --- |
+| `id` | Duplicata na fila ou no aviso aberto é ignorada |
+| `severity` | `info` (padrão), `warning`, `destructive`. Ícone e badge. `info` é `role="status"`; os outros, `role="alert"` |
+| `label` | Badge na mesma linha do título. Sem tarja lateral e sem texto acima do título |
+| `actionLabel` | Padrão **Fechar** |
+| `actionVariant` | Padrão `default`. `outline` para dispensar |
+| `onClose` | Só no clique do botão. `closeNotice` não chama |
+
+O fundo é o mesmo do modal (`bg-black/60`). Clicar nele não fecha. O card usa `bg-card`, fica logo abaixo da topbar (`--topbar-height` + `0.5rem`), centralizado, entre `18rem` e `32rem`. O botão fica sozinho na linha de baixo, na extrema direita, e recebe o foco sem rolar a página. A troca é um fade curto; `prefers-reduced-motion` deixa sem animação.
+
+A fila mostra um por vez. `closeNotice(id)` tira esse id. Sem id, tira o aberto e mostra o próximo.
+
+Comunicados do app-kit abrem por aqui. Notas de versão abrem em dialog. Ver [shell/comunicados.md](../shell/comunicados.md) e [shell/atualizacao.md](../shell/atualizacao.md).
+
 ## Overlay store (extras)
 
 - `redirectOnClose` + `onOverlayRedirect` no `UIProvider`
 - `isModalOpen` / `isSheetOpen`, `resetAlertQueue`
 - Alert: `hiddenButtonClose`
 - Modal: `className` / `contentClassName`
+- Anel de foco dentro do scroll: o miolo de modal, sheet e drawer reserva 4px (`p-1 -m-1`) para `ring-2` + `ring-offset-2` dos botões. Detalhe: [form/contrato.md](../form/contrato.md#anel-de-foco).

@@ -63,6 +63,10 @@ Legenda: **D** = doc/contrato · **S** = Storybook · **P** = playground · **C*
 | Status | StatusPage, NotFound, Forbidden | shell/paginas-status.md | 404 / gates |
 | File viewer | FileViewerProvider, useOpenFileViewer | feedback/overlays.md | demo mínima (SVG) |
 | Health / prefs | SystemHealthPanel, PreferencesPanel | shell/* | `/saude`, `/preferencias` |
+| Comunicados | SystemAnnouncementsPanel, SystemBroadcastController | shell/comunicados.md | `/comunicados` |
+| Atualização | SystemUpdatePanel (`audience`) | shell/atualizacao.md | `/atualizacao` |
+| Ordem do menu | filterNavGroups | shell/ordem-do-menu.md | sidebar sistema / métricas |
+| Preloader | PreloaderProvider `enabled` | shell/preloader.md | Design |
 | Rotas | ResourceRoutes, RouteOverlayGate, GenerateSubRoutes | interfaces/* | `/clientes` |
 
 ### 2.4 Docs defasados (corrigidos nesta revisão)

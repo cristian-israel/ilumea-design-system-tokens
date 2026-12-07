@@ -16,7 +16,13 @@ Superfícies aninhadas: [tokens/superficies-e-tema.md](../tokens/superficies-e-t
 | `RHFArrayInput` | Lista de escalares (`string[]` / `number[]`) — chips ou list |
 | `RHFFieldArray` | Lista de objetos — casca add/reorder/remove + render prop da linha |
 
-O host (modal/sheet/…) **não** traz botões de gerenciamento. Só o adapter embute `FormActions`. A fileira fica na extrema direita; a ação principal é o último botão. O mesmo vale para modal, card e alerta: [ui/base.md](../ui/base.md#ações-à-direita).
+O host (modal/sheet/…) **não** traz botões de gerenciamento. Só o adapter embute `FormActions`.
+
+## Anel de foco
+
+Botão usa `ring-2` e `ring-offset-2` (4px para fora). Input usa só `ring-2` (2px). O miolo rolável do modal, do sheet e do drawer reserva esses 4px (`p-1 -m-1`): o anel cabe no overflow e a margem negativa não aumenta o layout. A fileira `FormActions` usa o mesmo respiro. O scroll interno de campos no sheet e no drawer usa `p-1`.
+
+Não tire esse padding para “colar” o conteúdo na borda. O anel do Criar, Salvar, Limpar e Cancelar corta. A fileira fica na extrema direita; a ação principal é o último botão. O mesmo vale para modal, card e alerta: [ui/base.md](../ui/base.md#ações-à-direita).
 
 ## Listas no formulário
 
