@@ -7,7 +7,7 @@ import {
   iconClassName,
   toast,
 } from '@cristian-israel/ilumea_ui'
-import { ArrowLeft, ArrowRight, Copy, ExternalLink, Link2, PanelLeft } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronsDownUp, Copy, ExternalLink, Link2, PanelLeft } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { copyTextToClipboard } from '../lib/clipboard'
@@ -101,12 +101,15 @@ export function AppContextMenu({
   onNavigate,
   sidebarOpen,
   onToggleSidebar,
+  onCollapseRoutes,
   children,
 }: {
   currentPath: string
   onNavigate: (href: string) => void
   sidebarOpen?: boolean
   onToggleSidebar?: () => void
+  /** Fecha os ramos de rota na sidebar. Grupos ficam como o usuário deixou. */
+  onCollapseRoutes?: () => void
   children: ReactNode
 }) {
   const finePointer = useFinePointer()
@@ -176,13 +179,21 @@ export function AppContextMenu({
           <Link2 className={menuIconClassName} aria-hidden />
           {targetHref ? 'Copiar link' : 'Copiar link da página'}
         </ContextMenuItem>
-        {onToggleSidebar ? (
+        {onCollapseRoutes || onToggleSidebar ? (
           <>
             <ContextMenuSeparator />
-            <ContextMenuItem onSelect={onToggleSidebar}>
-              <PanelLeft className={menuIconClassName} aria-hidden />
-              {sidebarOpen ? 'Recolher menu' : 'Expandir menu'}
-            </ContextMenuItem>
+            {onCollapseRoutes ? (
+              <ContextMenuItem onSelect={onCollapseRoutes}>
+                <ChevronsDownUp className={menuIconClassName} aria-hidden />
+                Recolher rotas
+              </ContextMenuItem>
+            ) : null}
+            {onToggleSidebar ? (
+              <ContextMenuItem onSelect={onToggleSidebar}>
+                <PanelLeft className={menuIconClassName} aria-hidden />
+                {sidebarOpen ? 'Recolher menu' : 'Expandir menu'}
+              </ContextMenuItem>
+            ) : null}
           </>
         ) : null}
       </ContextMenuContent>

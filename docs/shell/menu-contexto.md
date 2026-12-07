@@ -12,6 +12,7 @@ Envolve o shell inteiro (`AppContextMenu`):
 - **Abrir em nova guia**: aparece quando o clique é sobre um alvo de rota — `<a href>` (ex.: `Link` do React Router) ou elemento com `data-ilumea-href="/rota"`. Abre a URL absoluta em `_blank`.
 - **Copiar seleção**: aparece quando existe texto selecionado na página.
 - **Copiar link** / **Copiar link da página**: com alvo de rota, copia esse link; senão, copia `window.location.href`.
+- **Recolher rotas**: fecha todo ramo de rota aberto na sidebar (incluindo o pai da rota ativa). Grupos não entram: cada grupo só abre e fecha no clique do próprio rótulo. Some quando a sidebar está no trilho de ícones ou oculta. A rota ativa volta a expandir o pai na próxima navegação.
 - **Recolher / Expandir menu**: alterna a sidebar quando ela não está oculta (`hideSidebar`).
 
 **Contrato de CTA de rota (telas do app):**

@@ -34,6 +34,7 @@ function SidebarPanel({
   onLogout,
   logoutPlacement,
   collapsed = false,
+  collapseRoutesSignal = 0,
 }: {
   brandName: string
   brandLogo?: AppShellProps['brandLogo']
@@ -46,6 +47,7 @@ function SidebarPanel({
   onLogout?: AppShellProps['onLogout']
   logoutPlacement?: AppShellProps['logoutPlacement']
   collapsed?: boolean
+  collapseRoutesSignal?: number
 }) {
   return (
     <>
@@ -60,6 +62,7 @@ function SidebarPanel({
         currentPath={currentPath}
         onNavigate={onNavigate}
         collapsed={collapsed}
+        collapseRoutesSignal={collapseRoutesSignal}
       />
       <SidebarUserFooter
         title={user.title}
@@ -99,6 +102,7 @@ export function AppShell({
 }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(defaultSidebarOpen)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [collapseRoutesSignal, setCollapseRoutesSignal] = useState(0)
   const permissionsCtx = useOptionalPermissions()
   const resolvedCan = can ?? permissionsCtx?.can ?? (() => true)
   const groups = useMemo(() => filterNavGroups(nav, resolvedCan), [nav, resolvedCan])
@@ -119,6 +123,9 @@ export function AppShell({
         onNavigate={navigate}
         sidebarOpen={sidebarOpen}
         onToggleSidebar={hideSidebar ? undefined : () => setSidebarOpen((value) => !value)}
+        onCollapseRoutes={
+          hideSidebar || !sidebarOpen ? undefined : () => setCollapseRoutesSignal((value) => value + 1)
+        }
       >
         <div className="fixed inset-0 flex overflow-hidden overscroll-none bg-background text-foreground">
         {!hideSidebar ? (
@@ -144,6 +151,7 @@ export function AppShell({
               onLogout={onLogout}
               logoutPlacement={logoutPlacement}
               collapsed={!sidebarOpen}
+              collapseRoutesSignal={collapseRoutesSignal}
             />
           </aside>
         ) : null}
@@ -165,6 +173,7 @@ export function AppShell({
                 userMenu={userMenu}
                 onLogout={onLogout}
                 logoutPlacement={logoutPlacement}
+                collapseRoutesSignal={collapseRoutesSignal}
               />
             </SheetContent>
           </Sheet>

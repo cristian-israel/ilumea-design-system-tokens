@@ -12,7 +12,7 @@ import {
   useDebouncedValue,
 } from '@cristian-israel/ilumea_ui'
 import { ChevronDown, ChevronRight, Star } from 'lucide-react'
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 import { cn } from '../lib/cn'
 import { createFavoritesStore, type FavoritesStore } from '../navigation/favorites'
@@ -152,6 +152,7 @@ function BranchItem({
   onToggleFavorite,
   forceOpen,
   navHrefs,
+  collapseRoutesSignal,
 }: {
   item: NavItem
   currentPath: string
@@ -162,6 +163,7 @@ function BranchItem({
   onToggleFavorite: (id: string) => void
   forceOpen?: boolean
   navHrefs: readonly string[]
+  collapseRoutesSignal: number
 }) {
   const Icon = item.icon
   const active = itemOrChildActive(item, currentPath, navHrefs)
@@ -206,6 +208,7 @@ function BranchItem({
               onToggleFavorite={onToggleFavorite}
               forceOpen={forceOpen}
               navHrefs={navHrefs}
+              collapseRoutesSignal={collapseRoutesSignal}
             />
           ))}
         </div>
@@ -220,14 +223,18 @@ function PopoverBranchItem({
   onNavigate,
   favoriteIds,
   onToggleFavorite,
+  forcePopover,
   navHrefs,
+  collapseRoutesSignal = 0,
 }: {
   item: NavItem
   currentPath: string
   onNavigate: (href: string) => void
   favoriteIds: string[]
-  onToggleFavorite: (id: string) => void
+  onToggleFavorite?: (id: string) => void
+  forcePopover?: boolean
   navHrefs: readonly string[]
+  collapseRoutesSignal?: number
 }) {
   const [popoverOpen, setPopoverOpen] = useState(false)
   const Icon = item.icon
@@ -270,7 +277,9 @@ function PopoverBranchItem({
               }}
               favoriteIds={favoriteIds}
               onToggleFavorite={onToggleFavorite}
+              forcePopover={forcePopover}
               navHrefs={navHrefs}
+              collapseRoutesSignal={collapseRoutesSignal}
             />
           ))}
         </div>
@@ -286,25 +295,46 @@ function NavItemNode({
   favoriteIds,
   onToggleFavorite,
   forceOpen,
+  forcePopover,
   navHrefs,
+  collapseRoutesSignal = 0,
 }: {
   item: NavItem
   currentPath: string
   onNavigate: (href: string) => void
   favoriteIds: string[]
-  onToggleFavorite: (id: string) => void
+  onToggleFavorite?: (id: string) => void
   forceOpen?: boolean
+  /** Força cadeia de popovers (trilho colapsado), ignorando `childrenPresentation: 'inline'`. */
+  forcePopover?: boolean
   navHrefs: readonly string[]
+  collapseRoutesSignal?: number
 }) {
   const branchActive = itemOrChildActive(item, currentPath, navHrefs)
   const [open, setOpen] = useState(forceOpen || branchActive)
+  const pathRef = useRef(currentPath)
+  const collapsedAtPath = useRef<string | null>(null)
+  pathRef.current = currentPath
 
   useEffect(() => {
+    if (!collapseRoutesSignal) return
+    collapsedAtPath.current = pathRef.current
+    setOpen(false)
+  }, [collapseRoutesSignal])
+
+  useEffect(() => {
+    if (collapsedAtPath.current && collapsedAtPath.current !== currentPath) {
+      collapsedAtPath.current = null
+    }
+    if (collapsedAtPath.current === currentPath && !forceOpen) {
+      setOpen(false)
+      return
+    }
     if (forceOpen || branchActive) setOpen(true)
   }, [forceOpen, branchActive, currentPath])
 
   if (item.children?.length) {
-    if (item.childrenPresentation === 'popover' && !forceOpen) {
+    if (forcePopover || (item.childrenPresentation === 'popover' && !forceOpen)) {
       return (
         <PopoverBranchItem
           item={item}
@@ -312,7 +342,9 @@ function NavItemNode({
           onNavigate={onNavigate}
           favoriteIds={favoriteIds}
           onToggleFavorite={onToggleFavorite}
+          forcePopover={forcePopover}
           navHrefs={navHrefs}
+          collapseRoutesSignal={collapseRoutesSignal}
         />
       )
     }
@@ -325,9 +357,10 @@ function NavItemNode({
         open={open}
         onToggle={() => setOpen((value) => !value)}
         favoriteIds={favoriteIds}
-        onToggleFavorite={onToggleFavorite}
+        onToggleFavorite={onToggleFavorite ?? (() => {})}
         forceOpen={forceOpen}
         navHrefs={navHrefs}
+        collapseRoutesSignal={collapseRoutesSignal}
       />
     )
   }
@@ -338,7 +371,7 @@ function NavItemNode({
       currentPath={currentPath}
       onNavigate={onNavigate}
       favorite={favoriteIds.includes(item.id)}
-      onToggleFavorite={() => onToggleFavorite(item.id)}
+      onToggleFavorite={onToggleFavorite ? () => onToggleFavorite(item.id) : undefined}
       navHrefs={navHrefs}
     />
   )
@@ -352,6 +385,7 @@ function NavGroupBlock({
   onToggleFavorite,
   forceOpen,
   navHrefs,
+  collapseRoutesSignal,
 }: {
   group: NavGroup
   currentPath: string
@@ -360,6 +394,7 @@ function NavGroupBlock({
   onToggleFavorite: (id: string) => void
   forceOpen?: boolean
   navHrefs: readonly string[]
+  collapseRoutesSignal: number
 }) {
   const groupActive = useMemo(
     () => group.items.some((item) => itemOrChildActive(item, currentPath, navHrefs)),
@@ -396,6 +431,7 @@ function NavGroupBlock({
               onToggleFavorite={onToggleFavorite}
               forceOpen={forceOpen}
               navHrefs={navHrefs}
+              collapseRoutesSignal={collapseRoutesSignal}
             />
           ))}
         </div>
@@ -450,21 +486,23 @@ function CollapsedNavItem({
           </TooltipTrigger>
           <TooltipContent side="right">{item.label}</TooltipContent>
         </Tooltip>
-        <PopoverContent side="right" align="start" className="w-48 p-1.5">
+        <PopoverContent side="right" align="start" sideOffset={8} className="w-56 p-1.5">
           <div className="flex items-center gap-2 px-2 py-1 text-caption font-medium text-muted-foreground">
             <span className="min-w-0 flex-1 truncate">{item.label}</span>
             <NavBadge value={item.badge} />
           </div>
           <div className="mt-1 grid gap-0.5">
             {item.children.map((child) => (
-              <LeafLink
+              <NavItemNode
                 key={child.id}
                 item={child}
                 currentPath={currentPath}
                 onNavigate={(href) => {
-                  onNavigate(href)
                   setPopoverOpen(false)
+                  onNavigate(href)
                 }}
+                favoriteIds={[]}
+                forcePopover
                 navHrefs={navHrefs}
               />
             ))}
@@ -510,12 +548,15 @@ export function SidebarNav({
   onNavigate,
   favoritesStore,
   collapsed = false,
+  collapseRoutesSignal = 0,
 }: {
   groups: NavGroup[]
   currentPath: string
   onNavigate: (href: string) => void
   favoritesStore?: FavoritesStore
   collapsed?: boolean
+  /** Incrementar fecha os ramos de rota. Grupos não entram nesse sinal. */
+  collapseRoutesSignal?: number
 }) {
   const [query, setQuery] = useState('')
   const debouncedQuery = useDebouncedValue(query)
@@ -590,6 +631,7 @@ export function SidebarNav({
                   onToggleFavorite={store.toggle}
                   forceOpen
                   navHrefs={navHrefs}
+                  collapseRoutesSignal={collapseRoutesSignal}
                 />
               ))}
             </div>
@@ -626,6 +668,7 @@ export function SidebarNav({
                 favoriteIds={favoriteIds}
                 onToggleFavorite={store.toggle}
                 navHrefs={navHrefs}
+                collapseRoutesSignal={collapseRoutesSignal}
               />
             ))}
           </div>
