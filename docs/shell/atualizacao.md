@@ -31,7 +31,7 @@ Preferências não lista notas nem “ver novidades”. A versão fica no shell.
 | `user` | Build e notas, só leitura. Sem sessões, reload, criar ou excluir |
 | `operator` | O de cima, mais `sessions` e `forceReload` quando existirem, e a gestão das notas quando houver `onCreate` / `onDelete` |
 
-`managePermission` esconde criar e recarregar de quem não tem a permissão. A exclusão da linha usa a mesma chave.
+`managePermission` esconde criar e excluir de quem não tem a permissão. Recarregar continua visível.
 
 A primeira nota da lista é a última atualização. O botão **Ver novidades da versão** fica na extrema direita, na linha da data. Nas anteriores, **Ver** e **Excluir** ficam na extrema direita da linha. A última não tem excluir.
 

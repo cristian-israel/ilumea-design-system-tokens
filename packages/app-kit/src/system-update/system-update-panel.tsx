@@ -143,7 +143,6 @@ function ReleaseNotesSection({ releaseNotes }: { releaseNotes: SystemReleaseNote
   const [pendingId, setPendingId] = useState<string | null>(null)
   const latest = releaseNotes.items[0] ?? null
   const older = releaseNotes.items.slice(1)
-  const canManage = Boolean(releaseNotes.onCreate || releaseNotes.onDelete)
 
   const create = () => {
     if (!releaseNotes.onCreate) return
@@ -163,27 +162,24 @@ function ReleaseNotesSection({ releaseNotes }: { releaseNotes: SystemReleaseNote
     }
   }
 
-  const manageButtons = (
-    <div className="flex flex-wrap items-center gap-2">
-      {releaseNotes.onRefresh ? (
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={releaseNotes.isLoading}
-          onClick={() => void releaseNotes.onRefresh?.()}
-        >
-          <RefreshCw className={releaseNotes.isLoading ? 'size-4 motion-safe:animate-spin' : 'size-4'} />
-          Recarregar
-        </Button>
-      ) : null}
-      {releaseNotes.onCreate ? (
-        <Button type="button" size="sm" onClick={create}>
-          Nova nota
-        </Button>
-      ) : null}
-    </div>
-  )
+  const refreshButton = releaseNotes.onRefresh ? (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      disabled={releaseNotes.isLoading}
+      onClick={() => void releaseNotes.onRefresh?.()}
+    >
+      <RefreshCw className={releaseNotes.isLoading ? 'size-4 motion-safe:animate-spin' : 'size-4'} />
+      Recarregar
+    </Button>
+  ) : null
+
+  const createButton = releaseNotes.onCreate ? (
+    <Button type="button" size="sm" onClick={create}>
+      Nova nota
+    </Button>
+  ) : null
 
   return (
     <section className="flex flex-col gap-4">
@@ -194,11 +190,14 @@ function ReleaseNotesSection({ releaseNotes }: { releaseNotes: SystemReleaseNote
             A primeira da lista é a última atualização.
           </p>
         </div>
-        {canManage && releaseNotes.managePermission ? (
-          <Can permission={releaseNotes.managePermission}>{manageButtons}</Can>
-        ) : (
-          manageButtons
-        )}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {refreshButton}
+          {createButton && releaseNotes.managePermission ? (
+            <Can permission={releaseNotes.managePermission}>{createButton}</Can>
+          ) : (
+            createButton
+          )}
+        </div>
       </div>
 
       {releaseNotes.isLoading && releaseNotes.items.length === 0 ? (
