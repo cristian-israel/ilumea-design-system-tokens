@@ -13,7 +13,7 @@ export type FormSheetLayoutProps = {
 export function FormSheetLayout({ children, cols = 1, actions }: FormSheetLayoutProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <div className="min-h-0 flex-1 overflow-y-auto px-1 py-0.5">
+      <div className="min-h-0 flex-1 overflow-y-auto p-1">
         <FormBody cols={cols} className="max-w-none">
           {children}
         </FormBody>

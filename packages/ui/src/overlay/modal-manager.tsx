@@ -81,7 +81,7 @@ export function ModalManager() {
               </DialogHeader>
               <div
                 className={cn(
-                  'min-h-0 flex-1 overflow-y-auto overscroll-contain p-0.5 -m-0.5',
+                  'min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 -m-1',
                   modal.contentClassName,
                 )}
               >

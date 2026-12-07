@@ -43,36 +43,41 @@ export function NoticeManager() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-50 flex justify-center px-4">
+    <div className="pointer-events-none fixed inset-x-0 top-[calc(var(--topbar-height)+1rem)] z-50 flex justify-center px-4">
       <Card
         role={severity === 'info' ? 'status' : 'alert'}
-        className="pointer-events-auto flex w-full max-w-lg flex-col gap-4 p-4 shadow-md motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 motion-safe:duration-200"
+        className="pointer-events-auto grid w-full max-w-lg grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-3 p-4 shadow-md motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 motion-safe:duration-200 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
       >
-        <div className="flex items-start gap-3">
-          <Icon className={cn(iconClassName.md, 'mt-0.5 shrink-0', ICON_CLASS[severity])} aria-hidden />
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="font-heading text-title font-medium">{notice.title}</p>
-              {notice.label ? <Badge variant={severity}>{notice.label}</Badge> : null}
-            </div>
-            {notice.description ? (
-              <p className="max-h-[40vh] overflow-y-auto whitespace-pre-wrap text-body text-muted-foreground">
-                {notice.description}
-              </p>
-            ) : null}
-          </div>
-        </div>
-        <div className="flex justify-end">
-          <Button
-            ref={buttonRef}
-            type="button"
-            size="sm"
-            variant={notice.actionVariant ?? 'default'}
-            onClick={finish}
-          >
-            {notice.actionLabel ?? 'Fechar'}
-          </Button>
-        </div>
+        <Icon
+          className={cn(iconClassName.md, 'col-start-1 row-start-1 mt-0.5', ICON_CLASS[severity])}
+          aria-hidden
+        />
+        <p className="col-start-2 row-start-1 min-w-0 font-heading text-title font-medium text-balance">
+          {notice.title}
+          {notice.label ? (
+            <>
+              {' '}
+              <Badge variant={severity} className="align-middle">
+                {notice.label}
+              </Badge>
+            </>
+          ) : null}
+        </p>
+        {notice.description ? (
+          <p className="col-start-2 row-start-2 max-h-[40vh] overflow-y-auto whitespace-pre-wrap text-body text-muted-foreground sm:col-span-2">
+            {notice.description}
+          </p>
+        ) : null}
+        <Button
+          ref={buttonRef}
+          type="button"
+          size="sm"
+          variant={notice.actionVariant ?? 'default'}
+          className="col-start-2 row-start-3 justify-self-end sm:col-start-3 sm:row-start-1"
+          onClick={finish}
+        >
+          {notice.actionLabel ?? 'Fechar'}
+        </Button>
       </Card>
     </div>
   )

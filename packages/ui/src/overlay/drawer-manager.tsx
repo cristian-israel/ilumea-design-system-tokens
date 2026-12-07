@@ -71,7 +71,7 @@ export function DrawerManager() {
                 <DrawerTitle>{drawer.title}</DrawerTitle>
                 {drawer.description ? <DrawerDescription>{drawer.description}</DrawerDescription> : null}
               </DrawerHeader>
-              <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain p-0.5 -m-0.5')}>
+              <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 -m-1')}>
                 {drawer.content}
               </div>
             </DrawerContent>

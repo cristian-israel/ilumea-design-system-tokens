@@ -45,7 +45,7 @@ export function FormActions({
   const label = submitLabel ?? defaultSubmitLabel(mode)
 
   return (
-    <div className={cn('flex flex-wrap items-center justify-end gap-2', className)}>
+    <div className={cn('flex flex-wrap items-center justify-end gap-2 p-1 -m-1', className)}>
       {children}
       {showCancel && onCancel ? (
         <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
