@@ -7,7 +7,7 @@ Mutação de negócio **não** vai para toast. Canais:
 | `useActionDialog` | Criar / editar / excluir / salvar — pending → success/error |
 | `useConfirmDialog` | “Tem certeza?” antes do `action.run` (`Promise<boolean>`) |
 | `showAlert` | Aviso com conteúdo/ações livres (fila, dialog) |
-| `showNotice` | Aviso em card, sem dialog. Um botão (padrão Fechar). Fila. `closeNotice` não dispara `onClose` |
+| `showNotice` | Aviso em card (`bg-card`), sem dialog. Ícone e `label` marcam a severidade. Um botão (padrão Fechar; `actionVariant: 'outline'` dispensa). Fila. `closeNotice` não dispara `onClose` |
 | `toast` | Erro de carga, clipboard, login/logout leve, playground. Posição via preferências no desktop; no mobile sempre `top-center`. |
 | File Viewer | Abrir prévia de arquivo(s) |
 

@@ -79,8 +79,12 @@ export type NoticeConfig = {
   title: ReactNode
   description?: ReactNode
   severity?: NoticeSeverity
+  /** Rótulo curto de status, na mesma linha do título. */
+  label?: ReactNode
   /** Rótulo do único botão. Padrão: Fechar. */
   actionLabel?: string
+  /** `outline` para dispensar; o padrão confirma. */
+  actionVariant?: 'default' | 'outline'
   /** Dispara só no clique do botão. `closeNotice` programático não chama. */
   onClose?: () => void
 }

@@ -1,6 +1,12 @@
 import { useUIStore } from '@cristian-israel/ilumea_ui'
 
-import type { SystemAnnouncementItem } from './types'
+import type { SystemAnnouncementItem, SystemAnnouncementSeverity } from './types'
+
+const SEVERITY_LABEL: Record<SystemAnnouncementSeverity, string> = {
+  info: 'Informativo',
+  warning: 'Aviso',
+  destructive: 'Urgente',
+}
 
 export type OpenSystemAnnouncementModalOptions = {
   modalId?: string
@@ -25,7 +31,9 @@ export function openSystemAnnouncementModal(
       title: item.title,
       description: item.message,
       severity: item.severity,
+      label: SEVERITY_LABEL[item.severity],
       actionLabel: options?.onAcknowledge ? 'Entendi' : 'Fechar',
+      actionVariant: options?.onAcknowledge ? 'default' : 'outline',
       onClose: () => {
         if (!options?.onAcknowledge || settled) return
         settled = true

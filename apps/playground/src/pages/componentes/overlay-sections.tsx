@@ -87,6 +87,7 @@ export function OverlaySections() {
               title: 'Manutenção hoje à noite',
               description: 'O sistema pode ficar indisponível por alguns minutos.',
               severity: 'warning',
+              label: 'Aviso',
               actionLabel: 'Entendi',
             })
           }
