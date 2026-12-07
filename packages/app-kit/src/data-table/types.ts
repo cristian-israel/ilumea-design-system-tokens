@@ -80,6 +80,11 @@ export type ToolbarAction = {
   href?: string
   variant?: 'default' | 'outline' | 'ghost' | 'secondary'
   disabled?: boolean
+  /**
+   * Contagem no canto do botão (mesmo padrão do sino na topbar).
+   * `0` / `undefined` / string vazia não renderiza.
+   */
+  badge?: number | string
   permission?: PermissionRequirement
   permissionMode?: PermissionMode
 }

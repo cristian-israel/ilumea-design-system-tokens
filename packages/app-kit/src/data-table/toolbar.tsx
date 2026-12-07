@@ -1,4 +1,5 @@
 import {
+  Badge,
   Button,
   DropdownMenu,
   DropdownMenuContent,
@@ -27,6 +28,16 @@ import type {
 /** Glifo único do chrome da DataTable (toolbar + header). */
 export const dataTableIconClassName = iconClassName.sm
 
+function ToolbarActionBadge({ value }: { value: number | string }) {
+  if (value === 0 || value === '0' || value === '') return null
+  const label = typeof value === 'number' ? (value > 99 ? '99+' : String(value)) : value
+  return (
+    <Badge className="absolute -top-1 -right-1 h-4 min-w-4 justify-center px-1" variant="destructive">
+      {label}
+    </Badge>
+  )
+}
+
 function ToolbarActionButton({ action }: { action: ToolbarAction }) {
   const Icon = action.icon
   const content = (
@@ -35,25 +46,33 @@ function ToolbarActionButton({ action }: { action: ToolbarAction }) {
       {action.label}
     </>
   )
+  const badge =
+    action.badge != null ? <ToolbarActionBadge value={action.badge} /> : null
 
   if (action.href && !action.onClick) {
     return (
-      <Button asChild variant={action.variant ?? 'outline'} size="sm" disabled={action.disabled}>
-        <Link to={action.href}>{content}</Link>
-      </Button>
+      <div className="relative inline-flex">
+        <Button asChild variant={action.variant ?? 'outline'} size="sm" disabled={action.disabled}>
+          <Link to={action.href}>{content}</Link>
+        </Button>
+        {badge}
+      </div>
     )
   }
 
   return (
-    <Button
-      type="button"
-      variant={action.variant ?? 'outline'}
-      size="sm"
-      disabled={action.disabled}
-      onClick={action.onClick}
-    >
-      {content}
-    </Button>
+    <div className="relative inline-flex">
+      <Button
+        type="button"
+        variant={action.variant ?? 'outline'}
+        size="sm"
+        disabled={action.disabled}
+        onClick={action.onClick}
+      >
+        {content}
+      </Button>
+      {badge}
+    </div>
   )
 }
 
