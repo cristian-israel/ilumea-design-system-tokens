@@ -19,27 +19,62 @@ import {
 export const NOTIFICATION_FORM_MODAL_ID = 'system-notification-form'
 export const SYSTEM_NOTIFICATION_FORM_ID = 'system-notification-create'
 
-const notificationFormSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(SYSTEM_NOTIFICATION_TITLE_LIMIT.min, `O título precisa ter pelo menos ${SYSTEM_NOTIFICATION_TITLE_LIMIT.min} caracteres`)
-    .max(SYSTEM_NOTIFICATION_TITLE_LIMIT.max, `O título pode ter no máximo ${SYSTEM_NOTIFICATION_TITLE_LIMIT.max} caracteres`),
-  message: z
-    .string()
-    .trim()
-    .min(
-      SYSTEM_NOTIFICATION_MESSAGE_LIMIT.min,
-      `A mensagem precisa ter pelo menos ${SYSTEM_NOTIFICATION_MESSAGE_LIMIT.min} caracteres`,
-    )
-    .max(
-      SYSTEM_NOTIFICATION_MESSAGE_LIMIT.max,
-      `A mensagem pode ter no máximo ${SYSTEM_NOTIFICATION_MESSAGE_LIMIT.max} caracteres`,
-    ),
-  cargoIds: z.array(z.number()),
-  setorIds: z.array(z.number()),
-  userIds: z.array(z.number()),
-})
+function emptyToNull(value: string): string | null {
+  const trimmed = value.trim()
+  return trimmed ? trimmed : null
+}
+
+const notificationFormSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(SYSTEM_NOTIFICATION_TITLE_LIMIT.min, `O título precisa ter pelo menos ${SYSTEM_NOTIFICATION_TITLE_LIMIT.min} caracteres`)
+      .max(SYSTEM_NOTIFICATION_TITLE_LIMIT.max, `O título pode ter no máximo ${SYSTEM_NOTIFICATION_TITLE_LIMIT.max} caracteres`),
+    message: z
+      .string()
+      .trim()
+      .min(
+        SYSTEM_NOTIFICATION_MESSAGE_LIMIT.min,
+        `A mensagem precisa ter pelo menos ${SYSTEM_NOTIFICATION_MESSAGE_LIMIT.min} caracteres`,
+      )
+      .max(
+        SYSTEM_NOTIFICATION_MESSAGE_LIMIT.max,
+        `A mensagem pode ter no máximo ${SYSTEM_NOTIFICATION_MESSAGE_LIMIT.max} caracteres`,
+      ),
+    hrefInternal: z.string(),
+    hrefExternal: z.string(),
+    cargoIds: z.array(z.number()),
+    setorIds: z.array(z.number()),
+    userIds: z.array(z.number()),
+  })
+  .superRefine((values, ctx) => {
+    const internal = values.hrefInternal.trim()
+    if (internal) {
+      if (!internal.startsWith('/') || internal.startsWith('//')) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['hrefInternal'],
+          message: 'Use um path absoluto da app, ex. /preferencias',
+        })
+      }
+    }
+    const external = values.hrefExternal.trim()
+    if (external) {
+      try {
+        const url = new URL(external)
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+          throw new Error('protocol')
+        }
+      } catch {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['hrefExternal'],
+          message: 'Informe uma URL http(s) válida',
+        })
+      }
+    }
+  })
 
 type NotificationFormValues = z.infer<typeof notificationFormSchema>
 
@@ -68,6 +103,8 @@ export function SystemNotificationForm({
     defaultValues: {
       title: '',
       message: '',
+      hrefInternal: '',
+      hrefExternal: '',
       cargoIds: [],
       setorIds: [],
       userIds: [],
@@ -80,6 +117,8 @@ export function SystemNotificationForm({
       await onSubmit({
         title: values.title.trim(),
         message: values.message.trim(),
+        hrefInternal: emptyToNull(values.hrefInternal),
+        hrefExternal: emptyToNull(values.hrefExternal),
         cargoIds: audience ? positiveIds(values.cargoIds) : undefined,
         setorIds: audience ? positiveIds(values.setorIds) : undefined,
         userIds: audience ? positiveIds(values.userIds) : undefined,
@@ -124,6 +163,22 @@ export function SystemNotificationForm({
               description={`De ${SYSTEM_NOTIFICATION_MESSAGE_LIMIT.min} a ${SYSTEM_NOTIFICATION_MESSAGE_LIMIT.max} caracteres`}
             />
           </FormFieldSlot>
+          <RHFInput
+            formId={SYSTEM_NOTIFICATION_FORM_ID}
+            control={form.control}
+            name="hrefInternal"
+            label="Rota interna"
+            placeholder="/preferencias"
+            description="Opcional. Path absoluto da app."
+          />
+          <RHFInput
+            formId={SYSTEM_NOTIFICATION_FORM_ID}
+            control={form.control}
+            name="hrefExternal"
+            label="Link externo"
+            placeholder="https://…"
+            description="Opcional. Pode coexistir com a rota interna."
+          />
           {audience ? (
             <>
               <FormFieldSlot colSpan={2}>

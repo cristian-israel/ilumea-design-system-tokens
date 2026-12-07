@@ -9,6 +9,8 @@ export type SystemNotificationItem = {
   authorName?: string | null
   /** Quantidade de pessoas que receberam no sino. */
   recipientCount?: number
+  hrefInternal?: string | null
+  hrefExternal?: string | null
   /** Vazio significa todo mundo. */
   cargoIds?: number[]
   setorIds?: number[]
@@ -18,6 +20,10 @@ export type SystemNotificationItem = {
 export type CreateSystemNotificationInput = {
   title: string
   message: string
+  /** Path absoluto da app, ex. `/preferencias`. */
+  hrefInternal?: string | null
+  /** URL http(s). */
+  hrefExternal?: string | null
   cargoIds?: number[]
   setorIds?: number[]
   userIds?: number[]
