@@ -143,7 +143,15 @@ export function MobileBottomNav({
     [can, config.menu],
   )
 
-  const menuActive = menuItems.some((item) => pathMatches(currentPath, item.href, item.end))
+  const userMenuActive = useMemo(
+    () =>
+      (userMenu ?? []).some(
+        (item) => item.href != null && item.href !== '' && pathMatches(currentPath, item.href),
+      ),
+    [currentPath, userMenu],
+  )
+  const menuActive =
+    menuItems.some((item) => pathMatches(currentPath, item.href, item.end)) || userMenuActive
   const menuLabel = config.menuLabel ?? 'Menu'
   const menuTitle = config.menuTitle ?? 'Menu'
   const columns = barItems.length + 1
@@ -262,22 +270,31 @@ export function MobileBottomNav({
                 )
               })}
 
-              {userMenu?.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={cn(
-                    'flex h-11 items-center gap-2 rounded-lg px-3 text-body transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-muted active:scale-[0.99]',
-                    item.destructive ? 'text-destructive' : 'text-foreground',
-                  )}
-                  onClick={() => {
-                    setMenuOpen(false)
-                    item.onSelect()
-                  }}
-                >
-                  <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
-                </button>
-              ))}
+              {userMenu?.map((item) => {
+                const active =
+                  item.href != null && item.href !== '' && pathMatches(currentPath, item.href)
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={cn(
+                      'flex h-11 items-center gap-2 rounded-lg px-3 text-body transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] active:scale-[0.99]',
+                      item.destructive
+                        ? 'text-destructive hover:bg-muted'
+                        : active
+                          ? 'bg-muted text-primary'
+                          : 'text-foreground hover:bg-muted',
+                    )}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => {
+                      setMenuOpen(false)
+                      item.onSelect()
+                    }}
+                  >
+                    <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
+                  </button>
+                )
+              })}
 
               {onLogout ? (
                 <Button

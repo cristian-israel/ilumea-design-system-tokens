@@ -37,6 +37,8 @@ export type ShellUserMenuItem = {
   id: string
   label: string
   onSelect: () => void
+  /** Path da rota — usado na MobileBottomNav para pintar a aba Menu e a linha do drawer. */
+  href?: string
   destructive?: boolean
 }
 

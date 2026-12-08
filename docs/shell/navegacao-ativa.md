@@ -1,4 +1,4 @@
-# Navegação ativa (sidebar)
+# Navegação ativa (sidebar e mobile)
 
 ## Match de rota
 
@@ -30,3 +30,10 @@ No trilho de ícones, um item com `children` abre um popover. Filhos que também
 `forcePopover` no render do trilho ignora `childrenPresentation: 'inline'`, para não abrir accordion dentro do popover estreito. `childrenPresentation: 'popover'` continua valendo sobretudo na sidebar expandida.
 
 No escuro, `--sidebar-primary` é superfície elevada (não alias da primary clara).
+
+## MobileBottomNav (aba Menu)
+
+- Aba da `bar`: ativa por `pathMatches` no `href` (`end: true` = exato; senão prefixo).
+- Aba **Menu**: ativa se o drawer estiver aberto **ou** a rota atual casar com algum `mobileNav.menu[].href` **ou** com `userMenu[].href` (quando o host informar `href`).
+- Itens do drawer (`menu` e `userMenu` com `href`) usam o mesmo destaque de linha ativa (`bg-muted text-primary`).
+- Se uma aba da barra também casar, a barra ganha o indicador (prioridade sobre Menu).
