@@ -67,7 +67,7 @@ type SystemReleaseNoteItem = {
 
 ### Quem pode ver
 
-`releaseNotes.audience: true` mostra três listas de ids numéricos: cargos, setores e usuários. As três vazias significam “sem restrição neste payload”. O kit não filtra a lista, não conhece administrador e não sabe o que o id representa. O projeto tira da lista, e da fila, o que o leitor não deve ver — inclusive a regra de que um papel privilegiado vê tudo.
+`releaseNotes.audience: true` + `audienceOptions` (MultiSelect). O valor é id; a UI mostra nome. Sem options, o bloco de público não aparece. Listas vazias = “sem restrição neste payload”. O kit não filtra a lista nem conhece administrador. O projeto tira da lista, e da fila, o que o leitor não deve ver — inclusive a regra de que um papel privilegiado vê tudo.
 
 ## Sessões e reload
 

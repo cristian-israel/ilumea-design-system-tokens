@@ -45,7 +45,7 @@ O card do aviso ocupa a faixa disponível, entre `18rem` e `32rem`. Título curt
 
 `targetOptions` é a lista de destinos do projeto (`value` + `label`). Vazio no aviso significa “sem filtro de destino”. O kit guarda as strings e mostra o `label`. Quem emite para um destino ou para outro é o projeto.
 
-`audience: true` mostra três listas de ids numéricos: cargos, setores e usuários. As três vazias significam “sem restrição neste payload”. O kit não filtra a lista, não conhece administrador e não sabe o que o id representa. O projeto tira da lista, e da fila, o que o leitor não deve ver. Com `audience`, a tabela ganha a coluna **Público**.
+`audience: true` + `audienceOptions` (MultiSelect). O valor é id; a UI mostra nome. Sem options, o bloco de público não aparece. Listas vazias = “sem restrição neste payload”. O kit não filtra a lista nem conhece administrador. Com `audience`, a tabela ganha a coluna **Público** com labels.
 
 `CreateSystemAnnouncementInput` sai do formulário com título e mensagem já sem espaço nas pontas. `durationMinutes` só vai no modo `persistent`; vazio vira `null`.
 

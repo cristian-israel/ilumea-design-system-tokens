@@ -21,7 +21,7 @@ A tabela mostra o que o projeto passou em `items`. Recarregar, criar e excluir s
 
 ## Público
 
-`audience: true` mostra três listas de ids numéricos: cargos, setores e usuários. As três vazias significam “todo mundo”. Com algum id, só quem coincide entra no envio. O kit não filtra a lista e não sabe o que o id representa. O projeto resolve os destinatários e grava o sino. Com `audience`, a tabela ganha a coluna **Público** (`Todos` quando as três listas estão vazias).
+`audience: true` + `audienceOptions` (MultiSelect de cargos/setores/usuários). O **valor** continua sendo id; a UI mostra **nome**. Sem options, o bloco de público não aparece (o kit não busca catálogo). Listas vazias = “todo mundo”. Com algum id, só quem coincide entra no envio. A coluna **Público** usa os mesmos labels (`Todos` quando vazio).
 
 `CreateSystemNotificationInput` sai do formulário com título e mensagem já sem espaço nas pontas.
 
