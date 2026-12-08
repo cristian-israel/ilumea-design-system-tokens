@@ -713,7 +713,10 @@ export function DataTable<T extends object>({
                             key={row.id}
                             data-table-row=""
                             data-state={row.getIsSelected() ? 'selected' : undefined}
-                            className={cn(contextTarget?.rowId === row.id && 'bg-muted/60')}
+                            className={cn(
+                              'transition-colors hover:bg-foreground/4',
+                              contextTarget?.rowId === row.id && 'bg-muted/60 hover:bg-muted/60',
+                            )}
                           >
                             {row.getVisibleCells().map((cell) => (
                               <TableCell
