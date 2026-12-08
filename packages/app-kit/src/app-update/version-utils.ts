@@ -63,27 +63,30 @@ export function formatBuildTooltip(
 
 export async function fetchRemoteBuildInfo(
   versionUrl = '/version.json',
-  options?: { force?: boolean },
+  _options?: { force?: boolean },
 ): Promise<AppBuildInfo | null> {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') return null
 
   try {
-    // Usa `no-cache` para enviar `If-None-Match` e receber `304 Not Modified` (0 bytes) quando nada mudou.
+    // `no-store` evita 304 com corpo vazio. O Firefox trata essa revalidação como 200 sem JSON.
     const response = await fetch(versionUrl, {
-      cache: options?.force ? 'reload' : 'no-cache',
+      cache: 'no-store',
       headers: {
         Accept: 'application/json',
       },
     })
 
-    if (!response.ok) return null
+    if (response.status === 304 || !response.ok) return null
 
     const contentType = response.headers.get('content-type') ?? ''
     if (!contentType.toLowerCase().includes('application/json')) {
       return null
     }
 
-    const payload: unknown = await response.json()
+    const text = await response.text()
+    if (!text.trim()) return null
+
+    const payload: unknown = JSON.parse(text)
     if (!isValidBuildInfo(payload)) return null
 
     return {

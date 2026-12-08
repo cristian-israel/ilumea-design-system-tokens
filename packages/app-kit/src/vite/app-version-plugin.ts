@@ -67,16 +67,8 @@ function createVersionMiddleware(fileName: string, getInfo: () => IlumeaBuildInf
     }
 
     const info = getInfo()
-    const etag = `"${info.buildId}"`
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
-    res.setHeader('Cache-Control', 'no-cache')
-    res.setHeader('ETag', etag)
-
-    if (req.headers['if-none-match'] === etag) {
-      res.statusCode = 304
-      res.end()
-      return
-    }
+    res.setHeader('Cache-Control', 'no-store')
 
     res.statusCode = 200
     if (method === 'HEAD') {
@@ -93,7 +85,7 @@ function createVersionMiddleware(fileName: string, getInfo: () => IlumeaBuildInf
  *
  * - Injeta `window.__ILUMEA_BUILD_INFO__` no `<head>` do `index.html`
  * - Define `__APP_VERSION__` e `__APP_BUILD_ID__` para consumo opcional pela aplicação
- * - Responde `GET /version.json` com suporte a `ETag` (`304 Not Modified`) em dev e preview
+ * - Responde `GET /version.json` com `200` e `Cache-Control: no-store` em dev e preview
  * - Emite `<outDir>/version.json` ao finalizar o build de produção
  */
 export function ilumeaAppVersionPlugin(options: IlumeaAppVersionPluginOptions = {}): Plugin {
