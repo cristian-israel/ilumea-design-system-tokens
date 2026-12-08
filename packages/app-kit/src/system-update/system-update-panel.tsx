@@ -17,6 +17,7 @@ import { useState } from 'react'
 import { useOptionalAppUpdate } from '../app-update/app-update-provider'
 import { formatBuildLabel, shortBuildId } from '../app-update/version-utils'
 import { Can } from '../permissions/can'
+import { formatSystemAudienceCaption } from '../system/system-audience'
 import { openReleaseNoteFormModal } from './release-note-form-modal'
 import { openReleaseNoteModal } from './release-note-modal'
 import type {
@@ -131,12 +132,12 @@ function DeleteNoteButton({
   return <Can permission={permission}>{button}</Can>
 }
 
-function audienceCaption(item: SystemReleaseNoteItem): string | null {
-  const parts: string[] = []
-  if (item.cargoIds?.length) parts.push(`Cargos ${item.cargoIds.join(', ')}`)
-  if (item.setorIds?.length) parts.push(`Setores ${item.setorIds.join(', ')}`)
-  if (item.userIds?.length) parts.push(`Usuários ${item.userIds.join(', ')}`)
-  return parts.length > 0 ? parts.join(' · ') : null
+function audienceCaption(
+  item: SystemReleaseNoteItem,
+  options?: SystemReleaseNotesAdapter['audienceOptions'],
+): string | null {
+  const text = formatSystemAudienceCaption(item, options)
+  return text || null
 }
 
 function ReleaseNotesSection({ releaseNotes }: { releaseNotes: SystemReleaseNotesAdapter }) {
@@ -149,6 +150,7 @@ function ReleaseNotesSection({ releaseNotes }: { releaseNotes: SystemReleaseNote
     openReleaseNoteFormModal({
       onSubmit: releaseNotes.onCreate,
       audience: releaseNotes.audience,
+      audienceOptions: releaseNotes.audienceOptions,
     })
   }
 
@@ -218,8 +220,10 @@ function ReleaseNotesSection({ releaseNotes }: { releaseNotes: SystemReleaseNote
             <div className="space-y-1">
               <CardTitle>Última atualização</CardTitle>
               <CardDescription>{latest.title}</CardDescription>
-              {audienceCaption(latest) ? (
-                <p className="text-caption text-muted-foreground">{audienceCaption(latest)}</p>
+              {audienceCaption(latest, releaseNotes.audienceOptions) ? (
+                <p className="text-caption text-muted-foreground">
+                  {audienceCaption(latest, releaseNotes.audienceOptions)}
+                </p>
               ) : null}
             </div>
             <Badge variant="secondary">{latest.version}</Badge>
@@ -258,8 +262,10 @@ function ReleaseNotesSection({ releaseNotes }: { releaseNotes: SystemReleaseNote
                 {item.publishedAt ? (
                   <p className="mt-1 text-caption text-muted-foreground">{formatWhen(item.publishedAt)}</p>
                 ) : null}
-                {audienceCaption(item) ? (
-                  <p className="mt-1 text-caption text-muted-foreground">{audienceCaption(item)}</p>
+                {audienceCaption(item, releaseNotes.audienceOptions) ? (
+                  <p className="mt-1 text-caption text-muted-foreground">
+                    {audienceCaption(item, releaseNotes.audienceOptions)}
+                  </p>
                 ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-2">

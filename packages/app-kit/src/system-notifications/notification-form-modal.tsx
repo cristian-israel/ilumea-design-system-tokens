@@ -6,10 +6,11 @@ import { z } from 'zod'
 import { Form } from '../form/form-field'
 import { FormFieldSlot } from '../form/form-body'
 import { FormModalLayout } from '../form/form-modal'
-import { RHFArrayInput } from '../form/rhf-array-input'
 import { RHFInput } from '../form/rhf-input'
 import { RHFTextarea } from '../form/rhf-textarea'
 import { useFormWithDraft } from '../form/use-form-with-draft'
+import { SystemAudienceFields } from '../system/system-audience-fields'
+import type { SystemAudienceOptions } from '../system/system-audience'
 import {
   SYSTEM_NOTIFICATION_MESSAGE_LIMIT,
   SYSTEM_NOTIFICATION_TITLE_LIMIT,
@@ -84,12 +85,14 @@ function positiveIds(values: number[]) {
 
 export type SystemNotificationFormProps = {
   audience?: boolean
+  audienceOptions?: SystemAudienceOptions
   onSubmit: (input: CreateSystemNotificationInput) => Promise<void>
   onClose: () => void
 }
 
 export function SystemNotificationForm({
   audience = false,
+  audienceOptions,
   onSubmit,
   onClose,
 }: SystemNotificationFormProps) {
@@ -180,39 +183,12 @@ export function SystemNotificationForm({
             description="Opcional. Pode coexistir com a rota interna."
           />
           {audience ? (
-            <>
-              <FormFieldSlot colSpan={2}>
-                <p className="text-caption text-muted-foreground">
-                  Sem cargo, setor ou usuário, todo mundo recebe. Com algum id, só quem coincide recebe.
-                </p>
-              </FormFieldSlot>
-              <RHFArrayInput
-                formId={SYSTEM_NOTIFICATION_FORM_ID}
-                control={form.control}
-                name="cargoIds"
-                valueType="number"
-                label="Cargos"
-                placeholder="ID do cargo"
-              />
-              <RHFArrayInput
-                formId={SYSTEM_NOTIFICATION_FORM_ID}
-                control={form.control}
-                name="setorIds"
-                valueType="number"
-                label="Setores"
-                placeholder="ID do setor"
-              />
-              <FormFieldSlot colSpan={2}>
-                <RHFArrayInput
-                  formId={SYSTEM_NOTIFICATION_FORM_ID}
-                  control={form.control}
-                  name="userIds"
-                  valueType="number"
-                  label="Usuários"
-                  placeholder="ID do usuário"
-                />
-              </FormFieldSlot>
-            </>
+            <SystemAudienceFields
+              formId={SYSTEM_NOTIFICATION_FORM_ID}
+              control={form.control}
+              options={audienceOptions}
+              hint="Sem cargo, setor ou usuário, todo mundo recebe. Com algum escolhido, só quem coincide recebe."
+            />
           ) : null}
         </FormModalLayout>
       </form>
@@ -222,9 +198,11 @@ export function SystemNotificationForm({
 
 export function openSystemNotificationFormModal({
   audience,
+  audienceOptions,
   onSubmit,
 }: {
   audience?: boolean
+  audienceOptions?: SystemAudienceOptions
   onSubmit: (input: CreateSystemNotificationInput) => Promise<void>
 }): () => void {
   const open = () => {
@@ -235,6 +213,7 @@ export function openSystemNotificationFormModal({
       content: (
         <SystemNotificationForm
           audience={audience}
+          audienceOptions={audienceOptions}
           onSubmit={onSubmit}
           onClose={() => useUIStore.getState().closeModal(NOTIFICATION_FORM_MODAL_ID)}
         />

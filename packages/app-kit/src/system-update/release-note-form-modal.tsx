@@ -10,6 +10,8 @@ import { RHFInput } from '../form/rhf-input'
 import { RHFSwitch } from '../form/rhf-switch'
 import { RHFTextarea } from '../form/rhf-textarea'
 import { useFormWithDraft } from '../form/use-form-with-draft'
+import { SystemAudienceFields } from '../system/system-audience-fields'
+import type { SystemAudienceOptions } from '../system/system-audience'
 import type { CreateSystemReleaseNoteInput } from './types'
 
 export const RELEASE_NOTE_FORM_MODAL_ID = 'system-release-note-form'
@@ -40,10 +42,12 @@ function positiveIds(values: number[]) {
 function ReleaseNoteForm({
   defaultVersion,
   audience = false,
+  audienceOptions,
   onSubmit,
 }: {
   defaultVersion?: string
   audience?: boolean
+  audienceOptions?: SystemAudienceOptions
   onSubmit: (input: CreateSystemReleaseNoteInput) => Promise<void>
 }) {
   const [busy, setBusy] = useState(false)
@@ -133,35 +137,13 @@ function ReleaseNoteForm({
             label="Exibir modal de novidades aos usuários"
           />
           {audience ? (
-            <>
-              <p className="text-caption text-muted-foreground">
-                Sem cargo, setor ou usuário, todo mundo que abre a tela vê a nota. O administrador sempre vê.
-              </p>
-              <RHFArrayInput
-                formId={RELEASE_NOTE_FORM_ID}
-                control={form.control}
-                name="cargoIds"
-                valueType="number"
-                label="Cargos"
-                placeholder="ID do cargo"
-              />
-              <RHFArrayInput
-                formId={RELEASE_NOTE_FORM_ID}
-                control={form.control}
-                name="setorIds"
-                valueType="number"
-                label="Setores"
-                placeholder="ID do setor"
-              />
-              <RHFArrayInput
-                formId={RELEASE_NOTE_FORM_ID}
-                control={form.control}
-                name="userIds"
-                valueType="number"
-                label="Usuários"
-                placeholder="ID do usuário"
-              />
-            </>
+            <SystemAudienceFields
+              formId={RELEASE_NOTE_FORM_ID}
+              control={form.control}
+              options={audienceOptions}
+              stacked
+              hint="Sem cargo, setor ou usuário, todo mundo que abre a tela vê a nota. O administrador sempre vê."
+            />
           ) : null}
         </FormModalLayout>
       </form>
@@ -172,10 +154,12 @@ function ReleaseNoteForm({
 export function openReleaseNoteFormModal({
   defaultVersion,
   audience,
+  audienceOptions,
   onSubmit,
 }: {
   defaultVersion?: string
   audience?: boolean
+  audienceOptions?: SystemAudienceOptions
   onSubmit: (input: CreateSystemReleaseNoteInput) => Promise<void>
 }): () => void {
   const open = () => {
@@ -185,7 +169,12 @@ export function openReleaseNoteFormModal({
       description: 'O destaque da última atualização usa a nota mais recente.',
       size: 'lg',
       content: (
-        <ReleaseNoteForm defaultVersion={defaultVersion} audience={audience} onSubmit={onSubmit} />
+        <ReleaseNoteForm
+          defaultVersion={defaultVersion}
+          audience={audience}
+          audienceOptions={audienceOptions}
+          onSubmit={onSubmit}
+        />
       ),
     })
   }

@@ -1,5 +1,9 @@
+import type { SystemAudienceOptions } from '../system/system-audience'
+
 export const SYSTEM_ANNOUNCEMENT_TITLE_LIMIT = { min: 3, max: 80 } as const
 export const SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT = { min: 10, max: 500 } as const
+
+export type { SystemAudienceOptions }
 
 export type SystemAnnouncementSeverity = 'info' | 'warning' | 'destructive'
 
@@ -67,6 +71,8 @@ export type SystemAnnouncementsPanelProps = {
   targetOptions?: SystemAnnouncementTargetOption[]
   /** Formulário pede cargo, setor e usuário. Vazio fica visível para todos. */
   audience?: boolean
+  /** Labels do MultiSelect / coluna Público. Sem options, o bloco de público não aparece. */
+  audienceOptions?: SystemAudienceOptions
   permissions?: SystemAnnouncementsPermissions
   /** `false` em páginas que já têm conteúdo abaixo da tabela. Padrão: `true`. */
   fillHeight?: boolean

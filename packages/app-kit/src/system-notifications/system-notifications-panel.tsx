@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { DataTable } from '../data-table/data-table'
 import type { ColumnConfig, RowAction } from '../data-table/types'
 import { ListPageShell } from '../interfaces/list-page-shell'
+import { formatSystemAudienceCaption } from '../system/system-audience'
 import { openSystemNotificationFormModal } from './notification-form-modal'
 import type { SystemNotificationItem, SystemNotificationsPanelProps } from './types'
 
@@ -13,14 +14,6 @@ function formatWhen(value?: string | null) {
   return date.toLocaleString('pt-BR')
 }
 
-function audienceCaption(item: Pick<SystemNotificationItem, 'cargoIds' | 'setorIds' | 'userIds'>) {
-  const parts: string[] = []
-  if (item.cargoIds?.length) parts.push(`Cargos ${item.cargoIds.join(', ')}`)
-  if (item.setorIds?.length) parts.push(`Setores ${item.setorIds.join(', ')}`)
-  if (item.userIds?.length) parts.push(`Usuários ${item.userIds.join(', ')}`)
-  return parts.length > 0 ? parts.join(' · ') : ''
-}
-
 export function SystemNotificationsPanel({
   title = 'Notificações',
   description = 'Avisos que entram no sino. Sem cargo, setor ou usuário, todo mundo recebe.',
@@ -28,6 +21,7 @@ export function SystemNotificationsPanel({
   items,
   isLoading,
   audience = false,
+  audienceOptions,
   permissions,
   fillHeight = true,
   createHref,
@@ -57,7 +51,8 @@ export function SystemNotificationsPanel({
               title: 'Público',
               type: 'string',
               disableFilter: true,
-              onRenderCell: (_value, row) => audienceCaption(row) || 'Todos',
+              onRenderCell: (_value, row) =>
+                formatSystemAudienceCaption(row, audienceOptions) || 'Todos',
             },
           ] as ColumnConfig<SystemNotificationItem>[])
         : []),
@@ -76,7 +71,7 @@ export function SystemNotificationsPanel({
         actions,
       },
     ]
-  }, [audience, onDelete, permissions?.delete])
+  }, [audience, audienceOptions, onDelete, permissions?.delete])
 
   return (
     <ListPageShell title={title} description={description} className={className}>
@@ -100,6 +95,7 @@ export function SystemNotificationsPanel({
                       onClick: () =>
                         openSystemNotificationFormModal({
                           audience,
+                          audienceOptions,
                           onSubmit: onCreate!,
                         }),
                     }),

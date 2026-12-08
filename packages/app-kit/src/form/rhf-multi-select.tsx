@@ -3,12 +3,12 @@ import type { Control, FieldPath, FieldValues } from 'react-hook-form'
 
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from './form-field'
 
-type RHFMultiSelectProps<T extends FieldValues> = {
+type RHFMultiSelectProps<T extends FieldValues, V extends string | number = string> = {
   formId: string
   control: Control<T>
   name: FieldPath<T>
   label: string
-  options: MultiSelectOption[]
+  options: MultiSelectOption<V>[]
   required?: boolean
   disabled?: boolean
   placeholder?: string
@@ -17,7 +17,7 @@ type RHFMultiSelectProps<T extends FieldValues> = {
   showSelected?: boolean
 }
 
-export function RHFMultiSelect<T extends FieldValues>({
+export function RHFMultiSelect<T extends FieldValues, V extends string | number = string>({
   formId: _formId,
   control,
   name,
@@ -28,39 +28,44 @@ export function RHFMultiSelect<T extends FieldValues>({
   placeholder,
   className,
   showSelected = false,
-}: RHFMultiSelectProps<T>) {
+}: RHFMultiSelectProps<T, V>) {
   void _formId
   return (
     <FormField
       control={control}
       name={name}
       disabled={disabled}
-      render={({ field }) => (
-        <FormItem className={className}>
-          <FormLabel>
-            {label}
-            {required ? <span className="text-destructive"> *</span> : null}
-          </FormLabel>
-          <FormControl>
-            <MultiSelect
-              options={options}
-              value={
-                Array.isArray(field.value)
-                  ? field.value
-                  : typeof field.value === 'string' && field.value
-                    ? [field.value]
-                    : []
-              }
-              onChange={(next) => field.onChange(next)}
-              disabled={disabled}
-              placeholder={placeholder}
-              showSelected={showSelected}
-              className="w-full"
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      )}
+      render={({ field }) => {
+        const raw = field.value
+        const value = (
+          Array.isArray(raw)
+            ? raw
+            : typeof raw === 'string' || typeof raw === 'number'
+              ? [raw]
+              : []
+        ) as V[]
+
+        return (
+          <FormItem className={className}>
+            <FormLabel>
+              {label}
+              {required ? <span className="text-destructive"> *</span> : null}
+            </FormLabel>
+            <FormControl>
+              <MultiSelect<V>
+                options={options}
+                value={value}
+                onChange={(next) => field.onChange(next)}
+                disabled={disabled}
+                placeholder={placeholder}
+                showSelected={showSelected}
+                className="w-full"
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )
+      }}
     />
   )
 }

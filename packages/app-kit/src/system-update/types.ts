@@ -1,3 +1,7 @@
+import type { SystemAudienceOptions } from '../system/system-audience'
+
+export type { SystemAudienceOptions }
+
 export type SystemReleaseNoteItem = {
   id: string
   version: string
@@ -64,6 +68,8 @@ export type SystemReleaseNotesAdapter = {
   onDelete?: (item: SystemReleaseNoteItem) => Promise<void>
   /** Formulário pede cargo, setor e usuário. Vazio fica visível para todos. */
   audience?: boolean
+  /** Labels do MultiSelect / legendas. Sem options, o bloco de público não aparece. */
+  audienceOptions?: SystemAudienceOptions
 }
 
 export type SystemUpdateAudience = 'user' | 'operator'

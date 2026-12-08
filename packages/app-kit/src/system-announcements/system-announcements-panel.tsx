@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { DataTable } from '../data-table/data-table'
 import type { ColumnConfig, RowAction } from '../data-table/types'
 import { ListPageShell } from '../interfaces/list-page-shell'
+import { formatSystemAudienceCaption } from '../system/system-audience'
 import { openSystemAnnouncementFormModal } from './announcement-form-modal'
 import { openSystemAnnouncementModal } from './announcement-modal'
 import { isAnnouncementVigente, type SystemAnnouncementItem, type SystemAnnouncementsPanelProps } from './types'
@@ -26,14 +27,6 @@ function formatWhen(value?: string | null) {
   return date.toLocaleString('pt-BR')
 }
 
-function audienceCaption(item: Pick<SystemAnnouncementItem, 'cargoIds' | 'setorIds' | 'userIds'>) {
-  const parts: string[] = []
-  if (item.cargoIds?.length) parts.push(`Cargos ${item.cargoIds.join(', ')}`)
-  if (item.setorIds?.length) parts.push(`Setores ${item.setorIds.join(', ')}`)
-  if (item.userIds?.length) parts.push(`Usuários ${item.userIds.join(', ')}`)
-  return parts.length > 0 ? parts.join(' · ') : ''
-}
-
 export function SystemAnnouncementsPanel({
   title = 'Comunicados',
   description = 'Avisos para quem está online agora ou para quem abrir o sistema dentro da vigência.',
@@ -43,6 +36,7 @@ export function SystemAnnouncementsPanel({
   supportsInstantOnly = true,
   targetOptions,
   audience = false,
+  audienceOptions,
   permissions,
   fillHeight = true,
   createHref,
@@ -132,7 +126,8 @@ export function SystemAnnouncementsPanel({
               title: 'Público',
               type: 'string',
               disableFilter: true,
-              onRenderCell: (_value, row) => audienceCaption(row) || '—',
+              onRenderCell: (_value, row) =>
+                formatSystemAudienceCaption(row, audienceOptions) || '—',
             },
           ] as ColumnConfig<SystemAnnouncementItem>[])
         : []),
@@ -160,6 +155,7 @@ export function SystemAnnouncementsPanel({
     ]
   }, [
     audience,
+    audienceOptions,
     onClose,
     onDelete,
     permissions?.close,
@@ -192,6 +188,7 @@ export function SystemAnnouncementsPanel({
                           supportsInstantOnly,
                           targetOptions,
                           audience,
+                          audienceOptions,
                           onSubmit: onCreate!,
                         }),
                     }),

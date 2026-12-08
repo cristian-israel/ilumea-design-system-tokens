@@ -69,6 +69,9 @@ export type {
   RHFFieldArrayRenderArgs,
 } from './form/rhf-field-array'
 export { RHFMultiSelect } from './form/rhf-multi-select'
+export type { SystemAudienceOptions } from './system/system-audience'
+export { formatSystemAudienceCaption } from './system/system-audience'
+export { SystemAudienceFields } from './system/system-audience-fields'
 export { RHFRadioGroup } from './form/rhf-radio-group'
 export { RHFSingleSelect } from './form/rhf-single-select'
 export { RHFTextarea } from './form/rhf-textarea'

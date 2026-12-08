@@ -7,12 +7,13 @@ import { z } from 'zod'
 import { Form } from '../form/form-field'
 import { FormFieldSlot } from '../form/form-body'
 import { FormModalLayout } from '../form/form-modal'
-import { RHFArrayInput } from '../form/rhf-array-input'
 import { RHFInput } from '../form/rhf-input'
 import { RHFMultiSelect } from '../form/rhf-multi-select'
 import { RHFRadioGroup } from '../form/rhf-radio-group'
 import { RHFTextarea } from '../form/rhf-textarea'
 import { useFormWithDraft } from '../form/use-form-with-draft'
+import { SystemAudienceFields } from '../system/system-audience-fields'
+import type { SystemAudienceOptions } from '../system/system-audience'
 import {
   SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT,
   SYSTEM_ANNOUNCEMENT_TITLE_LIMIT,
@@ -68,6 +69,7 @@ export type SystemAnnouncementFormProps = {
   supportsInstantOnly?: boolean
   targetOptions?: SystemAnnouncementTargetOption[]
   audience?: boolean
+  audienceOptions?: SystemAudienceOptions
   onSubmit: (input: CreateSystemAnnouncementInput) => Promise<void>
   onClose: () => void
 }
@@ -76,6 +78,7 @@ export function SystemAnnouncementForm({
   supportsInstantOnly = true,
   targetOptions,
   audience = false,
+  audienceOptions,
   onSubmit,
   onClose,
 }: SystemAnnouncementFormProps) {
@@ -214,39 +217,12 @@ export function SystemAnnouncementForm({
             />
           ) : null}
           {audience ? (
-            <>
-              <FormFieldSlot colSpan={2}>
-                <p className="text-caption text-muted-foreground">
-                  Sem cargo, setor ou usuário, todo mundo que pode ver o aviso vê. O administrador sempre vê.
-                </p>
-              </FormFieldSlot>
-              <RHFArrayInput
-                formId={SYSTEM_ANNOUNCEMENT_FORM_ID}
-                control={form.control}
-                name="cargoIds"
-                valueType="number"
-                label="Cargos"
-                placeholder="ID do cargo"
-              />
-              <RHFArrayInput
-                formId={SYSTEM_ANNOUNCEMENT_FORM_ID}
-                control={form.control}
-                name="setorIds"
-                valueType="number"
-                label="Setores"
-                placeholder="ID do setor"
-              />
-              <FormFieldSlot colSpan={2}>
-                <RHFArrayInput
-                  formId={SYSTEM_ANNOUNCEMENT_FORM_ID}
-                  control={form.control}
-                  name="userIds"
-                  valueType="number"
-                  label="Usuários"
-                  placeholder="ID do usuário"
-                />
-              </FormFieldSlot>
-            </>
+            <SystemAudienceFields
+              formId={SYSTEM_ANNOUNCEMENT_FORM_ID}
+              control={form.control}
+              options={audienceOptions}
+              hint="Sem cargo, setor ou usuário, todo mundo que pode ver o aviso vê. O administrador sempre vê."
+            />
           ) : null}
         </FormModalLayout>
       </form>
@@ -258,11 +234,13 @@ export function openSystemAnnouncementFormModal({
   supportsInstantOnly = true,
   targetOptions,
   audience,
+  audienceOptions,
   onSubmit,
 }: {
   supportsInstantOnly?: boolean
   targetOptions?: SystemAnnouncementTargetOption[]
   audience?: boolean
+  audienceOptions?: SystemAudienceOptions
   onSubmit: (input: CreateSystemAnnouncementInput) => Promise<void>
 }): () => void {
   const open = () => {
@@ -275,6 +253,7 @@ export function openSystemAnnouncementFormModal({
           supportsInstantOnly={supportsInstantOnly}
           targetOptions={targetOptions}
           audience={audience}
+          audienceOptions={audienceOptions}
           onSubmit={onSubmit}
           onClose={() => useUIStore.getState().closeModal(ANNOUNCEMENT_FORM_MODAL_ID)}
         />
