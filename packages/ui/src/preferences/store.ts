@@ -42,6 +42,8 @@ export type Preferences = {
    * Não invente chaves aqui — o catálogo de forms fica no app-kit.
    */
   clearDraftOnSubmitByForm: Record<string, boolean>
+  /** Se true, permite notificações nativas do sistema quando a página está fora de foco. */
+  systemNotifications: boolean
 }
 
 export type ResolvedMode = 'light' | 'dark'
@@ -63,6 +65,7 @@ export const defaultPreferences: Preferences = {
   tableColumnLayout: 'auto',
   clearDraftOnSubmit: true,
   clearDraftOnSubmitByForm: {},
+  systemNotifications: true,
 }
 
 type StoredPreferences = Partial<Preferences> & {
@@ -121,6 +124,10 @@ function readStored(): Preferences {
           ? parsed.clearDraftOnSubmit
           : defaultPreferences.clearDraftOnSubmit,
       clearDraftOnSubmitByForm: parseClearDraftOnSubmitByForm(parsed.clearDraftOnSubmitByForm),
+      systemNotifications:
+        typeof parsed.systemNotifications === 'boolean'
+          ? parsed.systemNotifications
+          : defaultPreferences.systemNotifications,
       ...resolveGrid(parsed),
     }
   } catch {

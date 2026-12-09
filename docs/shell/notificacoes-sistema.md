@@ -8,7 +8,7 @@ Fronteira: o kit **não abre socket** e **não decide** o que notificar. O host 
 
 | Export | Tipo | Uso |
 | --- | --- | --- |
-| `useNativeNotifications()` | hook | `{ supported, permission, request, notify }` |
+| `useNativeNotifications()` | hook | `{ supported, permission, enabled, setEnabled, request, notify }` |
 | `notifyNative(options)` | função | Dispara direto, fora de React |
 | `requestNativeNotificationPermission()` | função | Pede permissão (precisa de clique) |
 | `getNativeNotificationPermission()` | função | `'granted' \| 'denied' \| 'default' \| 'unsupported'` |
@@ -39,6 +39,7 @@ Clique: foca a janela, executa `onClick` e fecha a notificação.
 
 - Pedir permissão só a partir de clique do usuário. Não chamar no carregamento da tela.
 - `NativeNotificationsCard` mostra o estado e o botão `Ativar` quando `permission === 'default'`.
+- Quando `permission === 'granted'`, o card exibe um `Switch` ("Receber notificações fora do site") salvo em `usePreferencesStore` (`systemNotifications`, default `true`), permitindo pausar/reativar sem mexer nas configurações do navegador.
 - Quando `denied`, o navegador não reabre o pedido: o card orienta a liberar nas configurações do site.
 - O card não aparece quando o navegador não suporta a API (`supported === false`).
 - A permissão é lida de novo ao ganhar foco ou ao voltar para a aba, e após `request`.
