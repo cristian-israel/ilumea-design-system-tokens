@@ -23,7 +23,7 @@ export function ContextMenuContent({
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.Content
         className={cn(
-          'z-50 min-w-44 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md',
+          'pointer-events-auto z-[70] min-w-44 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md',
           className,
         )}
         {...props}

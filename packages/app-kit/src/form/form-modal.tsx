@@ -18,7 +18,7 @@ export function FormModalLayout({ children, cols = 1, actions }: FormModalLayout
         {children}
       </FormBody>
       <DialogFooter className="sticky bottom-0 z-10 bg-popover pt-1">
-        <FormActions {...actions} className="w-full" />
+        <FormActions showCancel={false} {...actions} className="w-full" />
       </DialogFooter>
     </div>
   )

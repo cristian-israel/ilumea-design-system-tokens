@@ -1,14 +1,15 @@
+import { iconClassName, toast } from '@cristian-israel/ilumea_ui'
 import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-  iconClassName,
-  toast,
-} from '@cristian-israel/ilumea_ui'
-import { ArrowLeft, ArrowRight, ChevronsDownUp, Copy, ExternalLink, Link2, PanelLeft } from 'lucide-react'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+  ArrowLeft,
+  ArrowRight,
+  ChevronsDownUp,
+  Copy,
+  ExternalLink,
+  Link2,
+  PanelLeft,
+} from 'lucide-react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { copyTextToClipboard } from '../lib/clipboard'
 import {
@@ -96,6 +97,45 @@ function useNavigationHistory(currentPath: string, onNavigate: (href: string) =>
 
 const menuIconClassName = iconClassName.sm
 
+type MenuState = {
+  x: number
+  y: number
+  selectedText: string
+  targetHref: string | null
+}
+
+function MenuButton({
+  disabled,
+  onSelect,
+  children,
+}: {
+  disabled?: boolean
+  onSelect: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      disabled={disabled}
+      onClick={onSelect}
+      className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-body outline-none select-none hover:bg-muted focus:bg-muted disabled:pointer-events-none disabled:opacity-50"
+    >
+      {children}
+    </button>
+  )
+}
+
+function MenuSeparator() {
+  return <div role="separator" className="my-1 h-px bg-border" />
+}
+
+/**
+ * Menu de contexto global do app: ouve `contextmenu` no `document` e renderiza em portal
+ * com `pointer-events-auto z-[100]`, funcionando também por cima de Modal, Sheet, Drawer
+ * e AlertDialog (que vivem em portals fora do AppShell). Menus específicos que chamam
+ * `event.preventDefault()` (como o da DataTable) continuam tendo prioridade.
+ */
 export function AppContextMenu({
   currentPath,
   onNavigate,
@@ -117,86 +157,152 @@ export function AppContextMenu({
     currentPath,
     onNavigate,
   )
-  const [selectedText, setSelectedText] = useState('')
-  const [targetHref, setTargetHref] = useState<string | null>(null)
+  const [menu, setMenu] = useState<MenuState | null>(null)
+  const [position, setPosition] = useState<{ left: number; top: number }>({ left: 0, top: 0 })
+  const menuRef = useRef<HTMLDivElement | null>(null)
 
-  // Menu de botão direito é desktop; no touch o long-press não deve abrir esse atalho.
-  if (!finePointer) return children
+  useEffect(() => {
+    if (!finePointer || typeof document === 'undefined') return
+
+    const onContextMenu = (event: MouseEvent) => {
+      if (event.defaultPrevented) return
+      event.preventDefault()
+      const text =
+        typeof window !== 'undefined' ? window.getSelection()?.toString().trim() ?? '' : ''
+      setMenu({
+        x: event.clientX,
+        y: event.clientY,
+        selectedText: text,
+        targetHref: resolveContextNavHref(event.target),
+      })
+    }
+
+    document.addEventListener('contextmenu', onContextMenu)
+    return () => document.removeEventListener('contextmenu', onContextMenu)
+  }, [finePointer])
+
+  useLayoutEffect(() => {
+    if (!menu || typeof window === 'undefined') return
+    const el = menuRef.current
+    const width = el?.offsetWidth ?? 208
+    const height = el?.offsetHeight ?? 200
+    const pad = 8
+    const left = Math.max(pad, Math.min(menu.x, window.innerWidth - width - pad))
+    const top = Math.max(pad, Math.min(menu.y, window.innerHeight - height - pad))
+    setPosition({ left, top })
+  }, [menu])
+
+  useEffect(() => {
+    if (!menu || typeof window === 'undefined') return
+
+    const close = () => setMenu(null)
+    const onPointerDown = (event: PointerEvent) => {
+      if (menuRef.current?.contains(event.target as Node)) return
+      close()
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close()
+    }
+
+    window.addEventListener('pointerdown', onPointerDown, true)
+    window.addEventListener('keydown', onKeyDown, true)
+    window.addEventListener('scroll', close, true)
+    window.addEventListener('resize', close)
+    window.addEventListener('blur', close)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true)
+      window.removeEventListener('keydown', onKeyDown, true)
+      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('resize', close)
+      window.removeEventListener('blur', close)
+    }
+  }, [menu])
+
+  const runAndClose = (fn: () => void) => {
+    setMenu(null)
+    fn()
+  }
 
   return (
-    <ContextMenu
-      onOpenChange={(open) => {
-        if (!open) setTargetHref(null)
-      }}
-    >
-      <ContextMenuTrigger
-        asChild
-        onContextMenu={(event) => {
-          const text = typeof window !== 'undefined' ? window.getSelection()?.toString().trim() ?? '' : ''
-          setSelectedText(text)
-          setTargetHref(resolveContextNavHref(event.target))
-        }}
-      >
-        {children}
-      </ContextMenuTrigger>
-      <ContextMenuContent className="w-52">
-        <ContextMenuItem disabled={!canGoBack} onSelect={goBack}>
-          <ArrowLeft className={menuIconClassName} aria-hidden />
-          Voltar
-        </ContextMenuItem>
-        <ContextMenuItem disabled={!canGoForward} onSelect={goForward}>
-          <ArrowRight className={menuIconClassName} aria-hidden />
-          Avançar
-        </ContextMenuItem>
-        <ContextMenuSeparator />
-        {targetHref ? (
-          <ContextMenuItem onSelect={() => openAppHrefInNewTab(targetHref)}>
-            <ExternalLink className={menuIconClassName} aria-hidden />
-            Abrir em nova guia
-          </ContextMenuItem>
-        ) : null}
-        {selectedText ? (
-          <ContextMenuItem
-            onSelect={() => {
-              void copyTextToClipboard(selectedText).then((ok) => {
-                if (ok) toast.success('Texto copiado')
-              })
-            }}
-          >
-            <Copy className={menuIconClassName} aria-hidden />
-            Copiar seleção
-          </ContextMenuItem>
-        ) : null}
-        <ContextMenuItem
-          onSelect={() => {
-            if (typeof window === 'undefined') return
-            const value = targetHref ? toAbsoluteAppUrl(targetHref) : window.location.href
-            void copyTextToClipboard(value).then((ok) => {
-              if (ok) toast.success('Link copiado')
-            })
-          }}
-        >
-          <Link2 className={menuIconClassName} aria-hidden />
-          {targetHref ? 'Copiar link' : 'Copiar link da página'}
-        </ContextMenuItem>
-        {onCollapseRoutes || onToggleSidebar ? (
-          <>
-            <ContextMenuSeparator />
-            {onCollapseRoutes ? (
-              <ContextMenuItem onSelect={onCollapseRoutes}>
-                <ChevronsDownUp className={menuIconClassName} aria-hidden />
-                Recolher rotas
-              </ContextMenuItem>
-            ) : null}
-            {onToggleSidebar ? (
-              <ContextMenuItem onSelect={onToggleSidebar}>
-                <PanelLeft className={menuIconClassName} aria-hidden />
-                {sidebarOpen ? 'Recolher menu' : 'Expandir menu'}
-              </ContextMenuItem>
-            ) : null}
-          </>
-        ) : null}
-      </ContextMenuContent>
-    </ContextMenu>
+    <>
+      {children}
+      {finePointer && menu && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+              ref={menuRef}
+              role="menu"
+              style={{ left: position.left, top: position.top }}
+              onContextMenu={(event) => event.preventDefault()}
+              className="fixed z-[100] pointer-events-auto w-52 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
+            >
+              <MenuButton disabled={!canGoBack} onSelect={() => runAndClose(goBack)}>
+                <ArrowLeft className={menuIconClassName} aria-hidden />
+                Voltar
+              </MenuButton>
+              <MenuButton disabled={!canGoForward} onSelect={() => runAndClose(goForward)}>
+                <ArrowRight className={menuIconClassName} aria-hidden />
+                Avançar
+              </MenuButton>
+              <MenuSeparator />
+              {menu.targetHref ? (
+                <MenuButton
+                  onSelect={() => runAndClose(() => openAppHrefInNewTab(menu.targetHref!))}
+                >
+                  <ExternalLink className={menuIconClassName} aria-hidden />
+                  Abrir em nova guia
+                </MenuButton>
+              ) : null}
+              {menu.selectedText ? (
+                <MenuButton
+                  onSelect={() =>
+                    runAndClose(() => {
+                      void copyTextToClipboard(menu.selectedText).then((ok) => {
+                        if (ok) toast.success('Texto copiado')
+                      })
+                    })
+                  }
+                >
+                  <Copy className={menuIconClassName} aria-hidden />
+                  Copiar seleção
+                </MenuButton>
+              ) : null}
+              <MenuButton
+                onSelect={() =>
+                  runAndClose(() => {
+                    if (typeof window === 'undefined') return
+                    const value = menu.targetHref
+                      ? toAbsoluteAppUrl(menu.targetHref)
+                      : window.location.href
+                    void copyTextToClipboard(value).then((ok) => {
+                      if (ok) toast.success('Link copiado')
+                    })
+                  })
+                }
+              >
+                <Link2 className={menuIconClassName} aria-hidden />
+                {menu.targetHref ? 'Copiar link' : 'Copiar link da página'}
+              </MenuButton>
+              {onCollapseRoutes || onToggleSidebar ? (
+                <>
+                  <MenuSeparator />
+                  {onCollapseRoutes ? (
+                    <MenuButton onSelect={() => runAndClose(onCollapseRoutes)}>
+                      <ChevronsDownUp className={menuIconClassName} aria-hidden />
+                      Recolher rotas
+                    </MenuButton>
+                  ) : null}
+                  {onToggleSidebar ? (
+                    <MenuButton onSelect={() => runAndClose(onToggleSidebar)}>
+                      <PanelLeft className={menuIconClassName} aria-hidden />
+                      {sidebarOpen ? 'Recolher menu' : 'Expandir menu'}
+                    </MenuButton>
+                  ) : null}
+                </>
+              ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
   )
 }
