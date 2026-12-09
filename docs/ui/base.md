@@ -24,6 +24,9 @@ Peças tipadas exportadas pelo `packages/ui/src/index.ts`. Variantes e estados: 
 | ArrayInput | `ArrayInputProps`, `ArrayInputVariant` |
 | FloatingBar | `FloatingBarProps` |
 | FloatingSegmentedControl | `FloatingSegmentedControlProps`, `FloatingSegmentedOption` |
+| Bubble… | `BubbleProps`, `BubbleGroupProps`, `BubbleContentProps`, `BubbleReactionsProps` ([mensagens.md](./mensagens.md)) |
+| Message… | `MessageProps`, `MessageGroupProps`, `MessageAvatarProps`, `MessageContentProps`, `MessageHeaderProps`, `MessageFooterProps`, `MessageSystemProps` ([mensagens.md](./mensagens.md)) |
+| MessageScroller… | `MessageScrollerProviderProps`, `MessageScrollerProps`, `MessageScrollerViewportProps`, `MessageScrollerContentProps`, `MessageScrollerItemProps`, `MessageScrollerButtonProps` ([mensagens.md](./mensagens.md)) |
 
 Demais (Dialog, Sheet, Tabs, ContextMenu…) usam `ComponentProps` do primitivo Radix no arquivo; configs de overlay: `ModalConfig`, `SheetConfig`, `DrawerConfig`, `AlertConfig`.
 

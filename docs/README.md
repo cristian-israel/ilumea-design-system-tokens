@@ -11,6 +11,7 @@ Configs locais (ler antes de editar a área): `packages/*/src/**/.config.md`.
 |---|---|---|---|
 | Tokens / superfícies / theme | CSS + `@theme` | [DESIGN.md](../DESIGN.md), [tokens/superficies-e-tema.md](./tokens/superficies-e-tema.md), Storybook Foundation | identidade |
 | Button, Badge, Input, ArrayInput, FloatingBar… | `ButtonProps`, `ArrayInputProps`, … em `@cristian-israel/ilumea_ui` | [ui/base.md](./ui/base.md), Storybook `UI/*` | identidade |
+| Mensagens / Chat (`Bubble`, `Message`, `MessageScroller`) | `BubbleProps`, `MessageProps`, `MessageSystemProps`, `MessageScrollerProps` em `@cristian-israel/ilumea_ui` | [ui/mensagens.md](./ui/mensagens.md) | identidade |
 | Select / Multi / debounce | `SingleSelectProps`, `MultiSelectProps` | [ui/select.md](./ui/select.md), [ui/busca-debounce.md](./ui/busca-debounce.md) | — |
 | Switch vs Checkbox | — | [ui/switch.md](./ui/switch.md) | — |
 | Overlays (modal/sheet/drawer/alert/notice) | `ModalConfig`, `SheetConfig`, `DrawerConfig`, `AlertConfig`, `NoticeConfig` | [feedback/overlays.md](./feedback/overlays.md) | [overlay](../.cursor/rules/overlay.mdc) |
