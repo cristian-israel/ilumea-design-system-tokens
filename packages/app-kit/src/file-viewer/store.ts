@@ -16,6 +16,8 @@ export type FileViewerBlob = {
   blobUrl: string
   loading: boolean
   error?: string
+  /** true quando o store criou a URL com createObjectURL (pode revogar no close). */
+  owned?: boolean
 }
 
 export type FileViewerFetchBlob = (item: FileViewerItem) => Promise<Blob>
@@ -85,7 +87,8 @@ export const useFileViewerStore = create<FileViewerStore>((set, get) => ({
   close: () => {
     const { blobs } = get()
     for (const blob of Object.values(blobs)) {
-      if (blob.blobUrl.startsWith('blob:')) URL.revokeObjectURL(blob.blobUrl)
+      // Não revogar blobUrl externo (ex.: miniatura da página) — só URLs criadas aqui
+      if (blob.owned && blob.blobUrl.startsWith('blob:')) URL.revokeObjectURL(blob.blobUrl)
     }
     set({ isOpen: false, files: [], blobs: {}, currentIndex: 0 })
   },
@@ -118,7 +121,10 @@ export const useFileViewerStore = create<FileViewerStore>((set, get) => ({
 
     if (item.blobUrl) {
       set((state) => ({
-        blobs: { ...state.blobs, [key]: { blobUrl: item.blobUrl!, loading: false } },
+        blobs: {
+          ...state.blobs,
+          [key]: { blobUrl: item.blobUrl!, loading: false, owned: false },
+        },
       }))
       return
     }
@@ -131,7 +137,7 @@ export const useFileViewerStore = create<FileViewerStore>((set, get) => ({
       const blob = await (fetchBlob ?? defaultFetch)(item)
       const blobUrl = URL.createObjectURL(blob)
       set((state) => ({
-        blobs: { ...state.blobs, [key]: { blobUrl, loading: false } },
+        blobs: { ...state.blobs, [key]: { blobUrl, loading: false, owned: true } },
       }))
     } catch (error) {
       set((state) => ({

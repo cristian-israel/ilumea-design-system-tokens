@@ -19,9 +19,13 @@ export type ResourceRoutesProps = {
 
 function isPageSplat(splat: string, pagePaths: string[]) {
   if (!splat) return false
-  return pagePaths.some((pattern) =>
-    Boolean(matchPath({ path: pattern, end: true }, splat)),
-  )
+  // React Router 7+/8: `matchPath` exige pathname absoluto (leading `/`).
+  // O splat de `useParams()['*']` vem sem barra (`abc` / `abc/editar`).
+  const pathname = splat.startsWith('/') ? splat : `/${splat}`
+  return pagePaths.some((pattern) => {
+    const path = pattern.startsWith('/') ? pattern : `/${pattern}`
+    return Boolean(matchPath({ path, end: true }, pathname))
+  })
 }
 
 /**
