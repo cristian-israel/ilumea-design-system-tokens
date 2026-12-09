@@ -17,7 +17,7 @@ import type { ReactNode } from 'react'
 import { useOptionalAppUpdate } from '../app-update/app-update-provider'
 import { formatBuildLabel, formatBuildTooltip, shortBuildId } from '../app-update/version-utils'
 import { cn } from '../lib/cn'
-import { formatNameAndSurname, getUserInitials } from '../lib/format-user'
+import { getUserInitials } from '../lib/format-user'
 import type { LogoutPlacement, ShellHeaderMenuItem, ShellUserMenuItem } from '../navigation/types'
 
 export function SidebarBrand({
@@ -228,7 +228,7 @@ export function SidebarUserFooter({
   logoutPlacement?: LogoutPlacement
   collapsed?: boolean
 }) {
-  const displayTitle = formatNameAndSurname(title) || title
+  const displayTitle = title
   const displayInitials = initials
     ? initials.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() || getUserInitials(title)
     : getUserInitials(title)
