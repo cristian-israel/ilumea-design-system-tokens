@@ -20,6 +20,7 @@ Configs locais (ler antes de editar a área): `packages/*/src/**/.config.md`.
 | Atualização (build / notas) | `SystemUpdatePanelProps`, `AppUpdateConfig` | [shell/atualizacao.md](./shell/atualizacao.md) | — |
 | Comunicados | `SystemAnnouncementsPanelProps`, `SystemAnnouncementItem` | [shell/comunicados.md](./shell/comunicados.md) | — |
 | Notificações (CRUD do sino) | `SystemNotificationsPanelProps`, `SystemNotificationItem` | [shell/notificacoes.md](./shell/notificacoes.md) | — |
+| Notificações do sistema (fora do site) | `NotifyNativeOptions`, `UseNativeNotificationsResult` | [shell/notificacoes-sistema.md](./shell/notificacoes-sistema.md) | — |
 | Fila de avisos e reload | `SystemBroadcastControllerProps`, `SystemBroadcastModalItem` | [shell/fila-de-avisos.md](./shell/fila-de-avisos.md) | — |
 | Ordem do menu (sistema / métricas) | `SYSTEM_NAV_TAIL`, `METRICS_NAV_TAIL` | [shell/ordem-do-menu.md](./shell/ordem-do-menu.md) | — |
 | DataTable | `DataTableProps`, `ColumnConfig`, … | [data-table/contrato.md](./data-table/contrato.md) | [data-table](../.cursor/rules/data-table.mdc) |

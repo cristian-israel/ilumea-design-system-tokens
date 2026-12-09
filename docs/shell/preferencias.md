@@ -17,6 +17,7 @@ Painel do app-kit: `PreferencesPanel`. Presente em **todo** host autenticado (in
 No mobile (`max-width: 767px`) a posição é fixa em `top-center`: o `UIProvider` ignora a preferência salva e o painel esconde os botões de direção.
 | `behavior` | Rascunhos (formulários): padrão global e modal por formulário (quando `draftForms` é passado) | `true` |
 | `tables` | Densidade / grade DataTable | `true` |
+| `systemNotifications` | Ativar notificações do sistema (fora do site). Ver [notificacoes-sistema.md](./notificacoes-sistema.md) | `false` |
 
 App sem DataTable e com catálogo explícito de formulários:
 

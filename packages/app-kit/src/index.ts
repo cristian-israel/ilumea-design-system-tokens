@@ -210,6 +210,20 @@ export {
   SYSTEM_ANNOUNCEMENT_MESSAGE_LIMIT,
   SYSTEM_ANNOUNCEMENT_TITLE_LIMIT,
 } from './system-announcements/types'
+export {
+  getNativeNotificationPermission,
+  isNativeNotificationSupported,
+  isPageOutOfFocus,
+  notifyNative,
+  requestNativeNotificationPermission,
+} from './system-notifications/native/native-notifications'
+export type {
+  NativeNotificationPermission,
+  NotifyNativeOptions,
+} from './system-notifications/native/native-notifications'
+export { useNativeNotifications } from './system-notifications/native/use-native-notifications'
+export type { UseNativeNotificationsResult } from './system-notifications/native/use-native-notifications'
+export { NativeNotificationsCard } from './system-notifications/native/native-notifications-card'
 export { SystemNotificationsPanel } from './system-notifications/system-notifications-panel'
 export {
   NOTIFICATION_FORM_MODAL_ID,

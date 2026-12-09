@@ -17,6 +17,7 @@ import {
 import { useEffect, useMemo } from 'react'
 
 import { useOptionalPermissions } from '../permissions/permissions-provider'
+import { NativeNotificationsCard } from '../system-notifications/native/native-notifications-card'
 import {
   closeDraftFormsPreferencesModal,
   openDraftFormsPreferencesModal,
@@ -52,6 +53,8 @@ export type PreferencesPanelSections = {
   behavior?: boolean
   /** Densidade e grade da DataTable. Default true — desligue em apps sem tabela. */
   tables?: boolean
+  /** Ativação das notificações do sistema (fora do site). Default false (opt-in). */
+  systemNotifications?: boolean
 }
 
 export type PreferencesPanelProps = {
@@ -65,6 +68,7 @@ const defaultSections: Required<PreferencesPanelSections> = {
   toasts: true,
   behavior: true,
   tables: true,
+  systemNotifications: false,
 }
 
 function sectionsBlurb(sections: Required<PreferencesPanelSections>): string {
@@ -73,6 +77,7 @@ function sectionsBlurb(sections: Required<PreferencesPanelSections>): string {
   if (sections.toasts) parts.push('toasts')
   if (sections.behavior) parts.push('formulários')
   if (sections.tables) parts.push('tabelas')
+  if (sections.systemNotifications) parts.push('notificações do sistema')
   if (parts.length === 0) return 'As escolhas ficam neste navegador.'
   const head = parts.length === 1 ? parts[0]! : `${parts.slice(0, -1).join(', ')} e ${parts.at(-1)}`
   return `${head.charAt(0).toUpperCase()}${head.slice(1)}. As escolhas ficam neste navegador.`
@@ -292,6 +297,8 @@ export function PreferencesPanel({ sections: sectionsProp, draftForms }: Prefere
         </CardContent>
       </Card>
       ) : null}
+
+      {sections.systemNotifications ? <NativeNotificationsCard /> : null}
     </div>
   )
 }
