@@ -289,3 +289,7 @@ export type {
   ResourcePaths,
   SubRouteConfig,
 } from './routing/types'
+
+export { CopyBadge } from './clipboard/copy-badge'
+export type { CopyBadgeProps } from './clipboard/copy-badge'
+export { copyTextToClipboard } from './lib/clipboard'
