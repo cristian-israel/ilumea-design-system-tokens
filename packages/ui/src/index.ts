@@ -1,6 +1,54 @@
 export { SEARCH_DEBOUNCE_MS, useDebouncedValue } from './hooks/use-debounced-value'
 export { Avatar, AvatarFallback, AvatarImage } from './components/avatar'
 export type { AvatarFallbackProps, AvatarImageProps, AvatarProps } from './components/avatar'
+export {
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+  BubbleReactions,
+  bubbleVariants,
+} from './components/bubble'
+export type {
+  BubbleContentProps,
+  BubbleGroupProps,
+  BubbleProps,
+  BubbleReactionsProps,
+} from './components/bubble'
+export {
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageFooter,
+  MessageGroup,
+  MessageHeader,
+  MessageSystem,
+} from './components/message'
+export type {
+  MessageAvatarProps,
+  MessageContentProps,
+  MessageFooterProps,
+  MessageGroupProps,
+  MessageHeaderProps,
+  MessageProps,
+  MessageSystemProps,
+} from './components/message'
+export {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+  useMessageScroller,
+} from './components/message-scroller'
+export type {
+  MessageScrollerButtonProps,
+  MessageScrollerContentProps,
+  MessageScrollerItemProps,
+  MessageScrollerProps,
+  MessageScrollerProviderProps,
+  MessageScrollerViewportProps,
+} from './components/message-scroller'
 export { Badge, badgeVariants } from './components/badge'
 export type { BadgeProps } from './components/badge'
 export { CountBadge } from './components/count-badge'
