@@ -109,7 +109,7 @@ function LeafLink({
         aria-current={active ? 'page' : undefined}
         data-ilumea-href={item.href}
         className={cn(
-          'h-auto! min-h-8 min-w-0 flex-1 justify-start gap-2 px-2.5 py-2 text-caption whitespace-normal hover:bg-transparent active:bg-transparent focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
+          'h-auto! min-h-8 min-w-0 flex-1 justify-start gap-2 px-2 py-1.5 text-caption whitespace-normal hover:bg-transparent active:bg-transparent focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
           active &&
             'font-medium text-sidebar-primary-foreground hover:text-sidebar-primary-foreground',
           !active && 'text-sidebar-foreground hover:text-sidebar-accent-foreground',
@@ -178,14 +178,14 @@ function BranchItem({
   }, [item.id, expanded, onRouteExpanded])
 
   return (
-    <div className="grid min-w-0 gap-1">
+    <div className="grid min-w-0 gap-0.5">
       <Button
         type="button"
         variant="ghost"
         size="sm"
         data-active={active ? 'true' : undefined}
         className={cn(
-          'h-auto! min-h-8 w-full min-w-0 justify-start gap-2 px-2.5 py-2 text-caption whitespace-normal focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
+          'h-auto! min-h-8 w-full min-w-0 justify-start gap-2 px-2 py-1.5 text-caption whitespace-normal focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
           active
             ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent'
             : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent',
@@ -204,7 +204,7 @@ function BranchItem({
         />
       </Button>
       {expanded ? (
-        <div className="ml-2.5 grid min-w-0 gap-1 border-l border-sidebar-border pl-2">
+        <div className="ml-2.5 grid min-w-0 gap-0.5 border-l border-sidebar-border pl-1">
           {children.map((child) => (
             <NavItemNode
               key={child.id}
@@ -261,7 +261,7 @@ function PopoverBranchItem({
           data-active={active ? 'true' : undefined}
           aria-expanded={popoverOpen}
           className={cn(
-            'h-auto! min-h-8 w-full min-w-0 justify-start gap-2 px-2.5 py-2 text-caption whitespace-normal focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
+            'h-auto! min-h-8 w-full min-w-0 justify-start gap-2 px-2 py-1.5 text-caption whitespace-normal focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
             active
               ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent'
               : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent',
@@ -275,7 +275,7 @@ function PopoverBranchItem({
       </PopoverTrigger>
       <PopoverContent side="right" align="start" sideOffset={8} className="w-56 p-1.5">
         <div className="px-2 py-1 text-caption font-medium text-muted-foreground">{item.label}</div>
-        <div className="grid min-w-0 gap-1">
+        <div className="grid min-w-0 gap-0.5">
           {children.map((child) => (
             <NavItemNode
               key={child.id}
@@ -435,7 +435,7 @@ function NavGroupBlock({
         </button>
       ) : null}
       {expanded || !group.label ? (
-        <div className="grid min-w-0 gap-1">
+        <div className="grid min-w-0 gap-0.5">
           {group.items.map((item) => (
             <NavItemNode
               key={item.id}
@@ -507,7 +507,7 @@ function CollapsedNavItem({
             <span className="min-w-0 flex-1 truncate">{item.label}</span>
             <NavBadge value={item.badge} />
           </div>
-          <div className="mt-1 grid min-w-0 gap-1">
+          <div className="mt-1 grid min-w-0 gap-0.5">
             {item.children.map((child) => (
               <NavItemNode
                 key={child.id}
@@ -685,11 +685,11 @@ export function SidebarNav({
         ) : (
           <div className="grid min-w-0 gap-5">
             {favorites.length > 0 ? (
-              <div className="grid min-w-0 gap-1">
+              <div className="grid min-w-0 gap-0.5">
                 <p className="px-2 text-caption font-medium tracking-wide text-muted-foreground uppercase">
                   Favoritos
                 </p>
-                <div className="grid min-w-0 gap-1">
+                <div className="grid min-w-0 gap-0.5">
                   {favorites.map((item) => (
                     <LeafLink
                       key={item.id}
