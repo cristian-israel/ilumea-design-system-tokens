@@ -402,11 +402,23 @@ export function DataTable<T extends object>({
     [columns],
   )
   const finePointer = useFinePointer()
-  const reloadBlockedByFilter = Boolean(reload?.requireFilter && !reload.filterApplied)
+  const reloadNeedsFilter = Boolean(reload?.requireFilter && !reload.filterApplied)
+  const reloadBlockedByFilter = Boolean(reloadNeedsFilter && !reload?.onRequireFilter)
   const reloadDisabled = Boolean(reload?.disabled || isLoading || reloadBlockedByFilter)
-  const reloadTooltip = reloadBlockedByFilter
-    ? 'Aplique um filtro antes de recarregar'
+  const reloadTooltip = reloadNeedsFilter
+    ? reload?.onRequireFilter
+      ? 'Aplique um filtro para recarregar'
+      : 'Aplique um filtro antes de recarregar'
     : 'Recarregar'
+  const handleReload = reload
+    ? () => {
+        if (reloadNeedsFilter && reload.onRequireFilter) {
+          reload.onRequireFilter()
+          return
+        }
+        reload.onClick()
+      }
+    : undefined
   const canContextReload = Boolean(
     reload && (reload.contextMenu ?? origem.tipo === 'consulta'),
   )
@@ -562,7 +574,7 @@ export function DataTable<T extends object>({
             download && download !== true ? download.customItems : undefined
           }
           extras={extras}
-          reload={reload?.onClick}
+          reload={handleReload}
           reloadDisabled={reloadDisabled}
           reloadTooltip={reloadTooltip}
           dependencies={dependencies}
@@ -882,7 +894,7 @@ export function DataTable<T extends object>({
                     disabled={reloadDisabled}
                     onSelect={() => {
                       if (reloadDisabled) return
-                      reload?.onClick()
+                      handleReload?.()
                     }}
                   >
                     <RefreshCw className={dataTableIconClassName} aria-hidden />

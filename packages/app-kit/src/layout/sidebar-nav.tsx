@@ -97,7 +97,7 @@ function LeafLink({
     <div
       data-active={active ? 'true' : undefined}
       className={cn(
-        'group flex items-center gap-0.5 rounded-md',
+        'group flex min-w-0 items-center gap-0.5 rounded-md',
         active && 'bg-sidebar-primary text-sidebar-primary-foreground',
         !active && 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
       )}
@@ -109,7 +109,7 @@ function LeafLink({
         aria-current={active ? 'page' : undefined}
         data-ilumea-href={item.href}
         className={cn(
-          'h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-caption hover:bg-transparent active:bg-transparent focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
+          'h-auto min-h-8 min-w-0 flex-1 justify-start gap-2 px-2 py-1.5 text-caption whitespace-normal hover:bg-transparent active:bg-transparent focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
           active &&
             'font-medium text-sidebar-primary-foreground hover:text-sidebar-primary-foreground',
           !active && 'text-sidebar-foreground hover:text-sidebar-accent-foreground',
@@ -117,13 +117,13 @@ function LeafLink({
         onClick={() => onNavigate(item.href!)}
       >
         {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
-        <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
+        <span className="min-w-0 flex-1 text-left leading-snug break-words">{item.label}</span>
         <NavBadge value={item.badge} tone={tone} />
       </Button>
       {onToggleFavorite ? (
         <div
           className={cn(
-            'pr-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100',
+            'shrink-0 pr-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100',
             favorite && 'opacity-100',
           )}
         >
@@ -178,14 +178,14 @@ function BranchItem({
   }, [item.id, expanded, onRouteExpanded])
 
   return (
-    <div className="grid gap-0.5">
+    <div className="grid min-w-0 gap-0.5">
       <Button
         type="button"
         variant="ghost"
         size="sm"
         data-active={active ? 'true' : undefined}
         className={cn(
-          'h-8 w-full justify-start gap-2 px-2 text-caption focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
+          'h-auto min-h-8 w-full min-w-0 justify-start gap-2 px-2 py-1.5 text-caption whitespace-normal focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
           active
             ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent'
             : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent',
@@ -194,7 +194,7 @@ function BranchItem({
         onClick={onToggle}
       >
         {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
-        <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
+        <span className="min-w-0 flex-1 text-left leading-snug break-words">{item.label}</span>
         <NavBadge value={item.badge} tone={active ? 'accent' : undefined} />
         <ChevronDown
           className={cn(
@@ -204,7 +204,7 @@ function BranchItem({
         />
       </Button>
       {expanded ? (
-        <div className="ml-2.5 grid gap-0.5 border-l border-sidebar-border pl-1">
+        <div className="ml-2.5 grid min-w-0 gap-0.5 border-l border-sidebar-border pl-1">
           {children.map((child) => (
             <NavItemNode
               key={child.id}
@@ -261,21 +261,21 @@ function PopoverBranchItem({
           data-active={active ? 'true' : undefined}
           aria-expanded={popoverOpen}
           className={cn(
-            'h-8 w-full justify-start gap-2 px-2 text-caption focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
+            'h-auto min-h-8 w-full min-w-0 justify-start gap-2 px-2 py-1.5 text-caption whitespace-normal focus-visible:ring-sidebar-ring focus-visible:ring-offset-0',
             active
               ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent'
               : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent',
           )}
         >
           {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
-          <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
+          <span className="min-w-0 flex-1 text-left leading-snug break-words">{item.label}</span>
           <NavBadge value={item.badge} tone={active ? 'accent' : undefined} />
           <ChevronRight className="size-3 shrink-0 text-muted-foreground" />
         </Button>
       </PopoverTrigger>
       <PopoverContent side="right" align="start" sideOffset={8} className="w-56 p-1.5">
         <div className="px-2 py-1 text-caption font-medium text-muted-foreground">{item.label}</div>
-        <div className="grid gap-0.5">
+        <div className="grid min-w-0 gap-0.5">
           {children.map((child) => (
             <NavItemNode
               key={child.id}
@@ -423,11 +423,11 @@ function NavGroupBlock({
   }, [forceOpen, groupActive, currentPath])
 
   return (
-    <div className="grid gap-1">
+    <div className="grid min-w-0 gap-1">
       {group.label ? (
         <button
           type="button"
-          className="flex w-full items-center gap-1 px-2 py-1 text-left text-caption font-medium tracking-wide text-muted-foreground uppercase hover:text-foreground"
+          className="flex w-full min-w-0 items-center gap-1 px-2 py-1 text-left text-caption font-medium tracking-wide text-muted-foreground uppercase hover:text-foreground"
           onClick={() => setOpen((value) => !value)}
         >
           <span className="min-w-0 flex-1 truncate">{group.label}</span>
@@ -435,7 +435,7 @@ function NavGroupBlock({
         </button>
       ) : null}
       {expanded || !group.label ? (
-        <div className="grid gap-0.5">
+        <div className="grid min-w-0 gap-0.5">
           {group.items.map((item) => (
             <NavItemNode
               key={item.id}
@@ -507,7 +507,7 @@ function CollapsedNavItem({
             <span className="min-w-0 flex-1 truncate">{item.label}</span>
             <NavBadge value={item.badge} />
           </div>
-          <div className="mt-1 grid gap-0.5">
+          <div className="mt-1 grid min-w-0 gap-0.5">
             {item.children.map((child) => (
               <NavItemNode
                 key={child.id}
@@ -651,7 +651,7 @@ export function SidebarNav({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2 px-2 py-2">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 px-2 py-2">
       <Input
         ref={searchRef}
         value={query}
@@ -660,12 +660,12 @@ export function SidebarNav({
         className="h-8 text-caption"
       />
 
-      <nav className="min-h-0 flex-1 overflow-y-auto">
+      <nav className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
         {searching ? (
           searchResults.length === 0 ? (
             <p className="px-2 py-3 text-caption text-muted-foreground">Nenhuma rota encontrada</p>
           ) : (
-            <div className="grid gap-5">
+            <div className="grid min-w-0 gap-5">
               {searchResults.map((group) => (
                 <NavGroupBlock
                   key={group.id}
@@ -683,13 +683,13 @@ export function SidebarNav({
             </div>
           )
         ) : (
-          <div className="grid gap-5">
+          <div className="grid min-w-0 gap-5">
             {favorites.length > 0 ? (
-              <div className="grid gap-1">
+              <div className="grid min-w-0 gap-1">
                 <p className="px-2 text-caption font-medium tracking-wide text-muted-foreground uppercase">
                   Favoritos
                 </p>
-                <div className="grid gap-0.5">
+                <div className="grid min-w-0 gap-0.5">
                   {favorites.map((item) => (
                     <LeafLink
                       key={item.id}

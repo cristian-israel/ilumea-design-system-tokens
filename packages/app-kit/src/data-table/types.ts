@@ -95,12 +95,18 @@ export type ToolbarReload = {
   /** Exibir "Recarregar" no menu de contexto (botão direito). Padrão: `true` quando `origem.tipo === 'consulta'`. */
   contextMenu?: boolean
   /**
-   * Quando `true`, Recarregar fica desabilitado enquanto `filterApplied` for falso.
-   * Use em consultas que só fazem sentido após o modal Filtrar (relatórios).
+   * Quando `true`, exige que `filterApplied` seja verdadeiro antes de recarregar.
+   * Com `onRequireFilter`, o botão segue clicável e abre o fluxo de filtro (ex.: rota `/filtrar`);
+   * sem `onRequireFilter`, o botão fica desabilitado enquanto `filterApplied` for falso.
    */
   requireFilter?: boolean
   /** Host: há critério útil aplicado. Ignorado se `requireFilter` for falso/ausente. */
   filterApplied?: boolean
+  /**
+   * Chamado ao clicar em Recarregar quando `requireFilter` é `true` e `filterApplied` é falso.
+   * Padrão recomendado: navegar para a rota `/filtrar` da tela.
+   */
+  onRequireFilter?: () => void
 }
 
 export type ToolbarNovo = {
