@@ -100,36 +100,40 @@ function resolveGrid(parsed: StoredPreferences): Pick<Preferences, 'tableGridVer
   }
 }
 
+function parseStoredPreferences(parsed: StoredPreferences): Preferences {
+  return {
+    mode: preferencesModes.includes(parsed.mode as PreferencesMode)
+      ? (parsed.mode as PreferencesMode)
+      : defaultPreferences.mode,
+    toastPosition: toastPositions.includes(parsed.toastPosition as ToastPosition)
+      ? (parsed.toastPosition as ToastPosition)
+      : defaultPreferences.toastPosition,
+    tableDensity: tableDensities.includes(parsed.tableDensity as TableDensity)
+      ? (parsed.tableDensity as TableDensity)
+      : defaultPreferences.tableDensity,
+    tableColumnLayout: tableColumnLayouts.includes(parsed.tableColumnLayout as TableColumnLayout)
+      ? (parsed.tableColumnLayout as TableColumnLayout)
+      : defaultPreferences.tableColumnLayout,
+    clearDraftOnSubmit:
+      typeof parsed.clearDraftOnSubmit === 'boolean'
+        ? parsed.clearDraftOnSubmit
+        : defaultPreferences.clearDraftOnSubmit,
+    clearDraftOnSubmitByForm: parseClearDraftOnSubmitByForm(parsed.clearDraftOnSubmitByForm),
+    systemNotifications:
+      typeof parsed.systemNotifications === 'boolean'
+        ? parsed.systemNotifications
+        : defaultPreferences.systemNotifications,
+    ...resolveGrid(parsed),
+  }
+}
+
 function readStored(): Preferences {
   if (typeof window === 'undefined') return defaultPreferences
   try {
     const raw = localStorage.getItem(PREFERENCES_STORAGE_KEY)
     if (!raw) return defaultPreferences
     const parsed = JSON.parse(raw) as StoredPreferences
-    return {
-      mode: preferencesModes.includes(parsed.mode as PreferencesMode)
-        ? (parsed.mode as PreferencesMode)
-        : defaultPreferences.mode,
-      toastPosition: toastPositions.includes(parsed.toastPosition as ToastPosition)
-        ? (parsed.toastPosition as ToastPosition)
-        : defaultPreferences.toastPosition,
-      tableDensity: tableDensities.includes(parsed.tableDensity as TableDensity)
-        ? (parsed.tableDensity as TableDensity)
-        : defaultPreferences.tableDensity,
-      tableColumnLayout: tableColumnLayouts.includes(parsed.tableColumnLayout as TableColumnLayout)
-        ? (parsed.tableColumnLayout as TableColumnLayout)
-        : defaultPreferences.tableColumnLayout,
-      clearDraftOnSubmit:
-        typeof parsed.clearDraftOnSubmit === 'boolean'
-          ? parsed.clearDraftOnSubmit
-          : defaultPreferences.clearDraftOnSubmit,
-      clearDraftOnSubmitByForm: parseClearDraftOnSubmitByForm(parsed.clearDraftOnSubmitByForm),
-      systemNotifications:
-        typeof parsed.systemNotifications === 'boolean'
-          ? parsed.systemNotifications
-          : defaultPreferences.systemNotifications,
-      ...resolveGrid(parsed),
-    }
+    return parseStoredPreferences(parsed)
   } catch {
     return defaultPreferences
   }
@@ -205,7 +209,7 @@ type PreferencesStore = {
   preferences: Preferences
   resolvedMode: ResolvedMode
   setPreferences: (partial: Partial<Preferences>, options?: SetPreferencesOptions) => void
-  hydrate: () => void
+  hydrate: (partial?: Partial<Preferences>) => void
 }
 
 const initialPreferences = readStored()
@@ -214,8 +218,17 @@ const initialResolvedMode = applyMode(initialPreferences.mode)
 export const usePreferencesStore = create<PreferencesStore>((set, get) => ({
   preferences: initialPreferences,
   resolvedMode: initialResolvedMode,
-  hydrate: () => {
-    const preferences = readStored()
+  hydrate: (partial) => {
+    const preferences = partial
+      ? parseStoredPreferences({ ...get().preferences, ...partial })
+      : readStored()
+    if (partial) {
+      try {
+        localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(preferences))
+      } catch {
+        /* segue sem persistir */
+      }
+    }
     set({ preferences, resolvedMode: applyMode(preferences.mode) })
   },
   setPreferences: (partial, options) => {

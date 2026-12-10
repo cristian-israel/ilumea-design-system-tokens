@@ -18,8 +18,34 @@ export const defaultTableState: PersistedTableState = {
   pageSizeMode: 'dynamic',
 }
 
+export const TABLE_STORAGE_PREFIX = 'ds:table:'
+export const TABLE_STORAGE_SUFFIX = ':v1'
+
 export function tableStorageKey(tableId: string) {
-  return `ds:table:${tableId}:v1`
+  return `${TABLE_STORAGE_PREFIX}${tableId}${TABLE_STORAGE_SUFFIX}`
+}
+
+export function isTableStateDefault(state: PersistedTableState): boolean {
+  return (
+    state.sorting.length === 0 &&
+    Object.keys(state.columnVisibility).length === 0 &&
+    state.globalFilter === '' &&
+    state.columnFilters.length === 0 &&
+    state.pageSizeMode === defaultTableState.pageSizeMode
+  )
+}
+
+const tableChangeListeners = new Set<() => void>()
+
+export function subscribeTableStateChanges(listener: () => void): () => void {
+  tableChangeListeners.add(listener)
+  return () => {
+    tableChangeListeners.delete(listener)
+  }
+}
+
+function emitTableStateChange() {
+  for (const listener of tableChangeListeners) listener()
 }
 
 const memory = new Map<string, string>()
@@ -63,6 +89,7 @@ export function readTableState(storage: TableStorage, tableId: string): Persiste
 export function writeTableState(storage: TableStorage, tableId: string, state: PersistedTableState) {
   try {
     storage.setItem(tableStorageKey(tableId), JSON.stringify(state))
+    emitTableStateChange()
   } catch {
     /* ignora falha de storage */
   }
