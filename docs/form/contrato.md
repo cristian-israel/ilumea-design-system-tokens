@@ -49,6 +49,7 @@ Demo: playground **Formulários** (campo “Campos”) e **Componentes → Formu
 - Filtros: `clearDraftOnSubmitDefault: false` (mantém após Aplicar, independente do global). Alias legado: `clearDraftOnSubmit`
 - Catálogo em Preferências: explícito do projeto via `<PreferencesPanel draftForms={...} />` (`DraftFormPreferenceItem[]`, com `label` e `permission?` opcional) — o `app-kit` não descobre nem grava catálogo automático
 - Create / filtro: `persist`; edit populado: `cache`
+- Hidratação fora do modal (ex.: badge de filtros ativos + `Recarregar` após F5 sem autoload): use `readPersistedDraft(formId, schema?)`, `hydratePersistedFilter({ formId, emptyFilter, schema })`, `useDraftData` ou `useDraftStoreMethods` exportados por `@cristian-israel/ilumea_app_kit` — nunca leia `localStorage` manualmente nos projetos consumidores
 
 ## Create vs edit
 

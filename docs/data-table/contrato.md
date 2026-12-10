@@ -16,7 +16,7 @@ A tabela **não busca dado**. Recebe `data`, mostra chrome (toolbar, filtros, pa
 | `data` | Linhas já resolvidas |
 | `origem` | Texto do rodapé (`socket` \| `consulta` + `lastUpdatedKey` \| `personalizado`) |
 | `mode` | `client` (padrão) ou `server` + `onStateChange` + `rowCount` |
-| `reload` / `novo` / `dependencies` / `extras` / `download` / `info` | Toolbar. Da esquerda para a direita: Baixar, extras, Novo, Dependências, Recarregar, informações. Seção vazia não aparece. Em consultas com Filtrar: `reload.requireFilter` + `filterApplied` (host) bloqueiam Recarregar sem critério; omitir em CRUD e em consultas que aceitam lista vazia de filtro (ex.: logs). `extras[].badge` = `CountBadge` no canto (primary); `0`/vazio some. Sino/caixa usam o mesmo componente com `variant="destructive"`. |
+| `reload` / `novo` / `dependencies` / `extras` / `download` / `info` | Toolbar. Da esquerda para a direita: Baixar, extras, Novo, Dependências, Recarregar, informações. Seção vazia não aparece. Em consultas com Filtrar obrigatório: `reload.requireFilter` + `filterApplied` + `onRequireFilter` mantêm **Recarregar** clicável (tooltip `"Aplique um filtro para recarregar"`) e navegam para `/filtrar` quando `!filterApplied` (sem `onRequireFilter`, cai no bloqueio legado). Omitir `requireFilter` em CRUD e em consultas que aceitam filtro vazio. Para sobreviver ao F5 sem autoload no mount, hidrate o filtro do rascunho persistido com `hydratePersistedFilter` / `readPersistedDraft`. `extras[].badge` = `CountBadge` no canto (primary); `0`/vazio some. Sino/caixa usam o mesmo componente com `variant="destructive"`. |
 | `download.customItems` | Itens extras no dropdown Baixar (host `onClick`; não misturar com json/csv/excel) |
 | `enableSelection` / `idKey` | Seleção de linhas (`Checkbox` na coluna `_selecao`) |
 
@@ -26,7 +26,7 @@ A tabela **não busca dado**. Recebe `data`, mostra chrome (toolbar, filtros, pa
 
 `RowAction.hidden(row)` omite aquela ação na linha, no menu da coluna e no botão direito. A coluna continua se outra ação da mesma linha ficar visível. `permission` continua valendo para todas as linhas; `hidden` é o recorte por dado (por exemplo, encerrar vigência só enquanto o comunicado está vigente).
 
-Tipos de coluna: `string`, `number`, `select`, `multiSelect`, `currency`, `date`, `dateTime`, `dateTimeSecond`, `boolean`, `arrayString`, `arrayNumber`, `record`, `action`.
+Tipos de coluna: `string`, `number`, `select`, `multiSelect`, `currency`, `date`, `dateTime`, `dateTimeSecond`, `boolean`, `arrayString`, `arrayNumber`, `record` (objetos chave/valor colapsáveis), `action`.
 
 Filtros tipados: [filtros-pendente.md](./filtros-pendente.md). Modo servidor: [modo-servidor.md](./modo-servidor.md). Stress: [break-ui.md](./break-ui.md).
 
