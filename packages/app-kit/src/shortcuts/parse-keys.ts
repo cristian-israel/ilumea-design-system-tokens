@@ -56,6 +56,7 @@ export function formatShortcutKeys(keys: string, isMac = typeof navigator !== 'u
           if (part === 'shift') return isMac ? '⇧' : 'Shift'
           if (part === 'escape') return 'Esc'
           if (part === 'space') return 'Space'
+          if (/^f([1-9]|1[0-2])$/.test(part)) return part.toUpperCase()
           if (part.length === 1) return part.toUpperCase()
           return part
         })
