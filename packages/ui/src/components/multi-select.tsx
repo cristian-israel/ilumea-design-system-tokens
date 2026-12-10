@@ -148,7 +148,7 @@ export function MultiSelect<V extends string | number = string>({
   }
 
   return (
-    <div className={cn('flex w-full flex-col gap-2', className)}>
+    <div className={cn('flex w-full min-w-0 flex-col gap-2', className)}>
       <Popover
         open={open}
         onOpenChange={(next) => {
@@ -166,11 +166,11 @@ export function MultiSelect<V extends string | number = string>({
             role="combobox"
             aria-expanded={open}
             className={cn(
-              'w-full justify-between font-normal',
+              'w-full min-w-0 max-w-full justify-between overflow-hidden font-normal',
               value.length === 0 && 'text-muted-foreground',
             )}
           >
-            <span className="truncate">
+            <span className="min-w-0 truncate">
               {value.length > 0 ? `${value.length} selecionado(s)` : placeholder}
             </span>
             <ChevronsUpDown className={cn(iconClassName.sm, 'shrink-0 opacity-50')} aria-hidden />

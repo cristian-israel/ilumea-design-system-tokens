@@ -121,7 +121,7 @@ export function SingleSelect<V extends string | number = string>({
     value != null && optionsMap.has(value) ? optionsMap.get(value)?.label : null
 
   return (
-    <div className={cn('w-full', className)}>
+    <div className={cn('w-full min-w-0', className)}>
       <Popover
         open={open}
         onOpenChange={(next) => {
@@ -139,11 +139,11 @@ export function SingleSelect<V extends string | number = string>({
             role="combobox"
             aria-expanded={open}
             className={cn(
-              'w-full justify-between font-normal',
+              'w-full min-w-0 max-w-full justify-between overflow-hidden font-normal',
               !selectedLabel && 'text-muted-foreground',
             )}
           >
-            <span className="truncate">{selectedLabel ?? placeholder}</span>
+            <span className="min-w-0 truncate">{selectedLabel ?? placeholder}</span>
             <ChevronsUpDown className={cn(iconClassName.sm, 'shrink-0 opacity-50')} aria-hidden />
           </Button>
         </PopoverTrigger>

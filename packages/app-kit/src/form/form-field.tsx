@@ -68,7 +68,7 @@ export function FormItem({ className, ...props }: HTMLAttributes<HTMLDivElement>
   const id = useId()
   return (
     <FormItemContext.Provider value={{ id }}>
-      <div className={cn('grid gap-1.5', className)} {...props} />
+      <div className={cn('grid min-w-0 gap-1.5', className)} {...props} />
     </FormItemContext.Provider>
   )
 }

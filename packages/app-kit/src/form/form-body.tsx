@@ -24,7 +24,11 @@ export type FormBodyProps = {
 
 /** Grid de campos — agnóstico de modal/sheet/página. */
 export function FormBody({ cols = 1, children, className }: FormBodyProps) {
-  return <div className={cn('grid w-full gap-3', colsClass[cols], className)}>{children}</div>
+  return (
+    <div className={cn('grid w-full gap-3 [&>*]:min-w-0', colsClass[cols], className)}>
+      {children}
+    </div>
+  )
 }
 
 export type FormFieldSlotProps = HTMLAttributes<HTMLDivElement> & {
@@ -32,5 +36,5 @@ export type FormFieldSlotProps = HTMLAttributes<HTMLDivElement> & {
 }
 
 export function FormFieldSlot({ colSpan = 1, className, ...props }: FormFieldSlotProps) {
-  return <div className={cn(spanClass[colSpan], className)} {...props} />
+  return <div className={cn('min-w-0', spanClass[colSpan], className)} {...props} />
 }
