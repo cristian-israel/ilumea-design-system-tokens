@@ -88,7 +88,12 @@ export function readTableState(storage: TableStorage, tableId: string): Persiste
 
 export function writeTableState(storage: TableStorage, tableId: string, state: PersistedTableState) {
   try {
-    storage.setItem(tableStorageKey(tableId), JSON.stringify(state))
+    const key = tableStorageKey(tableId)
+    const prev = storage.getItem(key)
+    const next = JSON.stringify(state)
+    if (prev === next) return
+    storage.setItem(key, next)
+    if (prev === null && isTableStateDefault(state)) return
     emitTableStateChange()
   } catch {
     /* ignora falha de storage */
