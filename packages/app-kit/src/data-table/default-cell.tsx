@@ -1,8 +1,9 @@
 import { Badge } from '@cristian-israel/ilumea_ui'
 
 import { CollapsibleArray } from './collapsible-array'
+import { CollapsibleRecord } from './collapsible-record'
 import { CollapsibleText } from './collapsible-text'
-import { formatCellValue } from './format-cell'
+import { formatCellValue, isPlainRecord } from './format-cell'
 import { TruncatedHoverValue } from './truncated-hover-value'
 import type { ColumnDataType } from './types'
 
@@ -25,6 +26,14 @@ function coerceBoolean(value: unknown): boolean | null {
 export function DefaultCell({ value, type }: { value: unknown; type: ColumnDataType }) {
   if (arrayTypes.has(type) || Array.isArray(value)) {
     return <CollapsibleArray values={Array.isArray(value) ? value : []} />
+  }
+
+  if (type === 'record' || isPlainRecord(value)) {
+    if (!isPlainRecord(value)) {
+      const text = formatCellValue(value, type)
+      return text ? <CollapsibleText text={text} /> : <span className="text-muted-foreground">-</span>
+    }
+    return <CollapsibleRecord value={value} />
   }
 
   if (type === 'boolean') {

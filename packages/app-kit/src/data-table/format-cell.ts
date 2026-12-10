@@ -44,7 +44,40 @@ function formatDateValue(value: unknown, type: ColumnDataType): string {
 
 function joinArray(value: unknown): string {
   if (!Array.isArray(value)) return value == null ? '' : String(value)
-  return value.map((item) => String(item)).join(', ')
+  return value.map((item) => formatRecordEntryValue(item)).join(', ')
+}
+
+export function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    !(value instanceof Date)
+  )
+}
+
+export function formatRecordEntryValue(value: unknown): string {
+  if (value == null || value === '') return '-'
+  if (typeof value === 'boolean') return value ? 'Sim' : 'Não'
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value.toLocaleString('pt-BR', { useGrouping: false })
+  }
+  if (value instanceof Date) return value.toLocaleDateString('pt-BR')
+  if (Array.isArray(value)) {
+    return value.map((item) => formatRecordEntryValue(item)).join(', ')
+  }
+  if (isPlainRecord(value)) {
+    return formatRecordValue(value)
+  }
+  return String(value)
+}
+
+export function formatRecordValue(value: Record<string, unknown>): string {
+  const entries = Object.entries(value)
+  if (entries.length === 0) return ''
+  return entries
+    .map(([key, val]) => `${key}: ${formatRecordEntryValue(val)}`)
+    .join(', ')
 }
 
 /** Texto padrão da célula quando não há `onRenderCell`. */
@@ -76,12 +109,8 @@ export function formatCellValue(value: unknown, type: ColumnDataType): string {
       return joinArray(value)
 
     case 'record':
-      if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-        try {
-          return JSON.stringify(value)
-        } catch {
-          return String(value)
-        }
+      if (isPlainRecord(value)) {
+        return formatRecordValue(value)
       }
       return String(value)
 
@@ -90,6 +119,7 @@ export function formatCellValue(value: unknown, type: ColumnDataType): string {
     case 'action':
     default:
       if (value instanceof Date) return value.toLocaleDateString('pt-BR')
+      if (isPlainRecord(value)) return formatRecordValue(value)
       return String(value)
   }
 }
