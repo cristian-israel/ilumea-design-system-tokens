@@ -129,6 +129,23 @@ export { Calendar } from './components/calendar'
 export type { CalendarProps } from './components/calendar'
 export { DatePicker } from './components/date-picker'
 export type { DatePickerProps } from './components/date-picker'
+export { DateTimePicker } from './components/date-time-picker'
+export type { DateTimePickerProps } from './components/date-time-picker'
+export {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from './components/accordion'
+export {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from './components/collapsible'
+export { FileDropzone } from './components/file-dropzone'
+export type { FileDropzoneProps } from './components/file-dropzone'
+export { Rating } from './components/rating'
+export type { RatingProps } from './components/rating'
 export { Input } from './components/input'
 export type { InputProps } from './components/input'
 export {
