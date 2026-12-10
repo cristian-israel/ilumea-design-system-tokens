@@ -1,3 +1,4 @@
+import type { BadgeProps } from '@cristian-israel/ilumea_ui'
 import type { ColumnFiltersState, SortingState } from '@tanstack/react-table'
 import type { ComponentType, ReactNode, SVGProps } from 'react'
 
@@ -34,6 +35,26 @@ export type ColumnFilterOption = {
   count?: number
 }
 
+export type ColumnBadgeVariant = NonNullable<BadgeProps['variant']>
+
+export type ColumnBadgeItem = {
+  /** Texto exibido no badge. Quando omitido, usa o valor formatado da célula. */
+  label?: string
+  /** Variante semântica do Badge do Ilumea. Padrão: `'secondary'`. */
+  variant?: ColumnBadgeVariant
+  /** Ícone opcional à esquerda do texto. */
+  icon?: ToolbarIcon
+  /**
+   * Cor CSS/hex opcional para etiquetas/categorias dinâmicas do domínio.
+   * Quando informada, aplica fundo/borda sutis com `color-mix` e cor no texto/ícone.
+   */
+  color?: string
+}
+
+export type ColumnBadgeConfig<T = unknown> =
+  | Record<string, ColumnBadgeItem>
+  | ((value: unknown, row: T) => ColumnBadgeItem | null | undefined)
+
 export type ColumnConfig<T> = {
   accessorKey: string
   title: string
@@ -44,6 +65,11 @@ export type ColumnConfig<T> = {
   filterOptions?: ColumnFilterOption[]
   /** Padrão do popover de data: dia único ou período. */
   defaultDateFilterMode?: 'exact' | 'range'
+  /**
+   * Mapeamento declarativo de valores para `<Badge>` sem precisar de `onRenderCell`.
+   * Precedência: `onRenderCell` > `badges` > render padrão por `type`.
+   */
+  badges?: ColumnBadgeConfig<T>
   onRenderCell?: (value: unknown, row: T) => ReactNode
   actions?: RowAction<T>[]
   permission?: PermissionRequirement

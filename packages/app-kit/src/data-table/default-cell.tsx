@@ -1,11 +1,12 @@
 import { Badge } from '@cristian-israel/ilumea_ui'
 
+import { ColumnBadgeView, resolveColumnBadge } from './badge-cell'
 import { CollapsibleArray } from './collapsible-array'
 import { CollapsibleRecord } from './collapsible-record'
 import { CollapsibleText } from './collapsible-text'
 import { formatCellValue, isPlainRecord } from './format-cell'
 import { TruncatedHoverValue } from './truncated-hover-value'
-import type { ColumnDataType } from './types'
+import type { ColumnBadgeConfig, ColumnDataType } from './types'
 
 const arrayTypes = new Set<ColumnDataType>(['arrayString', 'arrayNumber', 'multiSelect'])
 const plainTypes = new Set<ColumnDataType>([
@@ -23,9 +24,37 @@ function coerceBoolean(value: unknown): boolean | null {
   return null
 }
 
-export function DefaultCell({ value, type }: { value: unknown; type: ColumnDataType }) {
+export function DefaultCell<T = unknown>({
+  value,
+  type,
+  row,
+  badges,
+}: {
+  value: unknown
+  type: ColumnDataType
+  row?: T
+  badges?: ColumnBadgeConfig<T>
+}) {
   if (arrayTypes.has(type) || Array.isArray(value)) {
-    return <CollapsibleArray values={Array.isArray(value) ? value : []} />
+    return (
+      <CollapsibleArray
+        values={Array.isArray(value) ? value : []}
+        row={row}
+        badges={badges}
+      />
+    )
+  }
+
+  if (badges) {
+    const resolvedBadge = resolveColumnBadge(value, row as T, badges)
+    if (resolvedBadge) {
+      return (
+        <ColumnBadgeView
+          item={resolvedBadge}
+          fallbackText={formatCellValue(value, type)}
+        />
+      )
+    }
   }
 
   if (type === 'record' || isPlainRecord(value)) {

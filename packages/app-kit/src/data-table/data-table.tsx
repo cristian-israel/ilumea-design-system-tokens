@@ -83,6 +83,7 @@ import {
 import { useFinePointer } from '../lib/use-fine-pointer'
 import { evaluatePermission, useOptionalPermissions } from '../permissions/permissions-provider'
 import type { PermissionMode, PermissionRequirement } from '../permissions/types'
+import { formatBadgeCellText } from './badge-cell'
 import { createColumnFilterFn } from './column-filter-fns'
 import { DataTableColumnFilter } from './data-table-column-filter'
 import { OrigemNote } from './data-source'
@@ -91,7 +92,6 @@ import { browserStorage, readTableState, writeTableState } from './storage'
 import { dataTableIconClassName, DataTableToolbarActions } from './toolbar'
 import type { ColumnDataType, DataTableProps, ExportFormat, PageSizeMode } from './types'
 import { DefaultCell } from './default-cell'
-import { formatCellValue } from './format-cell'
 import { exportFormats } from './types'
 
 const pageSizes: PageSizeMode[] = ['dynamic', 10, 25, 50, 100]
@@ -317,7 +317,12 @@ export function DataTable<T extends object>({
         return column.onRenderCell ? (
           column.onRenderCell(value, row.original)
         ) : (
-          <DefaultCell value={value} type={column.type} />
+          <DefaultCell
+            value={value}
+            type={column.type}
+            row={row.original}
+            badges={column.badges}
+          />
         )
       },
       filterFn: createColumnFilterFn(column.type),
@@ -386,10 +391,18 @@ export function DataTable<T extends object>({
     getRowId: (row, index) => String((row as Record<string, unknown>)[idKey] ?? index),
     globalFilterFn: (row, _columnId, filterValue: string) => {
       if (isServer) return true
-      const typeById = new Map(columns.map((column) => [column.accessorKey, column.type]))
+      const configById = new Map(columns.map((column) => [column.accessorKey, column]))
       const haystack = row
         .getVisibleCells()
-        .map((cell) => formatCellValue(cell.getValue(), typeById.get(cell.column.id) ?? 'string'))
+        .map((cell) => {
+          const config = configById.get(cell.column.id)
+          return formatBadgeCellText(
+            cell.getValue(),
+            config?.type ?? 'string',
+            row.original,
+            config?.badges,
+          )
+        })
         .join(' ')
       return haystack.toLowerCase().includes(String(filterValue).toLowerCase())
     },
@@ -557,7 +570,14 @@ export function DataTable<T extends object>({
                     .flatMap((column) => {
                       const config = columns.find((item) => item.accessorKey === column.id)
                       if (!config || config.type === 'action') return []
-                      return [{ key: config.accessorKey, title: config.title, type: config.type }]
+                      return [
+                        {
+                          key: config.accessorKey,
+                          title: config.title,
+                          type: config.type,
+                          badges: config.badges,
+                        },
+                      ]
                     })
                   const filename =
                     download && download !== true ? (download.filename ?? tableId) : tableId
@@ -741,7 +761,12 @@ export function DataTable<T extends object>({
                                   const isDataColumn = Boolean(config && config.type !== 'action')
                                   let cellValue = ''
                                   if (isDataColumn && config) {
-                                    cellValue = formatCellValue(cell.getValue(), config.type).trim()
+                                    cellValue = formatBadgeCellText(
+                                      cell.getValue(),
+                                      config.type,
+                                      row.original,
+                                      config.badges,
+                                    ).trim()
                                     if (!cellValue) {
                                       cellValue = event.currentTarget.textContent?.trim() ?? ''
                                     }
@@ -841,11 +866,13 @@ export function DataTable<T extends object>({
                           const config = columns.find((item) => item.accessorKey === column.id)
                           if (!config || config.type === 'action') return []
                           return [
-                            formatCellValue(
+                            formatBadgeCellText(
                               (contextTarget.row.original as Record<string, unknown>)[
                                 config.accessorKey
                               ],
                               config.type,
+                              contextTarget.row.original,
+                              config.badges,
                             ),
                           ]
                         })

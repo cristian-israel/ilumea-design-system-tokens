@@ -1,14 +1,15 @@
-import { formatCellValue } from './format-cell'
-import type { ColumnDataType, ExportFormat } from './types'
+import { formatBadgeCellText } from './badge-cell'
+import type { ColumnBadgeConfig, ColumnDataType, ExportFormat } from './types'
 
 export type ExportColumn = {
   key: string
   title: string
   type: ColumnDataType
+  badges?: ColumnBadgeConfig<any>
 }
 
-function cellValue(value: unknown, type: ColumnDataType) {
-  return formatCellValue(value, type)
+function cellValue(row: Record<string, unknown>, column: ExportColumn) {
+  return formatBadgeCellText(row[column.key], column.type, row, column.badges)
 }
 
 function escapeCsv(value: string) {
@@ -36,7 +37,7 @@ function saveFile(filename: string, blob: Blob) {
 function toCsv(columns: ExportColumn[], rows: Record<string, unknown>[]) {
   const header = columns.map((column) => escapeCsv(column.title)).join(';')
   const body = rows.map((row) =>
-    columns.map((column) => escapeCsv(cellValue(row[column.key], column.type))).join(';'),
+    columns.map((column) => escapeCsv(cellValue(row, column))).join(';'),
   )
   return `\uFEFF${[header, ...body].join('\n')}`
 }
@@ -56,7 +57,7 @@ function toExcel(columns: ExportColumn[], rows: Record<string, unknown>[]) {
   )
   const body = rows.map((row) =>
     line(
-      columns.map((column) => cellValue(row[column.key], column.type)),
+      columns.map((column) => cellValue(row, column)),
       types,
     ),
   )
@@ -78,7 +79,7 @@ export function downloadTable(
   const safeName = filename.replace(/[^\w.-]+/g, '-') || 'tabela'
   if (format === 'json') {
     const payload = rows.map((row) =>
-      Object.fromEntries(columns.map((column) => [column.title, cellValue(row[column.key], column.type)])),
+      Object.fromEntries(columns.map((column) => [column.title, cellValue(row, column)])),
     )
     saveFile(
       `${safeName}.json`,

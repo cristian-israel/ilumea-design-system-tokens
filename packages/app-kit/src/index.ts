@@ -14,6 +14,9 @@ export type {
 export { DataTable } from "./data-table/data-table";
 export { browserStorage, memoryStorage } from "./data-table/storage";
 export type {
+  ColumnBadgeConfig,
+  ColumnBadgeItem,
+  ColumnBadgeVariant,
   ColumnConfig,
   ColumnDataType,
   ColumnFilterOption,

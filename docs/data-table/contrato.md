@@ -22,7 +22,29 @@ A tabela **não busca dado**. Recebe `data`, mostra chrome (toolbar, filtros, pa
 
 ## Coluna
 
-`accessorKey`, `title`, `type`. Célula custom: `onRenderCell`. Ações: `type: 'action'`, `accessorKey: '_acoes'`.
+`accessorKey`, `title`, `type`. Badges declarativos: `badges`. Célula custom: `onRenderCell`. Ações: `type: 'action'`, `accessorKey: '_acoes'`.
+
+### Badges declarativos (`ColumnConfig.badges`)
+
+Para status, categorias ou etiquetas sem escrever `onRenderCell`, passe `badges` na coluna (precedência: `onRenderCell` > `badges` > render padrão por `type`):
+
+- **Mapa estático** (`Record<string, ColumnBadgeItem>`): faz lookup exato em `String(value)` (com fallback case-insensitive em `toLowerCase()`).
+- **Função dinâmica** (`(value, row) => ColumnBadgeItem | null | undefined`): útil quando a cor/ícone depende de outro campo da linha ou de uma faixa numérica.
+- **`ColumnBadgeItem`**: `label?` (padrão: valor formatado), `variant?` (`'default' | 'secondary' | 'success' | 'destructive' | 'warning' | 'info' | 'outline'`, padrão `'secondary'`), `icon?` (ícone à esquerda) e `color?` (cor CSS/hex opcional para etiquetas dinâmicas do domínio).
+- Também funciona em colunas de array (`arrayString`, `arrayNumber`, `multiSelect`). Quando `label` é definido, busca global, cópia e exportação usam o texto resolvido.
+
+```ts
+{
+  accessorKey: 'status',
+  title: 'Status',
+  type: 'select',
+  badges: {
+    aberto: { label: 'Aberto', variant: 'info', icon: CircleDot },
+    fechado: { label: 'Fechado', variant: 'success', icon: CheckCircle2 },
+    cancelado: { label: 'Cancelado', variant: 'destructive' },
+  },
+}
+```
 
 `RowAction.hidden(row)` omite aquela ação na linha, no menu da coluna e no botão direito. A coluna continua se outra ação da mesma linha ficar visível. `permission` continua valendo para todas as linhas; `hidden` é o recorte por dado (por exemplo, encerrar vigência só enquanto o comunicado está vigente).
 
