@@ -27,6 +27,8 @@ type PersistApi = {
   }
 }
 
+export const DRAFT_STORAGE_PREFIX = 'ilumea:draft:'
+
 export const draftStores: Record<string, StoreApi<FormDraftStore<object>>> = {}
 
 function getDraftSchema(schema: ZodTypeAny): ZodTypeAny {
@@ -79,7 +81,7 @@ export function getOrCreateDraftStore<T extends object>({
 
     store = create<FormDraftStore<T>>()(
       persist(initializer, {
-        name: `ilumea:draft:${formId}`,
+        name: `${DRAFT_STORAGE_PREFIX}${formId}`,
         partialize: (state) => ({ data: state.data }),
         merge: (persisted, current) => {
           const p = persisted as { data?: unknown }
@@ -143,4 +145,54 @@ export function useDraftStoreMethods<T extends object>(
     const { setAll, setField, reset } = store.getState()
     return { setAll, setField, reset }
   }, [store])
+}
+
+/**
+ * Lê o rascunho persistido em `localStorage` (`ilumea:draft:<formId>`) sem precisar montar o form.
+ * Útil para hidratar filtros e badge da DataTable após F5 mantendo a tabela sem autoload no mount.
+ */
+export function readPersistedDraft<T extends object = Record<string, unknown>>(
+  formId: string,
+  schema?: ZodTypeAny,
+): Partial<T> {
+  if (typeof window === 'undefined') return {}
+  try {
+    const raw = window.localStorage.getItem(`${DRAFT_STORAGE_PREFIX}${formId}`)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw) as { state?: { data?: unknown } }
+    const data = parsed?.state?.data
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return {}
+    return sanitizeDraftData<T>(schema, data)
+  } catch {
+    return {}
+  }
+}
+
+export type HydratePersistedFilterOptions<T extends object> = {
+  formId: string
+  emptyFilter: T | (() => T)
+  schema: {
+    safeParse: (value: unknown) => { success: true; data: T } | { success: false }
+  }
+}
+
+/**
+ * Hidrata um filtro tipado a partir do rascunho persistido e valida contra o `schema`.
+ * Retorna `initialApplied: true` quando o draft já satisfaz os filtros obrigatórios.
+ */
+export function hydratePersistedFilter<T extends object>(
+  options: HydratePersistedFilterOptions<T>,
+): { initialFilter: T; initialApplied: boolean } {
+  const { formId, emptyFilter, schema } = options
+  const base =
+    typeof emptyFilter === 'function' ? (emptyFilter as () => T)() : emptyFilter
+  const draft = readPersistedDraft<T>(formId)
+  if (Object.keys(draft).length === 0) {
+    return { initialFilter: base, initialApplied: false }
+  }
+  const validated = schema.safeParse({ ...base, ...draft })
+  if (!validated.success) {
+    return { initialFilter: base, initialApplied: false }
+  }
+  return { initialFilter: validated.data, initialApplied: true }
 }

@@ -81,7 +81,18 @@ export { RHFSingleSelect } from './form/rhf-single-select'
 export { RHFTextarea } from './form/rhf-textarea'
 export { useFormWithDraft } from './form/use-form-with-draft'
 export type { UseFormWithDraftOptions, UseFormWithDraftResult } from './form/use-form-with-draft'
-export type { DraftMode } from './form/draft-store-factory'
+export {
+  hydratePersistedFilter,
+  readPersistedDraft,
+  useDraftData,
+  useDraftStoreMethods,
+} from './form/draft-store-factory'
+export type {
+  CreateDraftStoreOptions,
+  DraftMode,
+  FormDraftStoreMethods,
+  HydratePersistedFilterOptions,
+} from './form/draft-store-factory'
 
 export { FormPageShell } from './interfaces/form-page-shell'
 export type { FormPageShellProps } from './interfaces/form-page-shell'
