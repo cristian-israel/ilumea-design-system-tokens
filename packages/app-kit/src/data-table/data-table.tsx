@@ -73,6 +73,7 @@ import {
   Square,
 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router'
 
 import { copyTextToClipboard } from '../lib/clipboard'
 import { cn } from '../lib/cn'
@@ -162,6 +163,7 @@ export function DataTable<T extends object>({
   info,
   getRowBgClass,
   rowBgOpacity: initialRowBgOpacity = 10,
+  getRowHref,
   origem,
 }: DataTableProps<T>) {
   const permissionsCtx = useOptionalPermissions()
@@ -323,11 +325,24 @@ export function DataTable<T extends object>({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                {visibleActions.map((action) => (
-                  <DropdownMenuItem key={action.title} onSelect={() => action.onClick(row.original)}>
-                    {action.title}
-                  </DropdownMenuItem>
-                ))}
+                {visibleActions.map((action) => {
+                  const href = action.href?.(row.original)
+                  if (href) {
+                    return (
+                      <DropdownMenuItem key={action.title} asChild>
+                        <Link to={href}>{action.title}</Link>
+                      </DropdownMenuItem>
+                    )
+                  }
+                  return (
+                    <DropdownMenuItem
+                      key={action.title}
+                      onSelect={() => action.onClick?.(row.original)}
+                    >
+                      {action.title}
+                    </DropdownMenuItem>
+                  )
+                })}
               </DropdownMenuContent>
             </DropdownMenu>
           )
@@ -800,6 +815,14 @@ export function DataTable<T extends object>({
                       : rows.map((row) => {
                           const rowBgClass = rowBgEnabled ? getRowBgClass?.(row.original) : undefined
                           const overlayOpacity = Math.min(100, Math.max(0, rowBgOpacity)) / 100
+                          const rowHref = getRowHref?.(row.original) ?? null
+                          const isInteractiveTarget = (target: EventTarget | null) =>
+                            target instanceof Element &&
+                            Boolean(
+                              target.closest(
+                                'a, button, input, select, textarea, [role="button"], [role="menuitem"]',
+                              ),
+                            )
                           return (
                             <TableRow
                               key={row.id}
@@ -809,6 +832,25 @@ export function DataTable<T extends object>({
                                 'transition-colors hover:bg-foreground/4',
                                 contextTarget?.rowId === row.id && 'bg-muted/60 hover:bg-muted/60',
                               )}
+                              onMouseDown={
+                                rowHref
+                                  ? (event) => {
+                                      if (event.button === 1 && !isInteractiveTarget(event.target)) {
+                                        event.preventDefault()
+                                      }
+                                    }
+                                  : undefined
+                              }
+                              onAuxClick={
+                                rowHref
+                                  ? (event) => {
+                                      if (event.button === 1 && !isInteractiveTarget(event.target)) {
+                                        event.preventDefault()
+                                        openAppHrefInNewTab(rowHref)
+                                      }
+                                    }
+                                  : undefined
+                              }
                             >
                               {row.getVisibleCells().map((cell) => (
                                 <TableCell
@@ -841,7 +883,7 @@ export function DataTable<T extends object>({
                                       row,
                                       cellValue,
                                       columnTitle: isDataColumn ? config?.title : undefined,
-                                      targetHref: resolveContextNavHref(event.target),
+                                      targetHref: resolveContextNavHref(event.target) ?? rowHref,
                                     })
                                   }}
                                 >
@@ -887,14 +929,24 @@ export function DataTable<T extends object>({
                   {contextActions.length > 0 ? (
                     <>
                       <ContextMenuLabel>Ações do registro</ContextMenuLabel>
-                      {contextActions.map((action) => (
-                        <ContextMenuItem
-                          key={action.title}
-                          onSelect={() => action.onClick(contextTarget.row.original)}
-                        >
-                          {action.title}
-                        </ContextMenuItem>
-                      ))}
+                      {contextActions.map((action) => {
+                        const href = action.href?.(contextTarget.row.original)
+                        if (href) {
+                          return (
+                            <ContextMenuItem key={action.title} asChild>
+                              <Link to={href}>{action.title}</Link>
+                            </ContextMenuItem>
+                          )
+                        }
+                        return (
+                          <ContextMenuItem
+                            key={action.title}
+                            onSelect={() => action.onClick?.(contextTarget.row.original)}
+                          >
+                            {action.title}
+                          </ContextMenuItem>
+                        )
+                      })}
                       <ContextMenuSeparator />
                     </>
                   ) : null}

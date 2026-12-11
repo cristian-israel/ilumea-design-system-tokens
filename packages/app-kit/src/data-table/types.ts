@@ -6,7 +6,13 @@ import type { PermissionMode, PermissionRequirement } from '../permissions/types
 
 export type RowAction<T> = {
   title: string
-  onClick: (row: T) => void
+  /** Ação de clique imperativa. Opcional quando `href` for informado. */
+  onClick?: (row: T) => void
+  /**
+   * Rota de destino da ação (renderiza como `<Link>`, habilitando nativamente
+   * clique do scroll e Ctrl/Cmd+clique para abrir em nova guia).
+   */
+  href?: (row: T) => string | null | undefined
   permission?: PermissionRequirement
   permissionMode?: PermissionMode
   /** Some da linha quando retorna true. A coluna de ações continua se outra ação da mesma linha ficar visível. */
@@ -245,6 +251,12 @@ export type DataTableProps<T extends object> = {
   getRowBgClass?: (row: T) => string | undefined
   /** Opacidade inicial do fundo colorido em % (0–100). Padrão: 10. */
   rowBgOpacity?: number
+  /**
+   * Rota do registro (ex.: `/consultas/ticket/:id`). Usar apenas quando o registro em si
+   * possui página própria: clicar com o botão do scroll na linha abre em nova guia e
+   * o menu de contexto da linha ganha "Abrir em nova guia" e "Copiar link".
+   */
+  getRowHref?: (row: T) => string | null | undefined
   /** Obrigatória. Define o texto de atualização no rodapé. */
   origem: OrigemDado
 }
