@@ -65,6 +65,7 @@ import {
   ExternalLink,
   Filter,
   Inbox,
+  Palette,
   Link2,
   MoreHorizontal,
   RefreshCw,
@@ -159,6 +160,8 @@ export function DataTable<T extends object>({
   dependencies: rawDependencies,
   novo: rawNovo,
   info,
+  getRowBgClass,
+  rowBgOpacity: initialRowBgOpacity = 5,
   origem,
 }: DataTableProps<T>) {
   const permissionsCtx = useOptionalPermissions()
@@ -207,6 +210,10 @@ export function DataTable<T extends object>({
   const debouncedGlobalFilter = useDebouncedValue(globalFilter)
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(saved.columnFilters)
   const [pageSizeMode, setPageSizeMode] = useState<PageSizeMode>(saved.pageSizeMode)
+  const [rowBgEnabled, setRowBgEnabled] = useState<boolean>(saved.rowBgEnabled ?? true)
+  const [rowBgOpacity, setRowBgOpacity] = useState<number>(
+    saved.rowBgOpacity ?? initialRowBgOpacity,
+  )
   const [pageIndex, setPageIndex] = useState(0)
   const [pageSize, setPageSize] = useState<number>(pageSizeMode === 'dynamic' ? 10 : pageSizeMode)
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
@@ -228,8 +235,20 @@ export function DataTable<T extends object>({
       globalFilter,
       columnFilters,
       pageSizeMode,
+      ...(getRowBgClass ? { rowBgEnabled, rowBgOpacity } : {}),
     })
-  }, [store, tableId, sorting, columnVisibility, globalFilter, columnFilters, pageSizeMode])
+  }, [
+    store,
+    tableId,
+    sorting,
+    columnVisibility,
+    globalFilter,
+    columnFilters,
+    pageSizeMode,
+    getRowBgClass,
+    rowBgEnabled,
+    rowBgOpacity,
+  ])
 
   useEffect(() => {
     setPageIndex(0)
@@ -536,6 +555,44 @@ export function DataTable<T extends object>({
               ))}
           </DropdownMenuContent>
         </DropdownMenu>
+        {getRowBgClass ? (
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Palette className={dataTableIconClassName} aria-hidden />
+                Cores
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-60 space-y-3" align="start">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-label text-foreground">Cor de fundo</span>
+                <Switch
+                  size="sm"
+                  checked={rowBgEnabled}
+                  onCheckedChange={setRowBgEnabled}
+                  aria-label="Ativar cor de fundo das linhas"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-caption text-muted-foreground">
+                  <span>Opacidade</span>
+                  <span>{Math.round(rowBgOpacity)}%</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  disabled={!rowBgEnabled}
+                  value={rowBgOpacity}
+                  onChange={(event) => setRowBgOpacity(Number(event.target.value))}
+                  aria-label="Opacidade da cor de fundo das linhas"
+                  className="h-1.5 w-full cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-50"
+                />
+              </div>
+            </PopoverContent>
+          </Popover>
+        ) : null}
         {canClearFilters ? (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -740,51 +797,73 @@ export function DataTable<T extends object>({
                             ))}
                           </TableRow>
                         ))
-                      : rows.map((row) => (
-                          <TableRow
-                            key={row.id}
-                            data-table-row=""
-                            data-state={row.getIsSelected() ? 'selected' : undefined}
-                            className={cn(
-                              'transition-colors hover:bg-foreground/4',
-                              contextTarget?.rowId === row.id && 'bg-muted/60 hover:bg-muted/60',
-                            )}
-                          >
-                            {row.getVisibleCells().map((cell) => (
-                              <TableCell
-                                key={cell.id}
-                                className={cn('min-w-0 overflow-hidden', pad, gridCell)}
-                                onContextMenu={(event) => {
-                                  const config = columns.find(
-                                    (item) => item.accessorKey === cell.column.id,
-                                  )
-                                  const isDataColumn = Boolean(config && config.type !== 'action')
-                                  let cellValue = ''
-                                  if (isDataColumn && config) {
-                                    cellValue = formatBadgeCellText(
-                                      cell.getValue(),
-                                      config.type,
-                                      row.original,
-                                      config.badges,
-                                    ).trim()
-                                    if (!cellValue) {
-                                      cellValue = event.currentTarget.textContent?.trim() ?? ''
+                      : rows.map((row) => {
+                          const rowBgClass = rowBgEnabled ? getRowBgClass?.(row.original) : undefined
+                          const overlayOpacity = Math.min(100, Math.max(0, rowBgOpacity)) / 100
+                          return (
+                            <TableRow
+                              key={row.id}
+                              data-table-row=""
+                              data-state={row.getIsSelected() ? 'selected' : undefined}
+                              className={cn(
+                                'transition-colors hover:bg-foreground/4',
+                                contextTarget?.rowId === row.id && 'bg-muted/60 hover:bg-muted/60',
+                              )}
+                            >
+                              {row.getVisibleCells().map((cell) => (
+                                <TableCell
+                                  key={cell.id}
+                                  className={cn(
+                                    'min-w-0 overflow-hidden',
+                                    rowBgClass && 'relative',
+                                    pad,
+                                    gridCell,
+                                  )}
+                                  onContextMenu={(event) => {
+                                    const config = columns.find(
+                                      (item) => item.accessorKey === cell.column.id,
+                                    )
+                                    const isDataColumn = Boolean(config && config.type !== 'action')
+                                    let cellValue = ''
+                                    if (isDataColumn && config) {
+                                      cellValue = formatBadgeCellText(
+                                        cell.getValue(),
+                                        config.type,
+                                        row.original,
+                                        config.badges,
+                                      ).trim()
+                                      if (!cellValue) {
+                                        cellValue = event.currentTarget.textContent?.trim() ?? ''
+                                      }
                                     }
-                                  }
-                                  setContextTarget({
-                                    rowId: row.id,
-                                    row,
-                                    cellValue,
-                                    columnTitle: isDataColumn ? config?.title : undefined,
-                                    targetHref: resolveContextNavHref(event.target),
-                                  })
-                                }}
-                              >
-                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                              </TableCell>
-                            ))}
-                          </TableRow>
-                        ))}
+                                    setContextTarget({
+                                      rowId: row.id,
+                                      row,
+                                      cellValue,
+                                      columnTitle: isDataColumn ? config?.title : undefined,
+                                      targetHref: resolveContextNavHref(event.target),
+                                    })
+                                  }}
+                                >
+                                  {rowBgClass ? (
+                                    <span
+                                      aria-hidden
+                                      className={cn('pointer-events-none absolute inset-0', rowBgClass)}
+                                      style={{ opacity: overlayOpacity }}
+                                    />
+                                  ) : null}
+                                  {rowBgClass ? (
+                                    <div className="relative z-10">
+                                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                    </div>
+                                  ) : (
+                                    flexRender(cell.column.columnDef.cell, cell.getContext())
+                                  )}
+                                </TableCell>
+                              ))}
+                            </TableRow>
+                          )
+                        })}
                   </TableBody>
                 ) : null}
               </Table>

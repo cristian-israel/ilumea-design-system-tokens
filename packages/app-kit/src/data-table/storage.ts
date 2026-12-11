@@ -8,6 +8,8 @@ export type PersistedTableState = {
   globalFilter: string
   columnFilters: ColumnFiltersState
   pageSizeMode: PageSizeMode
+  rowBgEnabled?: boolean
+  rowBgOpacity?: number
 }
 
 export const defaultTableState: PersistedTableState = {
