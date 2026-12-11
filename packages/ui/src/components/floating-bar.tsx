@@ -41,7 +41,7 @@ export function FloatingBar({
         'flex w-full',
         alignClasses[align],
         overlay
-          ? 'pointer-events-none absolute inset-x-0 bottom-6 z-30 px-4'
+          ? 'pointer-events-none absolute inset-x-0 bottom-2 z-30 px-4'
           : sticky && 'pointer-events-none sticky bottom-4 z-30 mt-auto px-2 pt-4',
       )}
     >
