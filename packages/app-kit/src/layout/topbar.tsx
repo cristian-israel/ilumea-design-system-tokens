@@ -16,7 +16,7 @@ import {
   SelectValue,
   useUIStore,
 } from '@cristian-israel/ilumea_ui'
-import { Bell, Check, CheckCheck, Inbox, PanelLeft } from 'lucide-react'
+import { Bell, CheckCheck, Inbox, PanelLeft } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
@@ -142,6 +142,7 @@ function NotificationRow({
         type="button"
         className="flex min-w-0 flex-1 gap-2.5 px-3 py-2.5 text-left focus-visible:bg-muted/70 focus-visible:outline-none"
         onClick={() => {
+          if (unread) onMarkRead?.(item.id)
           item.onSelect?.()
           onSelect?.()
         }}
@@ -177,21 +178,6 @@ function NotificationRow({
           ) : null}
         </span>
       </button>
-      {unread && onMarkRead ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          className="mt-1.5 mr-1.5 shrink-0 text-muted-foreground hover:text-foreground"
-          aria-label="Marcar como lida"
-          onClick={(event) => {
-            event.stopPropagation()
-            onMarkRead(item.id)
-          }}
-        >
-          <Check className="size-3.5" aria-hidden />
-        </Button>
-      ) : null}
     </div>
   )
 }
