@@ -29,7 +29,7 @@ export function TabsTrigger({
         'inline-flex h-full items-center justify-center rounded-md px-3 text-caption font-medium text-muted-foreground outline-none transition-colors',
         'hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
         'disabled:pointer-events-none disabled:opacity-50',
-        'data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm',
+        'data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border dark:data-[state=active]:bg-background',
         className,
       )}
       {...props}

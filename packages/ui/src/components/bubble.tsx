@@ -23,6 +23,8 @@ export const bubbleVariants = cva(
       variant: {
         default:
           '*:data-[slot=bubble-content]:bg-primary *:data-[slot=bubble-content]:text-primary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/90',
+        soft:
+          '*:data-[slot=bubble-content]:border-primary/25 dark:*:data-[slot=bubble-content]:border-primary/20 *:data-[slot=bubble-content]:bg-primary/28 dark:*:data-[slot=bubble-content]:bg-primary/25 *:data-[slot=bubble-content]:text-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/35 dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/30',
         secondary:
           '*:data-[slot=bubble-content]:bg-secondary *:data-[slot=bubble-content]:text-secondary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-secondary/80',
         muted:
@@ -45,6 +47,7 @@ export const bubbleVariants = cva(
 
 const bubbleTailColorMap = {
   default: 'text-primary',
+  soft: 'text-primary/28 dark:text-primary/25',
   secondary: 'text-secondary',
   muted: 'text-muted',
   inset: 'text-surface-inset',
@@ -87,7 +90,7 @@ export function Bubble({
           className={cn(
             'pointer-events-none absolute top-0 h-2.5 w-2 fill-current',
             tailColor,
-            align === 'end' ? '-right-1.5' : '-left-1.5 -scale-x-100',
+            align === 'end' ? '-right-2' : '-left-2 -scale-x-100',
           )}
         >
           <path d="M0 0h8L0 10V0z" />

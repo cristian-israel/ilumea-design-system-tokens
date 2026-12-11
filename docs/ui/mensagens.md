@@ -7,8 +7,8 @@ Família de primitivos de composição para interfaces de conversa, construída 
 ### 1. Bolhas (`bubble.tsx`)
 
 - `BubbleGroup`: agrupa bolhas relacionadas em coluna (`gap-2`).
-- `Bubble`: casca da bolha com `align?: 'start' | 'end'`, `tail?: boolean` (exibe a cauda direcional superior externa no estilo mensageria na primeira bolha de cada bloco de tempo) e `variant?: 'default' | 'secondary' | 'muted' | 'inset' | 'outline' | 'ghost' | 'destructive'`.
-  - Uso típico: `align="end"` + `variant="default"` para mensagens próprias; `align="start"` + `variant="muted"` para mensagens de terceiros.
+- `Bubble`: casca da bolha com `align?: 'start' | 'end'`, `tail?: boolean` (exibe a cauda direcional superior externa no estilo mensageria na primeira bolha de cada bloco de tempo) e `variant?: 'default' | 'soft' | 'secondary' | 'muted' | 'inset' | 'outline' | 'ghost' | 'destructive'`.
+  - Uso típico: `align="end"` + `variant="soft"` para mensagens próprias (contraste suave em light e dark); `align="start"` + `variant="muted"` para mensagens de terceiros.
 - `BubbleContent`: conteúdo interno (`rounded-xl`, `px-3 py-2`, `text-body`, `leading-relaxed`). Aceita `asChild` (via `radix-ui` `Slot.Root`).
 - `BubbleTimestamp`: horário interno alinhado à direita na base da bolha (`text-caption tabular-nums opacity-70`). Com `inline`, posiciona o horário colado à direita na linha final do texto.
 - `BubbleReactions`: pílula opcional ancorada na borda da bolha (`side?: 'top' | 'bottom'`, `align?: 'start' | 'end'`).
