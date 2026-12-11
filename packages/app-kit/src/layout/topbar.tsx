@@ -16,7 +16,7 @@ import {
   SelectValue,
   useUIStore,
 } from '@cristian-israel/ilumea_ui'
-import { Bell, Inbox, PanelLeft } from 'lucide-react'
+import { Bell, Check, CheckCheck, Inbox, PanelLeft } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
@@ -123,56 +123,76 @@ const INBOX_SHEET_ID = 'shell-inbox'
 function NotificationRow({
   item,
   onSelect,
+  onMarkRead,
 }: {
   item: ShellNotification
   onSelect?: () => void
+  onMarkRead?: (id: string) => void
 }) {
   const unread = !item.read
 
   return (
-    <button
-      type="button"
+    <div
       className={cn(
-        'flex w-full gap-2.5 px-3 py-2.5 text-left transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
-        'border-b border-border last:border-0 hover:bg-muted/70',
-        'focus-visible:bg-muted/70 focus-visible:outline-none',
+        'flex w-full items-start border-b border-border last:border-0 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+        'hover:bg-muted/70',
       )}
-      onClick={() => {
-        item.onSelect?.()
-        onSelect?.()
-      }}
     >
-      <span className="mt-1.5 flex w-2 shrink-0 justify-center" aria-hidden>
-        {unread ? <span className="size-1.5 rounded-full bg-brand" /> : null}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-baseline justify-between gap-2">
-          <span
-            className={cn(
-              'truncate text-label text-foreground',
-              unread ? 'font-semibold' : 'font-medium',
-            )}
-          >
-            {item.title}
-          </span>
-          {item.at ? (
+      <button
+        type="button"
+        className="flex min-w-0 flex-1 gap-2.5 px-3 py-2.5 text-left focus-visible:bg-muted/70 focus-visible:outline-none"
+        onClick={() => {
+          item.onSelect?.()
+          onSelect?.()
+        }}
+      >
+        <span className="mt-1.5 flex w-2 shrink-0 justify-center" aria-hidden>
+          {unread ? <span className="size-1.5 rounded-full bg-brand" /> : null}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline justify-between gap-2">
             <span
               className={cn(
-                'shrink-0 text-caption',
-                unread ? 'font-medium text-foreground' : 'text-muted-foreground',
+                'truncate text-label text-foreground',
+                unread ? 'font-semibold' : 'font-medium',
               )}
             >
-              {item.at}
+              {item.title}
+            </span>
+            {item.at ? (
+              <span
+                className={cn(
+                  'shrink-0 text-caption',
+                  unread ? 'font-medium text-foreground' : 'text-muted-foreground',
+                )}
+              >
+                {item.at}
+              </span>
+            ) : null}
+          </span>
+          {item.description ? (
+            <span className="mt-0.5 line-clamp-2 block text-caption text-muted-foreground">
+              {item.description}
             </span>
           ) : null}
         </span>
-        {item.description ? (
-          <span className="mt-0.5 line-clamp-2 block text-caption text-muted-foreground">
-            {item.description}
-          </span>
-        ) : null}
-      </span>
-    </button>
+      </button>
+      {unread && onMarkRead ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="mt-1.5 mr-1.5 shrink-0 text-muted-foreground hover:text-foreground"
+          aria-label="Marcar como lida"
+          onClick={(event) => {
+            event.stopPropagation()
+            onMarkRead(item.id)
+          }}
+        >
+          <Check className="size-3.5" aria-hidden />
+        </Button>
+      ) : null}
+    </div>
   )
 }
 
@@ -217,7 +237,12 @@ function NotificationsPanel({
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto">
           {visible.map((item) => (
-            <NotificationRow key={item.id} item={item} onSelect={onItemSelect} />
+            <NotificationRow
+              key={item.id}
+              item={item}
+              onSelect={onItemSelect}
+              onMarkRead={list.onMarkRead}
+            />
           ))}
         </div>
       )}
@@ -226,16 +251,31 @@ function NotificationsPanel({
 }
 
 function NotificationsPopover({ list }: { list: ShellTopbarList }) {
+  const unreadCount = list.count ?? 0
   return (
     <Popover>
       <PopoverTrigger asChild>
         <Button type="button" variant="ghost" size="icon" aria-label="Notificações" className="relative">
           <Bell className="size-4" />
-          <CountBadge count={list.count ?? 0} variant="destructive" />
+          <CountBadge count={unreadCount} variant="destructive" />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
-        <div className="border-b border-border px-3 py-2 text-label font-medium">Notificações</div>
+        <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
+          <span className="text-label font-medium">Notificações</span>
+          {list.onMarkAllRead && unreadCount > 0 ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-6 px-2 text-caption text-muted-foreground hover:text-foreground"
+              onClick={() => list.onMarkAllRead?.()}
+            >
+              <CheckCheck className="size-3.5" aria-hidden />
+              Marcar todas
+            </Button>
+          ) : null}
+        </div>
         <NotificationsPanel list={list} />
       </PopoverContent>
     </Popover>

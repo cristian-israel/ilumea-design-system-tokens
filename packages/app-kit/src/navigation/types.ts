@@ -64,6 +64,8 @@ export type ShellTopbarList = {
   count?: number
   items?: ShellNotification[]
   emptyLabel?: string
+  onMarkRead?: (id: string) => void
+  onMarkAllRead?: () => void
 }
 
 export type LogoutPlacement = 'menu' | 'footer'
