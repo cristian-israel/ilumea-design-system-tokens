@@ -19,6 +19,8 @@ A tabela **não busca dado**. Recebe `data`, mostra chrome (toolbar, filtros, pa
 | `reload` / `novo` / `dependencies` / `extras` / `download` / `info` | Toolbar. Da esquerda para a direita: Baixar, extras, Novo, Dependências, Recarregar, informações. Seção vazia não aparece. Em consultas com Filtrar obrigatório: `reload.requireFilter` + `filterApplied` + `onRequireFilter` mantêm **Recarregar** clicável (tooltip `"Aplique um filtro para recarregar"`) e navegam para `/filtrar` quando `!filterApplied` (sem `onRequireFilter`, cai no bloqueio legado). Omitir `requireFilter` em CRUD e em consultas que aceitam filtro vazio. Para sobreviver ao F5 sem autoload no mount, hidrate o filtro do rascunho persistido com `hydratePersistedFilter` / `readPersistedDraft`. `extras[].badge` = `CountBadge` no canto (primary); `0`/vazio some. Sino/caixa usam o mesmo componente com `variant="destructive"`. |
 | `download.customItems` | Itens extras no dropdown Baixar (host `onClick`; não misturar com json/csv/excel) |
 | `enableSelection` / `idKey` | Seleção de linhas (`Checkbox` na coluna `_selecao`) |
+| `getRowBgClass` / `rowBgOpacity` | Pinta o fundo da linha sem afetar a opacidade do texto. Habilita o botão **Cores** na toolbar (liga/desliga + slider de opacidade; padrão `10%`), persistido em `rowBgEnabled` e `rowBgOpacity` por `tableId`. |
+| `getRowHref` | Rota do registro (ex.: `/consultas/ticket/:id`). Usar apenas quando o próprio registro tem página de detalhe: clique com o botão do scroll (meio) na linha abre em nova guia (bloqueando autoscroll) e alimenta **Abrir em nova guia** / **Copiar link** no menu de contexto. |
 
 ## Coluna
 
@@ -47,6 +49,8 @@ Para status, categorias ou etiquetas sem escrever `onRenderCell`, passe `badges`
 ```
 
 `RowAction.hidden(row)` omite aquela ação na linha, no menu da coluna e no botão direito. A coluna continua se outra ação da mesma linha ficar visível. `permission` continua valendo para todas as linhas; `hidden` é o recorte por dado (por exemplo, encerrar vigência só enquanto o comunicado está vigente).
+
+`RowAction.href(row)` renderiza o item como `<Link to={href}>` tanto no dropdown `_acoes` quanto no menu de contexto — clique normal navega na aba atual, enquanto clique com o botão do scroll ou `Ctrl/Cmd+clique` abre em nova guia nativamente (ideal para ações de referência como *Abrir cliente* / *Abrir OS* em relatórios que não possuem página própria de registro).
 
 Tipos de coluna: `string`, `number`, `select`, `multiSelect`, `currency`, `date`, `dateTime`, `dateTimeSecond`, `boolean`, `arrayString`, `arrayNumber`, `record` (objetos chave/valor colapsáveis), `action`.
 
