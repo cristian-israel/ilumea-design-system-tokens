@@ -8,6 +8,7 @@ O `@cristian-israel/ilumea_app_kit` substitui o menu padrão do navegador por me
 
 Envolve o shell inteiro (`AppContextMenu`):
 
+- **Aba anterior / Próxima aba** (quando o clique ocorre dentro de um bloco `<Tabs>`): exibe o nome da aba destino e a dica de atalho `Ctrl+←` / `Ctrl+→`, omitindo automaticamente a anterior na primeira aba e a próxima na última. O atalho `Ctrl+←` / `Ctrl+→` também funciona diretamente pelo teclado no `<Tabs>` focado, sob o mouse (`hover`) ou último interagido (ignorando campos editáveis como `input` e `textarea`).
 - **Voltar / Avançar**: navega pelo histórico interno/do navegador e fica desabilitado quando não há página anterior ou próxima.
 - **Abrir em nova guia**: aparece quando o clique é sobre um alvo de rota — `<a href>` (ex.: `Link` do React Router) ou elemento com `data-ilumea-href="/rota"`. Abre a URL absoluta em `_blank`.
 - **Copiar seleção**: aparece quando existe texto selecionado na página.

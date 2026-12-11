@@ -2,6 +2,8 @@ import { iconClassName, toast } from '@cristian-israel/ilumea_ui'
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   ChevronsDownUp,
   Copy,
   ExternalLink,
@@ -17,6 +19,13 @@ import {
   resolveContextNavHref,
   toAbsoluteAppUrl,
 } from '../lib/context-nav-href'
+import {
+  findClosestTabsRoot,
+  findSingleVisibleTabsRoot,
+  isEditableTarget,
+  resolveTabsNavigation,
+  type TabsNavigation,
+} from '../lib/context-tabs'
 import { useFinePointer } from '../lib/use-fine-pointer'
 
 function useNavigationHistory(currentPath: string, onNavigate: (href: string) => void) {
@@ -102,6 +111,7 @@ type MenuState = {
   y: number
   selectedText: string
   targetHref: string | null
+  tabsNav: TabsNavigation | null
 }
 
 function MenuButton({
@@ -160,6 +170,59 @@ export function AppContextMenu({
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [position, setPosition] = useState<{ left: number; top: number }>({ left: 0, top: 0 })
   const menuRef = useRef<HTMLDivElement | null>(null)
+  const hoveredTabsRef = useRef<HTMLElement | null>(null)
+  const lastTabsRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+
+    const onPointerMove = (event: PointerEvent) => {
+      hoveredTabsRef.current = findClosestTabsRoot(event.target)
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      const root = findClosestTabsRoot(event.target)
+      if (root) lastTabsRef.current = root
+    }
+    const onFocusIn = (event: FocusEvent) => {
+      const root = findClosestTabsRoot(event.target)
+      if (root) lastTabsRef.current = root
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+      if (isEditableTarget(event.target)) return
+
+      const candidates = [
+        findClosestTabsRoot(document.activeElement),
+        hoveredTabsRef.current,
+        lastTabsRef.current,
+        findSingleVisibleTabsRoot(),
+      ]
+      const tabsRoot = candidates.find((el): el is HTMLElement => Boolean(el && el.isConnected))
+      if (!tabsRoot) return
+
+      const nav = resolveTabsNavigation(tabsRoot)
+      if (!nav) return
+
+      const target = event.key === 'ArrowLeft' ? nav.prev : nav.next
+      if (!target) return
+
+      event.preventDefault()
+      lastTabsRef.current = tabsRoot
+      target.activate()
+    }
+
+    document.addEventListener('pointermove', onPointerMove, { passive: true })
+    document.addEventListener('pointerdown', onPointerDown, true)
+    document.addEventListener('focusin', onFocusIn, true)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointermove', onPointerMove)
+      document.removeEventListener('pointerdown', onPointerDown, true)
+      document.removeEventListener('focusin', onFocusIn, true)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [])
 
   useEffect(() => {
     if (!finePointer || typeof document === 'undefined') return
@@ -169,11 +232,14 @@ export function AppContextMenu({
       event.preventDefault()
       const text =
         typeof window !== 'undefined' ? window.getSelection()?.toString().trim() ?? '' : ''
+      const tabsRoot = findClosestTabsRoot(event.target)
+      if (tabsRoot) lastTabsRef.current = tabsRoot
       setMenu({
         x: event.clientX,
         y: event.clientY,
         selectedText: text,
         targetHref: resolveContextNavHref(event.target),
+        tabsNav: resolveTabsNavigation(tabsRoot),
       })
     }
 
@@ -233,8 +299,31 @@ export function AppContextMenu({
               role="menu"
               style={{ left: position.left, top: position.top }}
               onContextMenu={(event) => event.preventDefault()}
-              className="fixed z-[100] pointer-events-auto w-52 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
+              className="fixed z-[100] pointer-events-auto w-60 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
             >
+              {menu.tabsNav && (menu.tabsNav.prev || menu.tabsNav.next) ? (
+                <>
+                  {menu.tabsNav.prev ? (
+                    <MenuButton onSelect={() => runAndClose(menu.tabsNav!.prev!.activate)}>
+                      <ChevronLeft className={menuIconClassName} aria-hidden />
+                      <span className="min-w-0 flex-1 truncate">{menu.tabsNav.prev.label}</span>
+                      <span className="ml-auto shrink-0 text-caption tabular-nums text-muted-foreground">
+                        Ctrl+←
+                      </span>
+                    </MenuButton>
+                  ) : null}
+                  {menu.tabsNav.next ? (
+                    <MenuButton onSelect={() => runAndClose(menu.tabsNav!.next!.activate)}>
+                      <ChevronRight className={menuIconClassName} aria-hidden />
+                      <span className="min-w-0 flex-1 truncate">{menu.tabsNav.next.label}</span>
+                      <span className="ml-auto shrink-0 text-caption tabular-nums text-muted-foreground">
+                        Ctrl+→
+                      </span>
+                    </MenuButton>
+                  ) : null}
+                  <MenuSeparator />
+                </>
+              ) : null}
               <MenuButton disabled={!canGoBack} onSelect={() => runAndClose(goBack)}>
                 <ArrowLeft className={menuIconClassName} aria-hidden />
                 Voltar
