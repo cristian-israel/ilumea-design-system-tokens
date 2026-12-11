@@ -277,6 +277,7 @@ export {
   THEME_TRANSITION_EASING,
   runThemeTransition,
 } from './preferences/theme-transition'
+export { cn } from './lib/cn'
 export type {
   ThemeTransitionEventLike,
   ThemeTransitionOrigin,
