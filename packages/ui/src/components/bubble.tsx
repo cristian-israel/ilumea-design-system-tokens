@@ -43,25 +43,58 @@ export const bubbleVariants = cva(
   },
 )
 
+const bubbleTailColorMap = {
+  default: 'text-primary',
+  secondary: 'text-secondary',
+  muted: 'text-muted',
+  inset: 'text-surface-inset',
+  outline: 'text-card',
+  ghost: 'text-transparent',
+  destructive: 'text-destructive-subtle',
+} as const
+
 export type BubbleProps = ComponentProps<'div'> &
   VariantProps<typeof bubbleVariants> & {
     align?: 'start' | 'end'
+    /** Exibe a cauda direcional no canto superior externo da primeira bolha de um bloco. */
+    tail?: boolean
   }
 
 export function Bubble({
   variant = 'default',
   align = 'start',
+  tail = false,
   className,
+  children,
   ...props
 }: BubbleProps) {
+  const showTail = tail && variant !== 'ghost'
+  const tailColor = bubbleTailColorMap[variant ?? 'default']
+
   return (
     <div
       data-slot="bubble"
       data-variant={variant}
       data-align={align}
+      data-tail={showTail ? 'true' : undefined}
       className={cn(bubbleVariants({ variant }), className)}
       {...props}
-    />
+    >
+      {showTail ? (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 8 10"
+          className={cn(
+            'pointer-events-none absolute top-0 h-2.5 w-2 fill-current',
+            tailColor,
+            align === 'end' ? '-right-1.5' : '-left-1.5 -scale-x-100',
+          )}
+        >
+          <path d="M0 0h8L0 10V0z" />
+        </svg>
+      ) : null}
+      {children}
+    </div>
   )
 }
 
@@ -80,7 +113,7 @@ export function BubbleContent({
     <Comp
       data-slot="bubble-content"
       className={cn(
-        'w-fit max-w-full min-w-0 overflow-hidden rounded-xl border border-transparent px-3 py-2 text-body leading-relaxed wrap-break-word group-data-[align=end]/bubble:self-end [button]:text-left [button,a]:transition-colors [button,a]:outline-none [button,a]:focus-visible:border-ring [button,a]:focus-visible:ring-2 [button,a]:focus-visible:ring-ring/50',
+        'w-fit max-w-full min-w-0 overflow-hidden rounded-xl border border-transparent px-3 py-2 text-body leading-relaxed wrap-break-word group-data-[align=end]/bubble:self-end group-data-[tail=true]/bubble:group-data-[align=end]/bubble:rounded-tr-none group-data-[tail=true]/bubble:group-data-[align=start]/bubble:rounded-tl-none [button]:text-left [button,a]:transition-colors [button,a]:outline-none [button,a]:focus-visible:border-ring [button,a]:focus-visible:ring-2 [button,a]:focus-visible:ring-ring/50',
         className,
       )}
       {...props}
@@ -107,6 +140,31 @@ const bubbleReactionsVariants = cva(
     },
   },
 )
+
+export type BubbleTimestampProps = ComponentProps<'span'> & {
+  /** Mantém o horário colado à direita na mesma linha final do conteúdo (estilo mensageria). */
+  inline?: boolean
+}
+
+export function BubbleTimestamp({
+  inline = false,
+  className,
+  ...props
+}: BubbleTimestampProps) {
+  return (
+    <span
+      data-slot="bubble-timestamp"
+      className={cn(
+        'text-caption tabular-nums opacity-70',
+        inline
+          ? 'float-right ml-2 mt-1 leading-none'
+          : 'flex justify-end pt-0.5',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
 
 export type BubbleReactionsProps = ComponentProps<'div'> & {
   align?: 'start' | 'end'

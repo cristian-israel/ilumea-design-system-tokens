@@ -7,9 +7,10 @@ Família de primitivos de composição para interfaces de conversa, construída 
 ### 1. Bolhas (`bubble.tsx`)
 
 - `BubbleGroup`: agrupa bolhas relacionadas em coluna (`gap-2`).
-- `Bubble`: casca da bolha com `align?: 'start' | 'end'` e `variant?: 'default' | 'secondary' | 'muted' | 'inset' | 'outline' | 'ghost' | 'destructive'`.
+- `Bubble`: casca da bolha com `align?: 'start' | 'end'`, `tail?: boolean` (exibe a cauda direcional superior externa no estilo mensageria na primeira bolha de cada bloco de tempo) e `variant?: 'default' | 'secondary' | 'muted' | 'inset' | 'outline' | 'ghost' | 'destructive'`.
   - Uso típico: `align="end"` + `variant="default"` para mensagens próprias; `align="start"` + `variant="muted"` para mensagens de terceiros.
 - `BubbleContent`: conteúdo interno (`rounded-xl`, `px-3 py-2`, `text-body`, `leading-relaxed`). Aceita `asChild` (via `radix-ui` `Slot.Root`).
+- `BubbleTimestamp`: horário interno alinhado à direita na base da bolha (`text-caption tabular-nums opacity-70`). Com `inline`, posiciona o horário colado à direita na linha final do texto.
 - `BubbleReactions`: pílula opcional ancorada na borda da bolha (`side?: 'top' | 'bottom'`, `align?: 'start' | 'end'`).
 
 ### 2. Mensagens (`message.tsx`)
@@ -19,8 +20,10 @@ Família de primitivos de composição para interfaces de conversa, construída 
 - `MessageAvatar`: slot fixo (`size-6`) alinhado à base do grupo (`self-end`), compensando `MessageFooter` quando presente. Normalmente renderiza `<Avatar size="sm">` apenas na última mensagem do grupo.
 - `MessageContent`: coluna de cabeçalho, bolha e rodapé.
 - `MessageHeader`: metadado superior (`text-caption text-muted-foreground`), exibido na primeira mensagem de grupos de outros participantes.
-- `MessageFooter`: metadado inferior (ex.: horário em `text-caption text-muted-foreground`), exibido na última mensagem do grupo.
+- `MessageFooter`: metadado inferior opcional externo à bolha (para metadados fora da bolha quando não usar `BubbleTimestamp`).
 - `MessageSystem`: linha centralizada com divisores sutis (`bg-border/60`) para eventos de sistema no feed (ex.: entrada/saída de participante).
+- `MessageDateSeparator`: separador de dias com linhas divisórias e pílula central (`bg-muted/60`, `border-border/70`). Aceita `date?: Date | string` (formata automaticamente em `Hoje`, `Ontem` ou `dd de mmm. de yyyy`) ou `children`.
+- Helpers de data/agrupamento exportados: `isSameMessageDay(a, b)`, `isSameMessageMinute(a, b)`, `shouldStartBubbleCluster(prev, curr, maxGapMinutes = 1)`, `formatMessageDayLabel(date)` e `formatMessageTime(date)`. Use `shouldStartBubbleCluster` para definir `tail` na `Bubble` (primeira mensagem de cada minuto/bloco recebe cauda; consecutivas no mesmo minuto não).
 
 ### 3. Scroller de mensagens (`message-scroller.tsx`)
 

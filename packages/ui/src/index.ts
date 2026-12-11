@@ -6,6 +6,7 @@ export {
   BubbleContent,
   BubbleGroup,
   BubbleReactions,
+  BubbleTimestamp,
   bubbleVariants,
 } from './components/bubble'
 export type {
@@ -13,19 +14,27 @@ export type {
   BubbleGroupProps,
   BubbleProps,
   BubbleReactionsProps,
+  BubbleTimestampProps,
 } from './components/bubble'
 export {
+  formatMessageDayLabel,
+  formatMessageTime,
+  isSameMessageDay,
+  isSameMessageMinute,
   Message,
   MessageAvatar,
   MessageContent,
+  MessageDateSeparator,
   MessageFooter,
   MessageGroup,
   MessageHeader,
   MessageSystem,
+  shouldStartBubbleCluster,
 } from './components/message'
 export type {
   MessageAvatarProps,
   MessageContentProps,
+  MessageDateSeparatorProps,
   MessageFooterProps,
   MessageGroupProps,
   MessageHeaderProps,
