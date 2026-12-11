@@ -16,12 +16,14 @@ export type FloatingBarProps = Omit<HTMLAttributes<HTMLDivElement>, 'role'> & {
   'aria-label': string
   /** Mantém a barra ancorada no rodapé do container rolável sem cobrir o fim da página. */
   sticky?: boolean
+  /** Sobrepõe a barra no rodapé da mesa de operação (`relative` pai) sem ocupar espaço de layout. */
+  overlay?: boolean
   /** Alinhamento horizontal dentro da área de conteúdo. */
   align?: keyof typeof alignClasses
 }
 
 /**
- * Container flutuante genérico posicionado relativo à área de conteúdo (`sticky`),
+ * Container flutuante genérico posicionado relativo à área de conteúdo (`sticky` ou `overlay`),
  * sem depender do shell/sidebar. Aceita abas, status, segmented controls e botões.
  */
 export function FloatingBar({
@@ -29,6 +31,7 @@ export function FloatingBar({
   className,
   'aria-label': ariaLabel,
   sticky = true,
+  overlay = false,
   align = 'center',
   ...props
 }: FloatingBarProps) {
@@ -37,7 +40,9 @@ export function FloatingBar({
       className={cn(
         'flex w-full',
         alignClasses[align],
-        sticky && 'pointer-events-none sticky bottom-4 z-30 mt-auto px-2 pt-4',
+        overlay
+          ? 'pointer-events-none absolute inset-x-0 bottom-6 z-30 px-4'
+          : sticky && 'pointer-events-none sticky bottom-4 z-30 mt-auto px-2 pt-4',
       )}
     >
       <div
@@ -106,7 +111,7 @@ export function FloatingSegmentedControl<T extends string = string>({
             size="sm"
             disabled={option.disabled}
             className={cn(
-              'h-control-xs shrink-0 whitespace-nowrap gap-1.5 rounded-sm px-2.5 text-caption font-medium text-muted-foreground first:rounded-sm last:rounded-sm',
+              'h-control-xs w-auto flex-none shrink-0 whitespace-nowrap gap-1.5 rounded-sm px-2.5 text-caption font-medium text-muted-foreground first:rounded-sm last:rounded-sm',
               'hover:bg-transparent hover:text-foreground',
               'focus-visible:ring-2 focus-visible:ring-ring',
               'data-[state=on]:bg-muted data-[state=on]:text-foreground',

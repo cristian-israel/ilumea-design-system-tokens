@@ -20,7 +20,7 @@ export function PageContainer({ children, className, size = 'full' }: PageContai
   return (
     <div
       className={cn(
-        'mx-auto flex h-full min-h-0 w-full flex-col overflow-auto px-4 py-4',
+        'relative mx-auto flex h-full min-h-0 w-full flex-col overflow-auto px-4 py-4',
         widths[size],
         className,
       )}
