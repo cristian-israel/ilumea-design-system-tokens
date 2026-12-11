@@ -1,7 +1,15 @@
 import { Button, Dialog, DialogContent, DialogTitle } from '@cristian-israel/ilumea_ui'
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { useEffect } from 'react'
+import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 
+import {
+  clampImageScale,
+  DEFAULT_IMAGE_TRANSFORM,
+  IMAGE_ZOOM_STEP,
+  ImageViewerControls,
+  ImageViewerStage,
+  type ImageTransform,
+} from './image-viewer-stage'
 import { useFileViewerStore } from './store'
 
 function itemKey(id: string, url: string | undefined, name: string) {
@@ -18,6 +26,56 @@ export function FileViewerManager() {
   const prev = useFileViewerStore((state) => state.prev)
   const fetchFile = useFileViewerStore((state) => state.fetchFile)
 
+  const [transform, setTransform] = useState<ImageTransform>(DEFAULT_IMAGE_TRANSFORM)
+
+  const current = isOpen && files.length > 0 ? files[currentIndex] : undefined
+  const key = current ? itemKey(current.id, current.url, current.name) : ''
+  const kind = current?.kind ?? 'outro'
+  const isImage = kind === 'imagem'
+
+  const resetTransform = useCallback(() => {
+    setTransform(DEFAULT_IMAGE_TRANSFORM)
+  }, [])
+
+  const zoomBy = useCallback((delta: number) => {
+    setTransform((prevState) => {
+      const nextScale = clampImageScale(prevState.scale + delta)
+      return {
+        ...prevState,
+        scale: nextScale,
+        offset: nextScale <= 1 ? { x: 0, y: 0 } : prevState.offset,
+      }
+    })
+  }, [])
+
+  const toggleDoubleClickZoom = useCallback(() => {
+    setTransform((prevState) =>
+      prevState.scale > 1
+        ? { ...prevState, scale: 1, offset: { x: 0, y: 0 } }
+        : { ...prevState, scale: 2 },
+    )
+  }, [])
+
+  const rotateBy = useCallback((deg: number) => {
+    setTransform((prevState) => ({ ...prevState, rotate: prevState.rotate + deg }))
+  }, [])
+
+  const toggleFlipX = useCallback(() => {
+    setTransform((prevState) => ({ ...prevState, flipX: !prevState.flipX }))
+  }, [])
+
+  const toggleFlipY = useCallback(() => {
+    setTransform((prevState) => ({ ...prevState, flipY: !prevState.flipY }))
+  }, [])
+
+  const setPanOffset = useCallback((offset: { x: number; y: number }) => {
+    setTransform((prevState) => ({ ...prevState, offset }))
+  }, [])
+
+  useEffect(() => {
+    resetTransform()
+  }, [key, currentIndex, isOpen, resetTransform])
+
   useEffect(() => {
     if (!isOpen || files.length === 0) return
     void fetchFile(currentIndex)
@@ -31,17 +89,34 @@ export function FileViewerManager() {
       if (event.key === 'ArrowLeft') prev()
       if (event.key === 'ArrowRight') next()
       if (event.key === 'Escape') close()
+      if (!isImage) return
+      if (event.key === '+' || event.key === '=') {
+        event.preventDefault()
+        zoomBy(IMAGE_ZOOM_STEP)
+      } else if (event.key === '-') {
+        event.preventDefault()
+        zoomBy(-IMAGE_ZOOM_STEP)
+      } else if (event.key === '0') {
+        event.preventDefault()
+        resetTransform()
+      } else if (event.key === 'r' || event.key === 'R') {
+        event.preventDefault()
+        rotateBy(event.shiftKey ? -90 : 90)
+      } else if (event.key === 'h' || event.key === 'H') {
+        event.preventDefault()
+        toggleFlipX()
+      } else if (event.key === 'v' || event.key === 'V') {
+        event.preventDefault()
+        toggleFlipY()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [isOpen, next, prev, close])
+  }, [isOpen, isImage, next, prev, close, zoomBy, resetTransform, rotateBy, toggleFlipX, toggleFlipY])
 
-  if (!isOpen || files.length === 0) return null
+  if (!isOpen || !current) return null
 
-  const current = files[currentIndex]
-  const key = itemKey(current.id, current.url, current.name)
   const blob = blobs[key]
-  const kind = current.kind ?? 'outro'
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && close()}>
@@ -52,15 +127,51 @@ export function FileViewerManager() {
         className="flex h-full flex-col gap-0 overflow-hidden border-white/10 bg-black/95 p-0 text-white"
       >
         <DialogTitle className="sr-only">Visualizador de arquivos</DialogTitle>
-        <div className="flex shrink-0 items-center gap-2 border-b border-white/10 px-3 py-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-white/10 px-3 py-2">
           <div className="min-w-0 flex-1">
             <p className="truncate text-label font-medium">{current.name}</p>
             <p className="text-caption text-white/60">
               {currentIndex + 1} / {files.length}
             </p>
           </div>
-          <Button type="button" variant="ghost" size="icon-sm" aria-label="Fechar" onClick={close}>
-            <X className="size-4" />
+
+          {isImage && blob?.blobUrl ? (
+            <ImageViewerControls
+              transform={transform}
+              onZoomIn={() => zoomBy(IMAGE_ZOOM_STEP)}
+              onZoomOut={() => zoomBy(-IMAGE_ZOOM_STEP)}
+              onRotateLeft={() => rotateBy(-90)}
+              onRotateRight={() => rotateBy(90)}
+              onFlipX={toggleFlipX}
+              onFlipY={toggleFlipY}
+              onReset={resetTransform}
+            />
+          ) : null}
+
+          {blob?.blobUrl ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="text-white/80 hover:bg-white/10 hover:text-white"
+              aria-label="Baixar arquivo"
+              asChild
+            >
+              <a href={blob.blobUrl} download={current.name}>
+                <Download className="size-4" aria-hidden />
+              </a>
+            </Button>
+          ) : null}
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="text-white/80 hover:bg-white/10 hover:text-white"
+            aria-label="Fechar"
+            onClick={close}
+          >
+            <X className="size-4" aria-hidden />
           </Button>
         </div>
 
@@ -70,16 +181,16 @@ export function FileViewerManager() {
               type="button"
               variant="ghost"
               size="icon"
-              className="absolute left-2 z-10 text-white"
+              className="absolute left-2 z-10 text-white hover:bg-white/10 hover:text-white"
               aria-label="Anterior"
               disabled={currentIndex === 0}
               onClick={prev}
             >
-              <ChevronLeft className="size-5" />
+              <ChevronLeft className="size-5" aria-hidden />
             </Button>
           ) : null}
 
-          <div className="flex h-full max-h-full w-full max-w-full items-center justify-center">
+          <div className="flex h-full max-h-full w-full max-w-full items-center justify-center overflow-hidden">
             {blob?.loading ? (
               <p className="text-body text-white/70">Carregando…</p>
             ) : blob?.error ? (
@@ -89,11 +200,15 @@ export function FileViewerManager() {
                   Tentar de novo
                 </Button>
               </div>
-            ) : blob?.blobUrl && kind === 'imagem' ? (
-              <img
+            ) : blob?.blobUrl && isImage ? (
+              <ImageViewerStage
+                key={key}
                 src={blob.blobUrl}
                 alt={current.name}
-                className="max-h-full max-w-full object-contain"
+                transform={transform}
+                onZoomDelta={zoomBy}
+                onToggleDoubleClickZoom={toggleDoubleClickZoom}
+                onPanChange={setPanOffset}
               />
             ) : blob?.blobUrl && kind === 'pdf' ? (
               <iframe title={current.name} src={blob.blobUrl} className="h-full min-h-[24rem] w-full rounded-md bg-white" />
@@ -115,12 +230,12 @@ export function FileViewerManager() {
               type="button"
               variant="ghost"
               size="icon"
-              className="absolute right-2 z-10 text-white"
+              className="absolute right-2 z-10 text-white hover:bg-white/10 hover:text-white"
               aria-label="Próximo"
               disabled={currentIndex >= files.length - 1}
               onClick={next}
             >
-              <ChevronRight className="size-5" />
+              <ChevronRight className="size-5" aria-hidden />
             </Button>
           ) : null}
         </div>
