@@ -44,7 +44,7 @@
   /* Nav claro: rota/subrota ativa = deep; rota pai / hover = accent claro. */
   --sidebar-primary: var(--brand-deep);
   --sidebar-primary-foreground: var(--brand-wash);
-  --sidebar-accent: color-mix(in srgb, var(--brand-deep) 12%, var(--brand-mist));
+  --sidebar-accent: color-mix(in srgb, var(--brand-deep) 8%, var(--brand-wash));
   --sidebar-accent-foreground: var(--brand-deep);
 }
 
