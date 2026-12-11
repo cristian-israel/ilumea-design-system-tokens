@@ -680,8 +680,8 @@ export function DataTable<T extends object>({
         ref={scrollRef}
         className={
           alturaCheia
-            ? 'flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain rounded-lg border border-border bg-surface-inset'
-            : 'overflow-x-auto rounded-lg border border-border bg-surface-inset'
+            ? 'flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain rounded-lg border border-border bg-surface-inset/60'
+            : 'overflow-x-auto rounded-lg border border-border bg-surface-inset/60'
         }
       >
         <ContextMenu
@@ -721,7 +721,7 @@ export function DataTable<T extends object>({
                         return (
                           <TableHead
                             key={header.id}
-                            className={cn('min-w-0 bg-card/90 backdrop-blur-sm', gridCell)}
+                            className={cn('min-w-0 bg-surface-inset/95 backdrop-blur-sm', gridCell)}
                             style={
                               stableWidth != null
                                 ? { width: stableWidth, minWidth: stableWidth }

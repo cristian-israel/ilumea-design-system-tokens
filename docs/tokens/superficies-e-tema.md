@@ -9,8 +9,8 @@ No tema claro, **não empilhar off-whites quase iguais**. A mesa é cinza legív
 | Token | Papel | Utilitário |
 | --- | --- | --- |
 | `background` | Mesa de operação (canvas do shell) | `bg-background` |
-| `card` | Modal, painel, Card | `bg-card` |
-| `surface-inset` | Recuo **dentro** de card/modal (listas, linhas compostas) | `bg-surface-inset` |
+| `card` | Modal, painel, Card e controles (`Button outline`, `Input`, `Select`, `Textarea`) | `bg-card` |
+| `surface-inset` | Recuo **dentro** de card/modal (listas, linhas compostas) e superfície suave da `DataTable` (`bg-surface-inset/60` no corpo, `bg-surface-inset/95` no header sticky) | `bg-surface-inset` |
 | `muted` / `accent` | Hover, chips de chrome, estados — mais escuros que a mesa | `bg-muted` |
 | `border` / `input` | Contornos (`gray-300` no claro, para ler sobre card claro) | `border-border` |
 
