@@ -62,6 +62,8 @@
   --card-foreground: var(--gray-900);
   /* Recuo dentro de card/modal: entre card e a mesa. */
   --surface-inset: oklch(0.95 0.006 260);
+  /* Superfície de controles: sobre a mesa usa card; dentro de card/modal desce para surface-inset. */
+  --control-surface: var(--card);
   --popover: oklch(0.985 0.003 260);
   --popover-foreground: var(--gray-900);
   /* muted/accent um passo abaixo do fundo — hover de ghost/outline legível */
@@ -129,6 +131,8 @@
   --card-foreground: var(--foreground);
   /* Recuo dentro de card/modal: entre card e a mesa. */
   --surface-inset: oklch(0.21 0.008 260);
+  /* Superfície de controles: sobre a mesa usa card; dentro de card/modal desce para background. */
+  --control-surface: var(--card);
   --popover: oklch(0.23 0.008 260);
   --popover-foreground: var(--foreground);
   --muted: oklch(0.27 0.008 260);
@@ -183,6 +187,15 @@
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
+}
+
+/* Controles dentro de Card/Dialog/Sheet/Popover/Drawer adaptam o fundo automaticamente. */
+[data-surface="card"] {
+  --control-surface: var(--surface-inset);
+}
+
+.dark [data-surface="card"] {
+  --control-surface: var(--background);
 }
 
 @keyframes ilumea-progress-indeterminate {

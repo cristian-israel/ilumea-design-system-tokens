@@ -22,6 +22,7 @@ export function AlertDialogContent({
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Overlay className={overlayBackdropClassName} />
       <AlertDialogPrimitive.Content
+        data-surface="card"
         className={cn(
           'fixed top-1/2 left-1/2 z-[51] flex max-h-[85vh] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-lg border border-border bg-card p-5 text-card-foreground shadow-lg',
           overlayModalSizeClass[size],

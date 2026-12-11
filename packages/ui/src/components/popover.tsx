@@ -18,6 +18,7 @@ export function PopoverContent({
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
+        data-surface="card"
         sideOffset={4}
         className={cn(
           'z-50 w-64 rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-md',

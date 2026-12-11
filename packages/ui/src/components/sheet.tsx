@@ -36,6 +36,7 @@ export function SheetContent({
     <SheetPrimitive.Portal>
       <SheetPrimitive.Overlay className={overlayBackdropClassName} />
       <SheetPrimitive.Content
+        data-surface="card"
         className={cn(
           'fixed z-50 flex flex-col gap-4 bg-popover p-4 text-popover-foreground shadow-lg outline-none',
           sideClass[side],

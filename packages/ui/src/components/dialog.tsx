@@ -97,6 +97,7 @@ export function DialogContent({
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlayBackdropClassName} />
       <DialogPrimitive.Content
+        data-surface="card"
         className={cn(
           'fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] flex-col gap-4 overflow-hidden rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-lg',
           !draggable && '-translate-x-1/2 -translate-y-1/2',

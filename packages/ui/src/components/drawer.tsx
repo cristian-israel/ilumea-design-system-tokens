@@ -17,6 +17,7 @@ export function DrawerContent({
     <DrawerPrimitive.Portal>
       <DrawerPrimitive.Overlay className={overlayBackdropClassName} />
       <DrawerPrimitive.Content
+        data-surface="card"
         className={cn(
           'fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col rounded-t-lg border border-border bg-popover p-4 text-popover-foreground',
           className,

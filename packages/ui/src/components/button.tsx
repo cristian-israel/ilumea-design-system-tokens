@@ -13,7 +13,7 @@ const buttonVariants = cva(
         secondary: 'border-border bg-secondary text-secondary-foreground hover:bg-muted active:bg-muted',
         ghost: 'hover:bg-muted hover:text-foreground active:bg-muted',
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/90',
-        outline: 'border-border bg-card hover:bg-muted active:bg-muted',
+        outline: 'border-border bg-control-surface hover:bg-muted active:bg-muted',
       },
       size: {
         // !size-* vence width/height=24 do Lucide (comum com asChild + Link)
