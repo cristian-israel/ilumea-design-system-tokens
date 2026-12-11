@@ -161,7 +161,7 @@ export function DataTable<T extends object>({
   novo: rawNovo,
   info,
   getRowBgClass,
-  rowBgOpacity: initialRowBgOpacity = 5,
+  rowBgOpacity: initialRowBgOpacity = 10,
   origem,
 }: DataTableProps<T>) {
   const permissionsCtx = useOptionalPermissions()

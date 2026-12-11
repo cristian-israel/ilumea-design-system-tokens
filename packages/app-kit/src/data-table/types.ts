@@ -243,7 +243,7 @@ export type DataTableProps<T extends object> = {
   info?: TableInfo
   /** Pinta o fundo da linha com a classe retornada (sem afetar a opacidade do texto). Habilita o botão Cores na toolbar. */
   getRowBgClass?: (row: T) => string | undefined
-  /** Opacidade inicial do fundo colorido em % (0–100). Padrão: 5. */
+  /** Opacidade inicial do fundo colorido em % (0–100). Padrão: 10. */
   rowBgOpacity?: number
   /** Obrigatória. Define o texto de atualização no rodapé. */
   origem: OrigemDado
