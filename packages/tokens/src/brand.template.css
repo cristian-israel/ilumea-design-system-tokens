@@ -41,17 +41,19 @@
   --brand: var(--brand-deep);
   --brand-foreground: var(--brand-wash);
 
-  /* Nav claro: rota/subrota ativa = deep; rota pai / hover = accent claro. */
-  --sidebar-primary: var(--brand-deep);
+  /* Nav claro: espelha a lógica do modo escuro adaptada para fundo claro. */
+  --sidebar-primary: color-mix(in srgb, var(--brand-deep) 72%, var(--brand-teal));
   --sidebar-primary-foreground: var(--brand-wash);
-  --sidebar-accent: color-mix(in srgb, var(--brand-deep) 8%, var(--brand-wash));
+  --sidebar-accent: color-mix(in srgb, var(--brand-mist) 80%, var(--brand-steel));
   --sidebar-accent-foreground: var(--brand-deep);
+  --sidebar-ring: color-mix(in srgb, var(--brand-deep) 55%, var(--brand-teal));
 }
 
 :root:not(.dark) {
   /* Sidebar no claro: sobe da mesa (como card) com névoa leve — não colar no --background. */
   --sidebar: color-mix(in srgb, var(--brand-mist) 28%, white);
-  --sidebar-border: color-mix(in srgb, var(--brand-deep) 12%, var(--brand-mist));
+  --sidebar-foreground: color-mix(in srgb, var(--brand-deep) 82%, var(--brand-slate));
+  --sidebar-border: color-mix(in srgb, var(--brand-deep) 10%, var(--brand-mist));
 }
 
 .dark {

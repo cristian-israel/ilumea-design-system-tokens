@@ -22,7 +22,13 @@
   --brand: #1c3753;
   --brand-foreground: #f5f6f8;
   --sidebar: color-mix(in srgb, #dce4ef 28%, white);
-  --sidebar-border: color-mix(in srgb, #1c3753 12%, #dce4ef);
+  --sidebar-foreground: color-mix(in srgb, #1c3753 82%, #8497a9);
+  --sidebar-primary: color-mix(in srgb, #1c3753 72%, #5fa8b8);
+  --sidebar-primary-foreground: #f5f6f8;
+  --sidebar-accent: color-mix(in srgb, #dce4ef 80%, #aabbd0);
+  --sidebar-accent-foreground: #1c3753;
+  --sidebar-border: color-mix(in srgb, #1c3753 10%, #dce4ef);
+  --sidebar-ring: color-mix(in srgb, #1c3753 55%, #5fa8b8);
 }
 
 .dark {
@@ -34,4 +40,10 @@
   --brand: #1c3753;
   --brand-foreground: #f5f6f8;
   /* Escuro: fundo da sidebar fica nos neutros dos tokens; só estados usam a marca. */
+  --sidebar-foreground: #dce4ef;
+  --sidebar-primary: color-mix(in srgb, #1c3753 60%, #5fa8b8);
+  --sidebar-primary-foreground: #f5f6f8;
+  --sidebar-accent: color-mix(in srgb, #1c3753 92%, #aabbd0);
+  --sidebar-accent-foreground: #f5f6f8;
+  --sidebar-ring: color-mix(in srgb, #5fa8b8 60%, #aabbd0);
 }
