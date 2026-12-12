@@ -5,11 +5,13 @@ export type { ConfirmOptions } from "./actions/confirm-dialog";
 
 export { FileViewerProvider } from "./file-viewer/file-viewer-provider";
 export { useFileViewerStore, useOpenFileViewer } from "./file-viewer/store";
+export { useOpenFileViewerFeedback } from "./file-viewer/use-open-file-viewer-feedback";
 export type {
   FileViewerFetchBlob,
   FileViewerItem,
   FileViewerKind,
 } from "./file-viewer/store";
+export type { OpenFileViewerFeedbackOptions } from "./file-viewer/use-open-file-viewer-feedback";
 
 export { DataTable } from "./data-table/data-table";
 export { browserStorage, memoryStorage } from "./data-table/storage";

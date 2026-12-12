@@ -10,6 +10,11 @@ export type FileViewerItem = {
   blobUrl?: string
   file?: File
   kind?: FileViewerKind
+  /**
+   * Query/body livre para o `fetchBlob` do host (ex.: `{ modelo: 'jato-de-tinta' }`).
+   * O Ilumea não interpreta — só repassa no item.
+   */
+  params?: Record<string, unknown>
 }
 
 export type FileViewerBlob = {

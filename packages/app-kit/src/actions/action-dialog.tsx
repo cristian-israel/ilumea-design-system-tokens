@@ -24,7 +24,14 @@ export type ActionState =
 type ActionDialogValue = {
   state: ActionState
   busy: boolean
-  run: (labels: { pending: string; success: string }, task: () => Promise<void>) => Promise<void>
+  /**
+   * `success` omitido/vazio: fecha o dialog ao concluir (só feedback de pending + erro).
+   * Útil para carga/abertura em que o resultado já é a próxima tela/viewer.
+   */
+  run: (
+    labels: { pending: string; success?: string },
+    task: () => Promise<void>,
+  ) => Promise<void>
   fail: (message: string) => void
 }
 
@@ -34,6 +41,13 @@ const idle: ActionState = { status: 'idle' }
 function messageFromError(error: unknown) {
   if (error instanceof Error && error.message) return error.message
   return 'Não foi possível concluir'
+}
+
+/** Evita ring/focus no botão de origem (ex.: DropdownMenuTrigger) enquanto o dialog está aberto. */
+function blurActiveElement() {
+  if (typeof document === 'undefined') return
+  const active = document.activeElement
+  if (active instanceof HTMLElement) active.blur()
 }
 
 export function ActionDialogProvider({ children }: { children: ReactNode }) {
@@ -49,24 +63,31 @@ export function ActionDialogProvider({ children }: { children: ReactNode }) {
   const fail = useCallback((message: string) => {
     if (busyRef.current) return
     busyRef.current = true
+    blurActiveElement()
     useUIStore.getState().setActionBusy(true)
     setState({ status: 'error', message })
   }, [])
 
   const run = useCallback(
-    async (labels: { pending: string; success: string }, task: () => Promise<void>) => {
+    async (labels: { pending: string; success?: string }, task: () => Promise<void>) => {
       if (busyRef.current) return
       busyRef.current = true
+      blurActiveElement()
       useUIStore.getState().setActionBusy(true)
       setState({ status: 'pending', pending: labels.pending })
       try {
         await task()
-        setState({ status: 'success', success: labels.success })
+        const success = labels.success?.trim()
+        if (success) {
+          setState({ status: 'success', success })
+        } else {
+          close()
+        }
       } catch (error) {
         setState({ status: 'error', message: messageFromError(error) })
       }
     },
-    [],
+    [close],
   )
 
   const value: ActionDialogValue = {
