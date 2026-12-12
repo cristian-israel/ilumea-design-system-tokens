@@ -51,17 +51,38 @@ function guessKind(item: FileViewerItem): FileViewerKind {
   return 'outro'
 }
 
+async function assertNotHtmlSpa(blob: Blob, kind?: FileViewerKind): Promise<Blob> {
+  if (blob.size === 0) throw new Error('Arquivo vazio')
+  const prefix = (await blob.slice(0, 1024).text()).replace(/^\uFEFF/, '').trimStart()
+  if (/^<!doctype\s+html\b|^<html\b|^<head\b|^<body\b/i.test(prefix)) {
+    throw new Error(
+      'Resposta HTML em vez do arquivo. Configure fileViewerFetchBlob / fetchBlob autenticado (evite fetch cru em SPA).',
+    )
+  }
+  if (kind === 'pdf' && !prefix.startsWith('%PDF') && blob.type !== 'application/pdf') {
+    throw new Error('A resposta não é um PDF válido.')
+  }
+  return blob
+}
+
 async function defaultFetch(item: FileViewerItem): Promise<Blob> {
   if (item.file) return item.file
   if (item.blobUrl) {
     const res = await fetch(item.blobUrl)
     if (!res.ok) throw new Error('Falha ao carregar arquivo')
-    return res.blob()
+    return assertNotHtmlSpa(await res.blob(), item.kind)
   }
   if (!item.url) throw new Error('Arquivo sem URL')
+  // fetch cru em paths /v1/... numa SPA Vite devolve index.html — o host deve
+  // injetar fetchBlob autenticado (ex.: axios com baseURL /api).
+  if (item.url.startsWith('/') && !item.url.startsWith('/api/')) {
+    throw new Error(
+      'URL relativa sem fetchBlob autenticado. Passe fileViewerFetchBlob no AppKitProvider.',
+    )
+  }
   const res = await fetch(item.url)
   if (!res.ok) throw new Error('Falha ao carregar arquivo')
-  return res.blob()
+  return assertNotHtmlSpa(await res.blob(), item.kind)
 }
 
 export const useFileViewerStore = create<FileViewerStore>((set, get) => ({
@@ -138,7 +159,8 @@ export const useFileViewerStore = create<FileViewerStore>((set, get) => ({
     }))
 
     try {
-      const blob = await (fetchBlob ?? defaultFetch)(item)
+      const raw = await (fetchBlob ?? defaultFetch)(item)
+      const blob = fetchBlob ? await assertNotHtmlSpa(raw, item.kind) : raw
       const typed =
         item.kind === 'pdf' &&
         blob.type !== 'application/pdf' &&

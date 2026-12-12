@@ -5,6 +5,7 @@ import { ActionDialogProvider } from '../actions/action-dialog'
 import { AppUpdateProvider } from '../app-update/app-update-provider'
 import type { AppUpdateConfig } from '../app-update/types'
 import { FileViewerProvider } from '../file-viewer/file-viewer-provider'
+import type { FileViewerFetchBlob } from '../file-viewer/store'
 import { PermissionsProvider } from '../permissions/permissions-provider'
 import type { PermissionCheck } from '../permissions/types'
 import { PreloaderProvider } from '../preloader/preloader-provider'
@@ -22,6 +23,11 @@ export type AppKitProviderProps = {
   onOverlayRedirect?: (path: string) => void
   /** Configurações do PreloaderProvider (exceto `children`, `currentPath` e `onNavigate`). */
   preloader?: Omit<PreloaderProviderProps, 'children' | 'currentPath' | 'onNavigate'>
+  /**
+   * Fetch autenticado do FileViewer. Sem isso o viewer usa `fetch(url)` cru —
+   * em SPAs Vite isso devolve `index.html` para paths `/v1/...` sem `/api`.
+   */
+  fileViewerFetchBlob?: FileViewerFetchBlob
   /** Configurações do monitoramento suave de versão (`false` desativa). */
   appUpdate?: AppUpdateConfig | false
 }
@@ -33,6 +39,7 @@ export function AppKitProvider({
   onNavigate,
   onOverlayRedirect,
   preloader,
+  fileViewerFetchBlob,
   appUpdate,
 }: AppKitProviderProps) {
   const handleOverlayRedirect =
@@ -49,7 +56,9 @@ export function AppKitProvider({
               onNavigate={onNavigate}
               {...preloader}
             >
-              <FileViewerProvider>{children}</FileViewerProvider>
+              <FileViewerProvider fetchBlob={fileViewerFetchBlob}>
+                {children}
+              </FileViewerProvider>
             </PreloaderProvider>
           </PermissionsProvider>
         </UIProvider>
