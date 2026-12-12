@@ -1,5 +1,5 @@
 import { Button, Dialog, DialogContent, DialogTitle } from '@cristian-israel/ilumea_ui'
-import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download, FileText, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
 import {
@@ -192,7 +192,7 @@ export function FileViewerManager() {
 
           <div className="flex h-full max-h-full w-full max-w-full items-center justify-center overflow-hidden">
             {blob?.loading ? (
-              <p className="text-body text-white/70">Carregando…</p>
+              <p className="text-body text-white/70">Carregando arquivo…</p>
             ) : blob?.error ? (
               <div className="grid gap-2 text-center">
                 <p className="text-body text-destructive">{blob.error}</p>
@@ -211,15 +211,29 @@ export function FileViewerManager() {
                 onPanChange={setPanOffset}
               />
             ) : blob?.blobUrl && kind === 'pdf' ? (
-              <iframe title={current.name} src={blob.blobUrl} className="h-full min-h-[24rem] w-full rounded-md bg-white" />
+              <iframe
+                title={current.name}
+                src={blob.blobUrl}
+                className="h-full min-h-[24rem] w-full rounded-md bg-white"
+              />
             ) : blob?.blobUrl ? (
-              <a
-                href={blob.blobUrl}
-                download={current.name}
-                className="text-body text-primary underline"
-              >
-                Baixar {current.name}
-              </a>
+              <div className="flex max-w-sm flex-col items-center gap-4 rounded-xl border border-white/10 bg-white/5 px-8 py-10 text-center">
+                <div className="flex size-14 items-center justify-center rounded-xl border border-white/15 bg-white/5">
+                  <FileText className="size-7 text-white/80" aria-hidden />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-label font-medium text-white">Pré-visualização indisponível</p>
+                  <p className="text-body text-white/60">
+                    Este formato não tem visualização direta. Baixe o arquivo para abrir no aplicativo.
+                  </p>
+                </div>
+                <Button type="button" size="sm" variant="secondary" asChild>
+                  <a href={blob.blobUrl} download={current.name}>
+                    <Download className="size-4" aria-hidden />
+                    Baixar {current.name}
+                  </a>
+                </Button>
+              </div>
             ) : (
               <p className="text-body text-white/70">Sem prévia</p>
             )}

@@ -117,7 +117,8 @@ export const useFileViewerStore = create<FileViewerStore>((set, get) => ({
     const item = files[index]
     if (!item) return
     const key = itemKey(item)
-    if (blobs[key]?.blobUrl && !blobs[key]?.loading) return
+    if (blobs[key]?.loading) return
+    if (blobs[key]?.blobUrl && !blobs[key]?.error) return
 
     if (item.blobUrl) {
       set((state) => ({
@@ -130,12 +131,27 @@ export const useFileViewerStore = create<FileViewerStore>((set, get) => ({
     }
 
     set((state) => ({
-      blobs: { ...state.blobs, [key]: { blobUrl: '', loading: true } },
+      blobs: {
+        ...state.blobs,
+        [key]: { blobUrl: state.blobs[key]?.blobUrl ?? '', loading: true },
+      },
     }))
 
     try {
       const blob = await (fetchBlob ?? defaultFetch)(item)
-      const blobUrl = URL.createObjectURL(blob)
+      const typed =
+        item.kind === 'pdf' &&
+        blob.type !== 'application/pdf' &&
+        (!blob.type ||
+          blob.type === 'application/octet-stream' ||
+          blob.type === 'binary/octet-stream')
+          ? new Blob([blob], { type: 'application/pdf' })
+          : blob
+      const blobUrl = URL.createObjectURL(typed)
+      const previous = get().blobs[key]?.blobUrl
+      if (previous && previous !== blobUrl && get().blobs[key]?.owned) {
+        URL.revokeObjectURL(previous)
+      }
       set((state) => ({
         blobs: { ...state.blobs, [key]: { blobUrl, loading: false, owned: true } },
       }))
@@ -144,7 +160,7 @@ export const useFileViewerStore = create<FileViewerStore>((set, get) => ({
         blobs: {
           ...state.blobs,
           [key]: {
-            blobUrl: '',
+            blobUrl: state.blobs[key]?.blobUrl || '',
             loading: false,
             error: error instanceof Error ? error.message : 'Falha ao carregar',
           },
