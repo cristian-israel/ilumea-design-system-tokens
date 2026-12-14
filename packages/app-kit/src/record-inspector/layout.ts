@@ -64,10 +64,8 @@ function isScalarLike(value: unknown): boolean {
 }
 
 /**
- * Classifica um valor da raiz por peso visual (sem olhar a chave).
- * - `complex`: object ou array de objetos
- * - `heavy`: string / array de escalares com comprimento ≥ threshold
- * - `light`: demais primitivos e arrays de escalares curtos
+ * Classifica um valor por peso visual (sem olhar a chave).
+ * Usado só para prosa (rótulo acima) em texto longo — não para rearranjar colunas.
  */
 export function classifyRecordInspectorEntry(
   value: unknown,
@@ -89,7 +87,6 @@ export function classifyRecordInspectorEntry(
     return 'light'
   }
 
-  // string / url / email
   return scalarTextLength(value) >= longTextThreshold ? 'heavy' : 'light'
 }
 
@@ -121,36 +118,34 @@ export function countRecordInspectorRootFields(
 
 /**
  * Resolve 1 ou 2 colunas.
- * Em `auto`: 2 se campos ≥ threshold **ou** (há heavy + light).
- * Só layout de conteúdo — o host decide largura de modal/sheet/página.
+ * `auto` → sempre `1` (lista única; sem pack por peso).
+ * `2` só quando o host pede explicitamente.
  */
 export function resolveRecordInspectorColumns(
   data: unknown,
-  columns: RecordInspectorColumns = 'auto',
-  options?: RecordInspectorLayoutOptions & { columnThreshold?: number },
+  columns: RecordInspectorColumns = 1,
+  _options?: RecordInspectorLayoutOptions & { columnThreshold?: number },
 ): 1 | 2 {
-  if (columns === 1 || columns === 2) return columns
-
-  const threshold = options?.columnThreshold ?? DEFAULT_COLUMN_THRESHOLD
-  const longTextThreshold = options?.longTextThreshold ?? DEFAULT_LONG_TEXT_THRESHOLD
-  const entries = filterRootEntries(data, options)
-  if (entries.length >= threshold) return 2
-
-  const { lights, heavies } = partitionRecordInspectorEntries(entries, longTextThreshold)
-  if (heavies.length >= 1 && lights.length >= 1) return 2
-
+  void data
+  void _options
+  void DEFAULT_COLUMN_THRESHOLD
+  if (columns === 2) return 2
   return 1
 }
 
 /**
- * Sugestão opcional de `size` do overlay Ilumea quando o host for modal.
- * RecordInspector em si não abre overlay.
+ * Sugestão de `size` do overlay. Com texto longo, prefere `lg` mesmo em 1 coluna.
  */
-export function suggestRecordInspectorOverlaySize(columns: 1 | 2): 'md' | 'xl' {
-  return columns === 2 ? 'xl' : 'md'
+export function suggestRecordInspectorOverlaySize(
+  columns: 1 | 2,
+  options?: { hasHeavyText?: boolean },
+): 'md' | 'lg' | 'xl' {
+  if (columns === 2) return 'xl'
+  if (options?.hasHeavyText) return 'lg'
+  return 'md'
 }
 
-/** Divide lista ao meio (para pack só-lights em 2 colunas). */
+/** Divide lista ao meio (só para `columns={2}` explícito). */
 export function splitEntriesInHalf<T>(items: T[]): [T[], T[]] {
   const mid = Math.ceil(items.length / 2)
   return [items.slice(0, mid), items.slice(mid)]
@@ -161,4 +156,14 @@ export function getRecordInspectorRootEntries(
   options?: RecordInspectorLayoutOptions,
 ): RecordInspectorEntry[] {
   return filterRootEntries(data, options)
+}
+
+export function recordHasHeavyText(
+  data: unknown,
+  options?: RecordInspectorLayoutOptions,
+): boolean {
+  const threshold = options?.longTextThreshold ?? DEFAULT_LONG_TEXT_THRESHOLD
+  return getRecordInspectorRootEntries(data, options).some(([, value]) => {
+    return classifyRecordInspectorEntry(value, threshold) === 'heavy'
+  })
 }

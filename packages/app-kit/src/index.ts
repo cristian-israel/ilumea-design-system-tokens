@@ -354,6 +354,7 @@ export {
   classifyRecordInspectorEntry,
   countRecordInspectorRootFields,
   partitionRecordInspectorEntries,
+  recordHasHeavyText,
   resolveRecordInspectorColumns,
   suggestRecordInspectorOverlaySize,
 } from "./record-inspector/layout";

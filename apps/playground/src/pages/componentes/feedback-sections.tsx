@@ -86,14 +86,13 @@ export function FeedbackSections() {
     <div className="flex flex-col gap-4">
       <ComponentSection
         title="RecordInspector"
-        description="Conteúdo puro — pack por peso (light|heavy|complex). Host dá altura; scroll por coluna."
+        description="Lista única — texto longo com rótulo acima. Scroll no host."
       >
-        <div className="flex h-[28rem] min-h-0 flex-col pr-1">
+        <div className="max-h-[28rem] overflow-auto pr-1">
           <RecordInspector
             data={sampleAlertaAssunto}
             excludeKeys={['__v']}
             excludeInvalids
-            columns="auto"
             mapValues={[
               { key: 'assunto', label: 'Assunto' },
               { key: 'descricao', label: 'Descrição' },
@@ -106,14 +105,13 @@ export function FeedbackSections() {
 
       <ComponentSection
         title="RecordInspector · texto longo"
-        description="4 campos + descrição enorme → coluna 1 lights, coluna 2 heavy."
+        description="Uma coluna; descrição em prosa (rótulo acima), demais campos na ordem."
       >
-        <div className="flex h-[20rem] min-h-0 flex-col pr-1">
+        <div className="max-h-[22rem] overflow-auto pr-1">
           <RecordInspector
             data={sampleOsAssuntoLongDesc}
             excludeKeys={['__v']}
             excludeInvalids
-            columns="auto"
           />
         </div>
       </ComponentSection>

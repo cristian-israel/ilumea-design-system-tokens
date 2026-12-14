@@ -29,7 +29,6 @@ import {
   resolveRecordInspectorColumns,
   splitEntriesInHalf,
   type RecordInspectorEntry,
-  type RecordInspectorPartition,
 } from './layout'
 import type { RecordInspectorMapValue, RecordInspectorProps } from './types'
 
@@ -94,6 +93,7 @@ function formatScalarLabel(value: unknown): string {
     return value.toLocaleString('pt-BR', { useGrouping: false })
   }
   if (value == null) return '—'
+  if (typeof value === 'string' && value.trim() === '') return '—'
   return String(value)
 }
 
@@ -163,13 +163,13 @@ function PrimitiveValue({
   }
 
   const text = formatScalarLabel(value)
-  if (text === '—') return <EmptyValue />
+  if (text === '—' || text.trim() === '') return <EmptyValue />
 
   return (
     <ValueShell copyText={text} showCopy={showCopy}>
       <span
         className={cn(
-          'break-all text-body text-foreground/80 [overflow-wrap:anywhere]',
+          'whitespace-pre-wrap break-words text-body text-foreground/80 [overflow-wrap:anywhere]',
           kind === 'number' && 'tabular-nums',
         )}
       >
@@ -324,6 +324,7 @@ function renderEntryRow(
   key: string,
   value: unknown,
   ctx: EntryRenderCtx,
+  opts?: { prose?: boolean },
 ): ReactNode {
   const childPath = [...ctx.path, key]
   const childMapping = resolveMapping(key, ctx.mapValues)
@@ -375,6 +376,18 @@ function renderEntryRow(
     )
   }
 
+  // Em coluna estreita / texto longo: rótulo acima — evita grid 9rem+valor espremido.
+  if (opts?.prose) {
+    return (
+      <div key={childPath.join('.')} className="min-w-0 space-y-1 py-2">
+        <p className="text-caption text-muted-foreground">{label}</p>
+        <div className="min-w-0">
+          <PrimitiveValue value={rawValue} showCopy={ctx.showCopy} />
+        </div>
+      </div>
+    )
+  }
+
   return (
     <FieldRow key={childPath.join('.')} label={label}>
       <RecordInspectorNode
@@ -399,24 +412,26 @@ function EntriesList({
   entries,
   ctx,
   className,
-  scrollable,
+  /** Força prosa em todos; senão só campos heavy usam rótulo acima. */
+  proseAll,
 }: {
   entries: RecordInspectorEntry[]
   ctx: EntryRenderCtx
   className?: string
-  scrollable?: boolean
+  proseAll?: boolean
 }) {
   if (entries.length === 0) return null
 
   return (
-    <dl
-      className={cn(
-        'min-w-0 divide-y divide-border/40',
-        scrollable && 'min-h-0 overflow-y-auto',
-        className,
-      )}
-    >
-      {entries.map(([key, value]) => renderEntryRow(key, value, ctx))}
+    <dl className={cn('min-w-0 divide-y divide-border/40', className)}>
+      {entries.map(([key, value]) => {
+        const childMapping = resolveMapping(key, ctx.mapValues)
+        const forWeight = childMapping?.map ? childMapping.map(value) : value
+        const prose =
+          proseAll ||
+          classifyRecordInspectorEntry(forWeight, ctx.longTextThreshold) === 'heavy'
+        return renderEntryRow(key, value, ctx, { prose })
+      })}
     </dl>
   )
 }
@@ -505,70 +520,29 @@ function RecordInspectorNode({
     longTextThreshold,
   }
 
-  const multiColumn = depth === 0 && rootColumns === 2
-
-  if (!multiColumn) {
+  // Lista única por padrão. `columns={2}` = metade/metade na ordem do registro (opt-in).
+  if (depth === 0 && rootColumns === 2) {
+    const [colA, colB] = splitEntriesInHalf(entries)
     return (
-      <EntriesList entries={entries} ctx={ctx} className={className} />
-    )
-  }
-
-  // Classifica pelo valor após mapValues (sem gravar o map — render aplica de novo).
-  const partition: RecordInspectorPartition = {
-    lights: [],
-    heavies: [],
-    complexes: [],
-  }
-  for (const entry of entries) {
-    const [key, value] = entry
-    const childMapping = resolveMapping(key, mapValues)
-    const forWeight = childMapping?.map ? childMapping.map(value) : value
-    const weight = classifyRecordInspectorEntry(forWeight, longTextThreshold)
-    if (weight === 'heavy') partition.heavies.push(entry)
-    else if (weight === 'complex') partition.complexes.push(entry)
-    else partition.lights.push(entry)
-  }
-  const { lights, heavies, complexes } = partition
-
-  let colA: RecordInspectorEntry[] = []
-  let colB: RecordInspectorEntry[] = []
-
-  if (lights.length > 0 && heavies.length > 0) {
-    colA = lights
-    colB = heavies
-  } else if (lights.length > 0) {
-    ;[colA, colB] = splitEntriesInHalf(lights)
-  } else if (heavies.length > 0) {
-    // Só heavies: empilha numa coluna (sem pack vazio).
-    return (
-      <div className={cn('flex h-full min-h-0 w-full flex-col', className)}>
-        <EntriesList entries={heavies} ctx={ctx} scrollable className="min-h-0 flex-1" />
-        {complexes.length > 0 ? (
-          <EntriesList entries={complexes} ctx={ctx} className="shrink-0" />
-        ) : null}
+      <div
+        className={cn(
+          'grid min-w-0 grid-cols-1 gap-x-8 sm:grid-cols-2',
+          className,
+        )}
+      >
+        <EntriesList entries={colA} ctx={ctx} />
+        <EntriesList entries={colB} ctx={ctx} />
       </div>
     )
-  } else {
-    // Só complexes — largura inteira, sem 2 colunas.
-    return <EntriesList entries={complexes} ctx={ctx} className={className} />
   }
 
-  return (
-    <div className={cn('flex h-full min-h-0 w-full flex-col', className)}>
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-x-6 sm:grid-cols-2">
-        <EntriesList entries={colA} ctx={ctx} scrollable />
-        <EntriesList entries={colB} ctx={ctx} scrollable />
-      </div>
-      {complexes.length > 0 ? (
-        <EntriesList entries={complexes} ctx={ctx} className="shrink-0 border-t border-border/40" />
-      ) : null}
-    </div>
-  )
+  return <EntriesList entries={entries} ctx={ctx} className={className} />
 }
 
 /**
  * Viewer dinâmico de registro (objeto/array/primitivos aninhados).
  * Conteúdo puro — sem fetch e sem overlay. Use em modal, sheet, página ou painel.
+ * Padrão: uma coluna; texto longo com rótulo acima do valor.
  */
 export function RecordInspector({
   data,
@@ -580,7 +554,7 @@ export function RecordInspector({
   maxDepth = 6,
   mapValues,
   showCopy = true,
-  columns = 'auto',
+  columns = 1,
   columnThreshold = 8,
   longTextThreshold = DEFAULT_LONG_TEXT_THRESHOLD,
 }: RecordInspectorProps) {
@@ -596,10 +570,7 @@ export function RecordInspector({
   return (
     <RecordInspectorNode
       data={data}
-      className={cn(
-        'h-full min-h-0 w-full min-w-0 overflow-x-hidden',
-        className,
-      )}
+      className={cn('w-full min-w-0 overflow-x-hidden', className)}
       depth={0}
       path={[]}
       rootColumns={rootColumns}

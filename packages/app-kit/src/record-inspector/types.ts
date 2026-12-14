@@ -7,12 +7,14 @@ export type RecordInspectorMapValue = {
 }
 
 /**
- * Colunas do nível raiz.
- * `auto` = 2 quando campos ≥ `columnThreshold` **ou** há texto longo + campos curtos.
+ * Colunas no nível raiz.
+ * Padrão `1` — lista única (mais legível).
+ * `2` — metade/metade explícita (opt-in).
+ * `auto` — hoje equivale a `1` (sem pack “inteligente”).
  */
 export type RecordInspectorColumns = 1 | 2 | 'auto'
 
-/** Peso visual de um valor na raiz (sem nomes de domínio). */
+/** Peso visual de um valor (sem nomes de domínio). */
 export type RecordInspectorEntryWeight = 'light' | 'heavy' | 'complex'
 
 export type RecordInspectorLayoutOptions = {
@@ -20,7 +22,7 @@ export type RecordInspectorLayoutOptions = {
   excludeSubKeys?: string[]
   excludeInvalids?: boolean
   hideEmptyComplex?: boolean
-  /** Comprimento mínimo de texto para `heavy`. Padrão: `160`. */
+  /** Comprimento mínimo de texto para tratar como prosa. Padrão: `160`. */
   longTextThreshold?: number
 }
 
@@ -42,13 +44,12 @@ export type RecordInspectorProps = {
   /** Botão de copiar em primitivos. Padrão: `true`. */
   showCopy?: boolean
   /**
-   * Colunas no nível raiz. Padrão: `auto`.
-   * Aninhados continuam em 1 coluna. Não controla largura de overlay —
-   * use `suggestRecordInspectorOverlaySize` no host se for modal.
+   * Colunas na raiz. Padrão: `1` (lista única).
+   * `2` só quando o host pedir metade/metade. Sem rearranjo por “peso”.
    */
   columns?: RecordInspectorColumns
-  /** Limite de campos para `columns: 'auto'`. Padrão: `8`. */
+  /** Reservado; `auto` não muda o layout. Padrão: `8`. */
   columnThreshold?: number
-  /** Texto ≥ este comprimento vira `heavy`. Padrão: `160`. */
+  /** Texto ≥ este comprimento usa rótulo acima do valor. Padrão: `160`. */
   longTextThreshold?: number
 }
