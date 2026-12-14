@@ -28,12 +28,14 @@ A tabela **não busca dado**. Recebe `data`, mostra chrome (toolbar, filtros, pa
 
 ### Badges declarativos (`ColumnConfig.badges`)
 
-Para status, categorias ou etiquetas sem escrever `onRenderCell`, passe `badges` na coluna (precedência: `onRenderCell` > `badges` > render padrão por `type`):
+Para status, categorias ou etiquetas **não** monte `<Badge>` em `onRenderCell`. Use `badges` (precedência: `onRenderCell` > `badges` > render padrão por `type`). Reserve `onRenderCell` para célula composta (HoverCard, dois badges, lookup de nome, formatação especial).
 
 - **Mapa estático** (`Record<string, ColumnBadgeItem>`): faz lookup exato em `String(value)` (com fallback case-insensitive em `toLowerCase()`).
-- **Função dinâmica** (`(value, row) => ColumnBadgeItem | null | undefined`): útil quando a cor/ícone depende de outro campo da linha ou de uma faixa numérica.
-- **`ColumnBadgeItem`**: `label?` (padrão: valor formatado), `variant?` (`'default' | 'secondary' | 'success' | 'destructive' | 'warning' | 'info' | 'outline'`, padrão `'secondary'`), `icon?` (ícone à esquerda) e `color?` (cor CSS/hex opcional para etiquetas dinâmicas do domínio: fundo sutil + texto, **sem borda**).
+- **Função dinâmica** (`(value, row) => ColumnBadgeItem | null | undefined`): útil quando a cor/ícone depende de outro campo da linha ou de uma faixa numérica (ex.: distância em metros).
+- **`ColumnBadgeItem`**: `label?` (padrão: valor formatado), `variant?` (`'default' | 'secondary' | 'success' | 'destructive' | 'warning' | 'info' | 'outline'`, padrão `'secondary'`), `icon?` (ícone à esquerda) e `color?` (CSS/`var(--token)`/oklch para etiquetas dinâmicas do domínio).
+- **`color`**: fundo sutil via `color-mix` + texto/ícone na cor — **sem borda** (mesmo padrão dos badges semânticos; não usa `variant: 'outline'`). Preferir tokens (`var(--chart-2)`, `var(--warning)`, …) a hex solto.
 - Também funciona em colunas de array (`arrayString`, `arrayNumber`, `multiSelect`). Quando `label` é definido, busca global, cópia e exportação usam o texto resolvido.
+- Contagem do badge do botão **Filtrar** (`extras[].badge`) é **do host**: a DataTable só exibe o número. Arrays vazios de multi-select **não** devem contar como filtro aplicado no produto.
 
 ```ts
 {
@@ -44,6 +46,21 @@ Para status, categorias ou etiquetas sem escrever `onRenderCell`, passe `badges`
     aberto: { label: 'Aberto', variant: 'info', icon: CircleDot },
     fechado: { label: 'Fechado', variant: 'success', icon: CheckCircle2 },
     cancelado: { label: 'Cancelado', variant: 'destructive' },
+  },
+}
+
+// Faixa numérica + cor de domínio (sem borda)
+{
+  accessorKey: 'distancia_metros',
+  title: 'Distância (m)',
+  type: 'number',
+  badges: (value) => {
+    const n = Number(value)
+    if (!Number.isFinite(n)) return null
+    if (n <= 50) return { label: String(n), variant: 'info' }
+    if (n <= 100) return { label: String(n), variant: 'warning' }
+    if (n <= 150) return { label: String(n), color: 'oklch(0.65 0.16 50)' }
+    return { label: String(n), variant: 'destructive' }
   },
 }
 ```
