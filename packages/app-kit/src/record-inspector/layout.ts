@@ -134,15 +134,54 @@ export function resolveRecordInspectorColumns(
 }
 
 /**
- * Sugestão de `size` do overlay. Com texto longo, prefere `lg` mesmo em 1 coluna.
+ * Sugestão de `size` a partir de flags já calculadas.
+ * Prefira `suggestRecordInspectorOverlaySizeFromData` no host.
  */
 export function suggestRecordInspectorOverlaySize(
   columns: 1 | 2,
-  options?: { hasHeavyText?: boolean },
+  options?: { hasHeavyText?: boolean; hasComplex?: boolean; fieldCount?: number; columnThreshold?: number },
 ): 'md' | 'lg' | 'xl' {
   if (columns === 2) return 'xl'
+  const fieldThreshold = options?.columnThreshold ?? DEFAULT_COLUMN_THRESHOLD
   if (options?.hasHeavyText) return 'lg'
+  if (options?.hasComplex) return 'lg'
+  if ((options?.fieldCount ?? 0) >= fieldThreshold) return 'lg'
   return 'md'
+}
+
+/**
+ * Sugestão dinâmica de `size` olhando só a forma do dado (sem nomes de chave):
+ * - texto/array de escalares longo (`heavy`) → `lg`
+ * - object / array de objetos (`complex`) → `lg`
+ * - muitos campos na raiz (≥ `columnThreshold`) → `lg`
+ * - senão → `md`
+ */
+export function suggestRecordInspectorOverlaySizeFromData(
+  data: unknown,
+  options?: RecordInspectorLayoutOptions & {
+    columnThreshold?: number
+    columns?: 1 | 2
+  },
+): 'md' | 'lg' | 'xl' {
+  const columns = options?.columns ?? 1
+  if (columns === 2) return 'xl'
+
+  const entries = filterRootEntries(data, options)
+  const textThreshold = options?.longTextThreshold ?? DEFAULT_LONG_TEXT_THRESHOLD
+  let hasHeavyText = false
+  let hasComplex = false
+  for (const [, value] of entries) {
+    const weight = classifyRecordInspectorEntry(value, textThreshold)
+    if (weight === 'heavy') hasHeavyText = true
+    if (weight === 'complex') hasComplex = true
+  }
+
+  return suggestRecordInspectorOverlaySize(1, {
+    hasHeavyText,
+    hasComplex,
+    fieldCount: entries.length,
+    columnThreshold: options?.columnThreshold,
+  })
 }
 
 /** Divide lista ao meio (só para `columns={2}` explícito). */

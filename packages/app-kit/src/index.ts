@@ -357,6 +357,7 @@ export {
   recordHasHeavyText,
   resolveRecordInspectorColumns,
   suggestRecordInspectorOverlaySize,
+  suggestRecordInspectorOverlaySizeFromData,
 } from "./record-inspector/layout";
 export type {
   RecordInspectorColumns,
