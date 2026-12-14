@@ -56,6 +56,7 @@ Demo: playground **Formulários** (campo “Campos”) e **Componentes → Formu
 - Labels via `mode: 'create' | 'edit'` ou `submitLabel`
 - Limpar chama `clearAll()` do hook — `clearAll` reseta o form para `defaultValues` e zera o rascunho
 - **Filtros:** `defaultValues` deve ser o empty do schema (`emptyFilter()` / campos vazios). Não passe o filtro já aplicado da página como `defaultValues`; senão o Limpar “não limpa” visualmente (volta ao aplicado). Os valores aplicados voltam pelo rascunho (`clearDraftOnSubmitDefault: false`) ao reabrir o modal.
+- **Badge “Filtrar”:** a contagem é do host (produto). Compare com o empty (`countAppliedFilterFields` no giga-tools) ou omita arrays multi-select vazios na serialização (CRM). O Ilumea só exibe o número em `extras[].badge`.
 
 ## Controles booleanos
 
