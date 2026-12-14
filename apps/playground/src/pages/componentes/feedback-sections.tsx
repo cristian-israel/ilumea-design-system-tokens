@@ -1,4 +1,10 @@
-import { Can, useActionDialog, useConfirmDialog, useOpenFileViewer } from '@cristian-israel/ilumea_app_kit'
+import {
+  Can,
+  RecordInspector,
+  useActionDialog,
+  useConfirmDialog,
+  useOpenFileViewer,
+} from '@cristian-israel/ilumea_app_kit'
 import {
   Attachment,
   AttachmentAction,
@@ -29,6 +35,32 @@ const sampleSvg = `data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect fill="#1c3753" width="100%" height="100%"/><text x="50%" y="50%" fill="#dce8f2" font-size="32" text-anchor="middle" dominant-baseline="middle">Ilumea</text></svg>`,
 )}`
 
+const sampleAlertaAssunto = {
+  _id: '65f0a1b2c3d4e5f678901234',
+  assunto: 'Queda de energia',
+  descricao: 'Cliente sem sinal após tempestade na região.',
+  ativo: true,
+  usuarios: [12, 34, 56],
+  cargos: ['Operador', 'Supervisor'],
+  acoes: ['abrir_ticket', 'notificar_noc'],
+  revisao_segundos: 300,
+  tma_segundos: 1800,
+  acoes_pos_tma: ['escalar_gerente'],
+  formulario: {
+    campos: [
+      { nome: 'endereco', obrigatorio: true },
+      { nome: 'observacao', obrigatorio: false },
+    ],
+    versao: 2,
+  },
+  contato: 'noc@exemplo.com',
+  portal: 'https://exemplo.com/alerta',
+  createdAt: '2024-03-12T14:30:00.000Z',
+  updatedAt: '2024-03-12T18:05:22.000Z',
+  __v: 0,
+  vazio: null,
+}
+
 export function FeedbackSections() {
   const action = useActionDialog()
   const { confirm } = useConfirmDialog()
@@ -39,6 +71,25 @@ export function FeedbackSections() {
 
   return (
     <div className="flex flex-col gap-4">
+      <ComponentSection
+        title="RecordInspector"
+        description="Detalhe dinâmico de registro (objeto/array aninhado) — substitui dump JSON em modal/sheet."
+      >
+        <div className="max-h-[28rem] overflow-auto pr-1">
+          <RecordInspector
+            data={sampleAlertaAssunto}
+            excludeKeys={['__v']}
+            excludeInvalids
+            mapValues={[
+              { key: 'assunto', label: 'Assunto' },
+              { key: 'descricao', label: 'Descrição' },
+              { key: 'tma_segundos', label: 'TMA (s)' },
+              { key: 'revisao_segundos', label: 'Revisão (s)' },
+            ]}
+          />
+        </div>
+      </ComponentSection>
+
       <ComponentSection title="Toast" description="Só carga, clipboard e feedback leve — não mutação.">
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => toast.error('Falha ao carregar lista')}>

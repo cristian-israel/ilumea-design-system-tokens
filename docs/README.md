@@ -24,6 +24,7 @@ Configs locais (ler antes de editar a área): `packages/*/src/**/.config.md`.
 | Fila de avisos e reload | `SystemBroadcastControllerProps`, `SystemBroadcastModalItem` | [shell/fila-de-avisos.md](./shell/fila-de-avisos.md) | — |
 | Ordem do menu (sistema / métricas) | `SYSTEM_NAV_TAIL`, `METRICS_NAV_TAIL` | [shell/ordem-do-menu.md](./shell/ordem-do-menu.md) | — |
 | DataTable | `DataTableProps`, `ColumnConfig`, … | [data-table/contrato.md](./data-table/contrato.md) | [data-table](../.cursor/rules/data-table.mdc) |
+| RecordInspector (detalhe dinâmico) | `RecordInspectorProps`, `RecordInspectorMapValue` | [record-inspector/.config.md](../packages/app-kit/src/record-inspector/.config.md) | — |
 | Formulário / draft / RHF / listas | `UseFormWithDraftOptions`, `RHFFieldArrayProps`, … | [form/contrato.md](./form/contrato.md) | [form](../.cursor/rules/form.mdc) |
 | Action / Confirm | `ActionState`, `ConfirmOptions` | [feedback/overlays.md](./feedback/overlays.md) | [action-dialog](../.cursor/rules/action-dialog.mdc) |
 | Shell / nav / atalhos / menu contexto | `AppShellProps`, `NavGroup`, `Shortcut` | [shell/](./shell/), [shell/menu-contexto.md](./shell/menu-contexto.md) | — |

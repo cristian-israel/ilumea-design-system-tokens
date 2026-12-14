@@ -348,3 +348,9 @@ export type {
 export { CopyBadge } from "./clipboard/copy-badge";
 export type { CopyBadgeProps } from "./clipboard/copy-badge";
 export { copyTextToClipboard } from "./lib/clipboard";
+
+export { RecordInspector } from "./record-inspector/record-inspector";
+export type {
+  RecordInspectorMapValue,
+  RecordInspectorProps,
+} from "./record-inspector/types";
