@@ -159,7 +159,7 @@ function PrimitiveValue({
     <ValueShell copyText={text} showCopy={showCopy}>
       <span
         className={cn(
-          'break-words text-body text-foreground/80',
+          'break-all text-body text-foreground/80 [overflow-wrap:anywhere]',
           kind === 'number' && 'tabular-nums',
         )}
       >
@@ -219,7 +219,7 @@ function NestedBranch({
     <Collapsible open={open} onOpenChange={setOpen} className="min-w-0">
       <CollapsibleTrigger
         type="button"
-        className="group/branch -mx-1 flex w-[calc(100%+0.5rem)] items-center gap-2 rounded-md px-1 py-1 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="group/branch flex w-full min-w-0 items-center gap-2 rounded-md px-1 py-1 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ChevronRight
           className={cn(
@@ -235,8 +235,8 @@ function NestedBranch({
           </span>
         ) : null}
       </CollapsibleTrigger>
-      <CollapsibleContent>
-        <div className="mt-1 ml-2 border-l border-border pl-3">{children}</div>
+      <CollapsibleContent className="min-w-0 overflow-hidden">
+        <div className="mt-1 min-w-0 border-l border-border pl-3">{children}</div>
       </CollapsibleContent>
     </Collapsible>
   )
@@ -257,9 +257,9 @@ function FieldRow({
   }
 
   return (
-    <div className="grid grid-cols-[minmax(6.5rem,9rem)_minmax(0,1fr)] items-start gap-x-3 py-2">
-      <dt className="pt-0.5 text-caption text-muted-foreground">{label}</dt>
-      <dd className="min-w-0">{children}</dd>
+    <div className="grid w-full min-w-0 grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-start gap-x-3 py-2">
+      <dt className="min-w-0 truncate pt-0.5 text-caption text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 overflow-hidden">{children}</dd>
     </div>
   )
 }
@@ -456,7 +456,7 @@ export function RecordInspector({
   return (
     <RecordInspectorNode
       data={data}
-      className={className}
+      className={cn('w-full min-w-0 overflow-x-hidden', className)}
       depth={0}
       path={[]}
       excludeKeys={excludeKeys}
