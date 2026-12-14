@@ -11,4 +11,5 @@ Quando a tarefa salva, cria, edita, exclui ou outra mutação de negócio, leia 
 - Na `task` do `run`: API + refresh da lista + fechar o form da tela.
 - Enquanto `action.busy`, desabilite o submit.
 - Confirmação sim/não: `useConfirmDialog`.
+- Excluir / hard delete: sempre `useConfirmDialog` (`destructive: true`) antes da mutação; se não houver restore, diga que é permanente e não pode ser desfeita.
 - Toast só para erro de carga, clipboard, login/logout e playground leve.
