@@ -252,6 +252,26 @@ function NestedBranch({
   )
 }
 
+/** Fundo do valor — só `surface-inset`, sem borda. */
+function ValueSurface({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <div
+      className={cn(
+        'min-w-0 overflow-hidden rounded-md border-0 bg-surface-inset px-2.5 py-1.5 shadow-none',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
 function FieldRow({
   label,
   children,
@@ -268,8 +288,10 @@ function FieldRow({
 
   return (
     <div className="grid w-full min-w-0 grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-start gap-x-3 py-2">
-      <dt className="min-w-0 truncate pt-0.5 text-caption text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 overflow-hidden">{children}</dd>
+      <dt className="min-w-0 truncate pt-1 text-caption text-muted-foreground">{label}</dt>
+      <dd className="min-w-0">
+        <ValueSurface>{children}</ValueSurface>
+      </dd>
     </div>
   )
 }
@@ -376,14 +398,14 @@ function renderEntryRow(
     )
   }
 
-  // Em coluna estreita / texto longo: rótulo acima — evita grid 9rem+valor espremido.
+  // Texto longo: rótulo acima + fundo no valor (sem borda).
   if (opts?.prose) {
     return (
-      <div key={childPath.join('.')} className="min-w-0 space-y-1 py-2">
+      <div key={childPath.join('.')} className="min-w-0 space-y-1.5 py-2">
         <p className="text-caption text-muted-foreground">{label}</p>
-        <div className="min-w-0">
+        <ValueSurface className="px-3 py-2.5">
           <PrimitiveValue value={rawValue} showCopy={ctx.showCopy} />
-        </div>
+        </ValueSurface>
       </div>
     )
   }
