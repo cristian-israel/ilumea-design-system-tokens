@@ -50,6 +50,18 @@ function blurActiveElement() {
   if (active instanceof HTMLElement) active.blur()
 }
 
+/**
+ * O DropdownMenu do Radix devolve o foco ao trigger *depois* do onSelect.
+ * Um blur imediato não basta — agenda de novo após o restore.
+ */
+function blurActiveElementSoon() {
+  blurActiveElement()
+  if (typeof queueMicrotask === 'function') queueMicrotask(blurActiveElement)
+  if (typeof window === 'undefined') return
+  window.setTimeout(blurActiveElement, 0)
+  window.setTimeout(blurActiveElement, 50)
+}
+
 export function ActionDialogProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<ActionState>(idle)
   const busyRef = useRef(false)
@@ -63,7 +75,7 @@ export function ActionDialogProvider({ children }: { children: ReactNode }) {
   const fail = useCallback((message: string) => {
     if (busyRef.current) return
     busyRef.current = true
-    blurActiveElement()
+    blurActiveElementSoon()
     useUIStore.getState().setActionBusy(true)
     setState({ status: 'error', message })
   }, [])
@@ -72,7 +84,7 @@ export function ActionDialogProvider({ children }: { children: ReactNode }) {
     async (labels: { pending: string; success?: string }, task: () => Promise<void>) => {
       if (busyRef.current) return
       busyRef.current = true
-      blurActiveElement()
+      blurActiveElementSoon()
       useUIStore.getState().setActionBusy(true)
       setState({ status: 'pending', pending: labels.pending })
       try {
