@@ -363,6 +363,11 @@ export type {
   RecordInspectorColumns,
   RecordInspectorEntryWeight,
   RecordInspectorLayoutOptions,
+  RecordInspectorLookup,
   RecordInspectorMapValue,
   RecordInspectorProps,
 } from "./record-inspector/types";
+export {
+  defaultInspectKeyLabel,
+  normalizeInspectKey,
+} from "./record-inspector/format";

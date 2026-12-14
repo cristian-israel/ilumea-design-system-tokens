@@ -54,14 +54,13 @@ export function ColumnBadgeView({
   const customStyle: CSSProperties | undefined = item.color
     ? {
         backgroundColor: `color-mix(in srgb, ${item.color} 14%, transparent)`,
-        borderColor: `color-mix(in srgb, ${item.color} 32%, transparent)`,
         color: item.color,
       }
     : undefined
 
   return (
     <Badge
-      variant={item.color ? 'outline' : (item.variant ?? 'secondary')}
+      variant={item.color ? 'secondary' : (item.variant ?? 'secondary')}
       className="gap-1"
       style={customStyle}
     >

@@ -35,14 +35,22 @@ const sampleSvg = `data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect fill="#1c3753" width="100%" height="100%"/><text x="50%" y="50%" fill="#dce8f2" font-size="32" text-anchor="middle" dominant-baseline="middle">Ilumea</text></svg>`,
 )}`
 
+const sampleAssuntoById = new Map<number, string>([
+  [42, 'Queda de energia'],
+  [7, 'Instalação'],
+])
+
 const sampleAlertaAssunto = {
   _id: '65f0a1b2c3d4e5f678901234',
   assunto: 'Queda de energia',
+  id_assunto: 42,
+  status: 'ativo',
   descricao:
     'Olá ##nome_cliente##, identificamos queda de sinal após tempestade na região. ' +
     'Meio de contato: ##meio_de_contato##. Data: ##dia_atual##. ' +
     'Valor de referência: ##valor_a_pagar##. Equipe NOC em atendimento. '.repeat(6),
   ativo: true,
+  pendente_flag: 'false',
   usuarios: [12, 34, 56],
   cargos: ['Operador', 'Supervisor'],
   acoes: ['abrir_ticket', 'notificar_noc'],
@@ -59,7 +67,7 @@ const sampleAlertaAssunto = {
   contato: 'noc@exemplo.com',
   portal: 'https://exemplo.com/alerta',
   createdAt: '2024-03-12T14:30:00.000Z',
-  updatedAt: '2024-03-12T18:05:22.000Z',
+  UPDATED_AT: '2024-03-12T18:05:22.000Z',
   __v: 0,
   vazio: null,
 }
@@ -86,7 +94,7 @@ export function FeedbackSections() {
     <div className="flex flex-col gap-4">
       <ComponentSection
         title="RecordInspector"
-        description="Lista única — texto longo com rótulo acima. Scroll no host."
+        description="Auditoria PT (createdAt/UPDATED_AT), boolean=DataTable, badges de status, lookup id→nome. Scroll no host."
       >
         <div className="max-h-[28rem] overflow-auto pr-1">
           <RecordInspector
@@ -98,6 +106,21 @@ export function FeedbackSections() {
               { key: 'descricao', label: 'Descrição' },
               { key: 'tma_segundos', label: 'TMA (s)' },
               { key: 'revisao_segundos', label: 'Revisão (s)' },
+            ]}
+            badges={{
+              pendente: { label: 'Pendente', variant: 'warning' },
+              ativo: { label: 'Ativo', variant: 'success' },
+            }}
+            lookups={[
+              {
+                matchKey: (k) => /id_assunto|assunto_id/i.test(k),
+                label: 'Assunto (FK)',
+                resolve: (value) => {
+                  const id = typeof value === 'number' ? value : Number(value)
+                  if (!Number.isFinite(id)) return null
+                  return sampleAssuntoById.get(id) ?? null
+                },
+              },
             ]}
           />
         </div>

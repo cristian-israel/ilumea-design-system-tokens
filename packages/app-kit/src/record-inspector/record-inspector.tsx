@@ -6,22 +6,18 @@ import {
   toast,
 } from '@cristian-israel/ilumea_ui'
 import { Check, ChevronRight, Copy } from 'lucide-react'
-import {
-  useCallback,
-  useMemo,
-  useState,
-  type MouseEvent,
-  type ReactNode,
-} from 'react'
-
+import { useCallback, useMemo, useState, type MouseEvent, type ReactNode } from 'react'
+import { ColumnBadgeView, resolveColumnBadge } from '../data-table/badge-cell'
+import type { ColumnBadgeConfig } from '../data-table/types'
 import { copyTextToClipboard } from '../lib/clipboard'
 import { cn } from '../lib/cn'
 import {
+  defaultInspectKeyLabel,
   detectInspectKind,
   formatInspectDate,
-  humanizeKey,
   isEmptyComplex,
   isPlainRecord,
+  normalizeInspectKey,
 } from './format'
 import {
   classifyRecordInspectorEntry,
@@ -30,13 +26,70 @@ import {
   splitEntriesInHalf,
   type RecordInspectorEntry,
 } from './layout'
-import type { RecordInspectorMapValue, RecordInspectorProps } from './types'
+import type {
+  RecordInspectorLookup,
+  RecordInspectorMapValue,
+  RecordInspectorProps,
+} from './types'
 
-type NodeProps = RecordInspectorProps & {
+type NodeProps = {
+  data: unknown
+  className?: string
   depth: number
   path: string[]
-  /** Colunas efetivas só na raiz (1 | 2). */
   rootColumns?: 1 | 2
+  excludeKeys?: string[]
+  excludeSubKeys?: string[]
+  excludeInvalids?: boolean
+  hideEmptyComplex?: boolean
+  maxDepth?: number
+  mapValues?: RecordInspectorMapValue[]
+  badges?: ColumnBadgeConfig<unknown>
+  lookups?: RecordInspectorLookup[]
+  rootData?: unknown
+  showCopy?: boolean
+  longTextThreshold?: number
+}
+
+function resolveMapping(
+  key: string | undefined,
+  mapValues: RecordInspectorMapValue[] | undefined,
+): RecordInspectorMapValue | undefined {
+  if (!key || !mapValues?.length) return undefined
+  const needle = normalizeInspectKey(key)
+  return mapValues.find((item) => normalizeInspectKey(item.key) === needle)
+}
+
+function resolveLookup(
+  key: string | undefined,
+  lookups: RecordInspectorLookup[] | undefined,
+): RecordInspectorLookup | undefined {
+  if (!key || !lookups?.length) return undefined
+  return lookups.find((item) => item.matchKey(key))
+}
+
+function fieldLabel(
+  key: string,
+  mapping: RecordInspectorMapValue | undefined,
+  lookup: RecordInspectorLookup | undefined,
+): string {
+  return mapping?.label ?? lookup?.label ?? defaultInspectKeyLabel(key)
+}
+
+/** Alinhado a `DefaultCell` boolean da DataTable. */
+function coerceBoolean(value: unknown): boolean | null {
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'number') {
+    if (value === 1) return true
+    if (value === 0) return false
+    return null
+  }
+  if (typeof value === 'string') {
+    const s = value.trim().toLowerCase()
+    if (s === 'true' || s === '1') return true
+    if (s === 'false' || s === '0') return false
+  }
+  return null
 }
 
 function CopyValueButton({ value }: { value: string }) {
@@ -72,22 +125,15 @@ function CopyValueButton({ value }: { value: string }) {
   )
 }
 
-function resolveMapping(
-  key: string | undefined,
-  mapValues: RecordInspectorMapValue[] | undefined,
-): RecordInspectorMapValue | undefined {
-  if (!key || !mapValues?.length) return undefined
-  return mapValues.find((item) => item.key === key)
-}
-
 function EmptyValue() {
   return <span className="text-body text-muted-foreground">—</span>
 }
 
 function formatScalarLabel(value: unknown): string {
+  const asBool = coerceBoolean(value)
+  if (asBool !== null) return asBool ? 'Sim' : 'Não'
   const kind = detectInspectKind(value)
   if (kind === 'null') return '—'
-  if (kind === 'boolean') return value ? 'Sim' : 'Não'
   if (kind === 'date') return formatInspectDate(value) ?? String(value)
   if (typeof value === 'number' && Number.isFinite(value)) {
     return value.toLocaleString('pt-BR', { useGrouping: false })
@@ -97,19 +143,26 @@ function formatScalarLabel(value: unknown): string {
   return String(value)
 }
 
-function ValueShell({
-  copyText,
+function LookupValue({
+  name,
+  rawId,
+  showRawId,
   showCopy,
-  children,
 }: {
-  copyText?: string
+  name: string
+  rawId: string
+  showRawId: boolean
   showCopy: boolean
-  children: ReactNode
 }) {
   return (
     <div className="group/value flex min-w-0 items-start gap-1.5">
-      <div className="min-w-0 flex-1">{children}</div>
-      {showCopy && copyText ? <CopyValueButton value={copyText} /> : null}
+      <div className="min-w-0 flex-1">
+        <p className="break-words text-body text-foreground/80">{name}</p>
+        {showRawId && rawId ? (
+          <p className="mt-0.5 break-all text-caption text-muted-foreground">{rawId}</p>
+        ) : null}
+      </div>
+      {showCopy && rawId ? <CopyValueButton value={rawId} /> : null}
     </div>
   )
 }
@@ -117,48 +170,56 @@ function ValueShell({
 function PrimitiveValue({
   value,
   showCopy,
+  badges,
 }: {
   value: unknown
   showCopy: boolean
+  badges?: ColumnBadgeConfig<unknown>
 }) {
-  const kind = detectInspectKind(value)
+  if (value === null || value === undefined) return <EmptyValue />
 
-  if (kind === 'null') return <EmptyValue />
+  const badge = badges ? resolveColumnBadge(value, undefined, badges) : null
+  if (badge) {
+    const fallback = formatScalarLabel(value)
+    return <ColumnBadgeView item={badge} fallbackText={fallback === '—' ? '' : fallback} />
+  }
 
-  if (kind === 'boolean') {
-    const label = value ? 'Sim' : 'Não'
+  const asBool = coerceBoolean(value)
+  if (asBool !== null) {
     return (
-      <ValueShell copyText={label} showCopy={showCopy}>
-        <Badge variant={value ? 'success' : 'secondary'}>{label}</Badge>
-      </ValueShell>
+      <Badge variant={asBool ? 'info' : 'destructive'}>{asBool ? 'Sim' : 'Não'}</Badge>
     )
   }
 
+  const kind = detectInspectKind(value)
+
   if (kind === 'url' && typeof value === 'string') {
     return (
-      <ValueShell copyText={value} showCopy={showCopy}>
+      <div className="group/value flex min-w-0 items-start gap-1.5">
         <a
           href={value}
           target="_blank"
           rel="noreferrer"
-          className="break-all text-body text-foreground/80 underline decoration-border underline-offset-2 hover:text-foreground hover:decoration-foreground"
+          className="min-w-0 flex-1 break-all text-body text-foreground/80 underline decoration-border underline-offset-2 hover:text-foreground hover:decoration-foreground"
         >
           {value}
         </a>
-      </ValueShell>
+        {showCopy ? <CopyValueButton value={value} /> : null}
+      </div>
     )
   }
 
   if (kind === 'email' && typeof value === 'string') {
     return (
-      <ValueShell copyText={value} showCopy={showCopy}>
+      <div className="group/value flex min-w-0 items-start gap-1.5">
         <a
           href={`mailto:${value}`}
-          className="break-all text-body text-foreground/80 underline decoration-border underline-offset-2 hover:text-foreground hover:decoration-foreground"
+          className="min-w-0 flex-1 break-all text-body text-foreground/80 underline decoration-border underline-offset-2 hover:text-foreground hover:decoration-foreground"
         >
           {value}
         </a>
-      </ValueShell>
+        {showCopy ? <CopyValueButton value={value} /> : null}
+      </div>
     )
   }
 
@@ -166,28 +227,43 @@ function PrimitiveValue({
   if (text === '—' || text.trim() === '') return <EmptyValue />
 
   return (
-    <ValueShell copyText={text} showCopy={showCopy}>
+    <div className="group/value flex min-w-0 items-start gap-1.5">
       <span
         className={cn(
-          'whitespace-pre-wrap break-words text-body text-foreground/80 [overflow-wrap:anywhere]',
+          'min-w-0 flex-1 whitespace-pre-wrap break-words text-body text-foreground/80 [overflow-wrap:anywhere]',
           kind === 'number' && 'tabular-nums',
         )}
       >
         {text}
       </span>
-    </ValueShell>
+      {showCopy ? <CopyValueButton value={text} /> : null}
+    </div>
   )
 }
 
-function ScalarChips({ items, showCopy }: { items: unknown[]; showCopy: boolean }) {
+function ScalarChips({
+  items,
+  showCopy,
+}: {
+  items: unknown[]
+  showCopy: boolean
+}) {
   if (items.length === 0) return <EmptyValue />
 
   const copyText = items.map((item) => formatScalarLabel(item)).join(', ')
 
   return (
-    <ValueShell copyText={copyText} showCopy={showCopy}>
-      <div className="flex min-w-0 flex-wrap gap-1">
+    <div className="group/value flex min-w-0 items-start gap-1.5">
+      <div className="flex min-w-0 flex-1 flex-wrap gap-1">
         {items.map((item, index) => {
+          const asBool = coerceBoolean(item)
+          if (asBool !== null) {
+            return (
+              <Badge key={`${index}-bool`} variant={asBool ? 'info' : 'destructive'}>
+                {asBool ? 'Sim' : 'Não'}
+              </Badge>
+            )
+          }
           const label = formatScalarLabel(item)
           return (
             <Badge key={`${index}-${label}`} variant="secondary" className="max-w-full truncate">
@@ -196,7 +272,8 @@ function ScalarChips({ items, showCopy }: { items: unknown[]; showCopy: boolean 
           )
         })}
       </div>
-    </ValueShell>
+      {showCopy && copyText ? <CopyValueButton value={copyText} /> : null}
+    </div>
   )
 }
 
@@ -338,8 +415,43 @@ type EntryRenderCtx = {
   hideEmptyComplex: boolean
   maxDepth: number
   mapValues?: RecordInspectorMapValue[]
+  badges?: ColumnBadgeConfig<unknown>
+  lookups?: RecordInspectorLookup[]
+  rootData: unknown
   showCopy: boolean
   longTextThreshold: number
+}
+
+function resolveScalarDisplay(
+  key: string,
+  value: unknown,
+  ctx: EntryRenderCtx,
+  mapping: RecordInspectorMapValue | undefined,
+  lookup: RecordInspectorLookup | undefined,
+): ReactNode {
+  const mapped = mapping?.map ? mapping.map(value) : value
+
+  if (lookup) {
+    const name = lookup.resolve(value, {
+      key,
+      path: [...ctx.path, key],
+      root: ctx.rootData,
+    })
+    if (typeof name === 'string' && name.length > 0) {
+      const rawId = formatScalarLabel(value)
+      return (
+        <LookupValue
+          name={name}
+          rawId={rawId === '—' ? '' : rawId}
+          showRawId={lookup.showRawId !== false}
+          showCopy={ctx.showCopy}
+        />
+      )
+    }
+  }
+
+  const fieldBadges = mapping?.badges ?? ctx.badges
+  return <PrimitiveValue value={mapped} showCopy={ctx.showCopy} badges={fieldBadges} />
 }
 
 function renderEntryRow(
@@ -350,7 +462,8 @@ function renderEntryRow(
 ): ReactNode {
   const childPath = [...ctx.path, key]
   const childMapping = resolveMapping(key, ctx.mapValues)
-  const label = childMapping?.label ?? humanizeKey(key)
+  const childLookup = resolveLookup(key, ctx.lookups)
+  const label = fieldLabel(key, childMapping, childLookup)
   const rawValue = childMapping?.map ? childMapping.map(value) : value
   const valueKind = detectInspectKind(rawValue)
   const isComplex = valueKind === 'object' || valueKind === 'array'
@@ -390,6 +503,9 @@ function renderEntryRow(
             hideEmptyComplex={ctx.hideEmptyComplex}
             maxDepth={ctx.maxDepth}
             mapValues={ctx.mapValues}
+            badges={ctx.badges}
+            lookups={ctx.lookups}
+            rootData={ctx.rootData}
             showCopy={ctx.showCopy}
             longTextThreshold={ctx.longTextThreshold}
           />
@@ -398,34 +514,20 @@ function renderEntryRow(
     )
   }
 
-  // Texto longo: rótulo acima + fundo no valor (sem borda).
+  const scalar = resolveScalarDisplay(key, value, ctx, childMapping, childLookup)
+
   if (opts?.prose) {
     return (
       <div key={childPath.join('.')} className="min-w-0 space-y-1.5 py-2">
         <p className="text-caption text-muted-foreground">{label}</p>
-        <ValueSurface className="px-3 py-2.5">
-          <PrimitiveValue value={rawValue} showCopy={ctx.showCopy} />
-        </ValueSurface>
+        <ValueSurface className="px-3 py-2.5">{scalar}</ValueSurface>
       </div>
     )
   }
 
   return (
     <FieldRow key={childPath.join('.')} label={label}>
-      <RecordInspectorNode
-        data={rawValue}
-        depth={ctx.depth + 1}
-        path={childPath}
-        rootColumns={1}
-        excludeKeys={ctx.excludeKeys}
-        excludeSubKeys={ctx.excludeSubKeys}
-        excludeInvalids={ctx.excludeInvalids}
-        hideEmptyComplex={ctx.hideEmptyComplex}
-        maxDepth={ctx.maxDepth}
-        mapValues={ctx.mapValues}
-        showCopy={ctx.showCopy}
-        longTextThreshold={ctx.longTextThreshold}
-      />
+      {scalar}
     </FieldRow>
   )
 }
@@ -434,7 +536,6 @@ function EntriesList({
   entries,
   ctx,
   className,
-  /** Força prosa em todos; senão só campos heavy usam rótulo acima. */
   proseAll,
 }: {
   entries: RecordInspectorEntry[]
@@ -470,6 +571,9 @@ function RecordInspectorNode({
   hideEmptyComplex = true,
   maxDepth = 6,
   mapValues,
+  badges,
+  lookups,
+  rootData,
   showCopy = true,
   longTextThreshold = DEFAULT_LONG_TEXT_THRESHOLD,
 }: NodeProps) {
@@ -489,11 +593,40 @@ function RecordInspectorNode({
   }
 
   const kind = detectInspectKind(processed)
+  const resolvedRoot = rootData ?? data
 
   if (kind !== 'object' && kind !== 'array') {
+    const lookup = resolveLookup(currentKey, lookups)
+    if (lookup && currentKey) {
+      const name = lookup.resolve(processed, {
+        key: currentKey,
+        path,
+        root: resolvedRoot,
+      })
+      if (typeof name === 'string' && name.length > 0) {
+        return (
+          <div className={className}>
+            <LookupValue
+              name={name}
+              rawId={(() => {
+                const raw = formatScalarLabel(data)
+                return raw === '—' ? '' : raw
+              })()}
+              showRawId={lookup.showRawId !== false}
+              showCopy={showCopy}
+            />
+          </div>
+        )
+      }
+    }
+
     return (
       <div className={className}>
-        <PrimitiveValue value={processed} showCopy={showCopy} />
+        <PrimitiveValue
+          value={processed}
+          showCopy={showCopy}
+          badges={mapping?.badges ?? badges}
+        />
       </div>
     )
   }
@@ -538,11 +671,13 @@ function RecordInspectorNode({
     hideEmptyComplex,
     maxDepth,
     mapValues,
+    badges,
+    lookups,
+    rootData: resolvedRoot,
     showCopy,
     longTextThreshold,
   }
 
-  // Lista única por padrão. `columns={2}` = metade/metade na ordem do registro (opt-in).
   if (depth === 0 && rootColumns === 2) {
     const [colA, colB] = splitEntriesInHalf(entries)
     return (
@@ -575,6 +710,8 @@ export function RecordInspector({
   hideEmptyComplex = true,
   maxDepth = 6,
   mapValues,
+  badges,
+  lookups,
   showCopy = true,
   columns = 1,
   columnThreshold = 8,
@@ -602,6 +739,9 @@ export function RecordInspector({
       hideEmptyComplex={hideEmptyComplex}
       maxDepth={maxDepth}
       mapValues={mapValues}
+      badges={badges}
+      lookups={lookups}
+      rootData={data}
       showCopy={showCopy}
       longTextThreshold={longTextThreshold}
     />

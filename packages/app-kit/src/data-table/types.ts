@@ -52,7 +52,8 @@ export type ColumnBadgeItem = {
   icon?: ToolbarIcon
   /**
    * Cor CSS/hex opcional para etiquetas/categorias dinâmicas do domínio.
-   * Quando informada, aplica fundo/borda sutis com `color-mix` e cor no texto/ícone.
+   * Quando informada, aplica fundo sutil com `color-mix` e a cor no texto/ícone — sem borda
+   * (mesmo padrão dos badges semânticos).
    */
   color?: string
 }

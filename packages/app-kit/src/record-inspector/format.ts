@@ -96,6 +96,32 @@ export function humanizeKey(key: string): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1)
 }
 
+/** Normaliza chave para match case/separador-insensitive (`Created_At` → `createdat`). */
+export function normalizeInspectKey(key: string): string {
+  return key
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[_-\s]+/g, '')
+}
+
+/** Rótulos meta de auditoria (não são domínio de produto). */
+const AUDIT_KEY_LABELS: Record<string, string> = {
+  createdat: 'Criado em',
+  updatedat: 'Alterado em',
+  updateat: 'Alterado em',
+}
+
+/**
+ * Rótulo padrão da chave: auditoria conhecida → humanize.
+ * Ordem completa no inspector: mapValues.label → isto → humanizeKey.
+ */
+export function defaultInspectKeyLabel(key: string): string {
+  const normalized = normalizeInspectKey(key)
+  return AUDIT_KEY_LABELS[normalized] ?? humanizeKey(key)
+}
+
 export function isEmptyComplex(
   value: unknown,
   excludeSubKeys: string[],

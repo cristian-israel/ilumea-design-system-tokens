@@ -32,7 +32,7 @@ Para status, categorias ou etiquetas sem escrever `onRenderCell`, passe `badges`
 
 - **Mapa estático** (`Record<string, ColumnBadgeItem>`): faz lookup exato em `String(value)` (com fallback case-insensitive em `toLowerCase()`).
 - **Função dinâmica** (`(value, row) => ColumnBadgeItem | null | undefined`): útil quando a cor/ícone depende de outro campo da linha ou de uma faixa numérica.
-- **`ColumnBadgeItem`**: `label?` (padrão: valor formatado), `variant?` (`'default' | 'secondary' | 'success' | 'destructive' | 'warning' | 'info' | 'outline'`, padrão `'secondary'`), `icon?` (ícone à esquerda) e `color?` (cor CSS/hex opcional para etiquetas dinâmicas do domínio).
+- **`ColumnBadgeItem`**: `label?` (padrão: valor formatado), `variant?` (`'default' | 'secondary' | 'success' | 'destructive' | 'warning' | 'info' | 'outline'`, padrão `'secondary'`), `icon?` (ícone à esquerda) e `color?` (cor CSS/hex opcional para etiquetas dinâmicas do domínio: fundo sutil + texto, **sem borda**).
 - Também funciona em colunas de array (`arrayString`, `arrayNumber`, `multiSelect`). Quando `label` é definido, busca global, cópia e exportação usam o texto resolvido.
 
 ```ts
