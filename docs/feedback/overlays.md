@@ -36,17 +36,29 @@ Enquanto `action.busy`, modals do manager não dispensam (Esc / fora). Provider:
 
 ## Confirm
 
+`useConfirmDialog` usa o **Alert manager** (`showAlert`) — não monte `AlertDialog` na página.
+
 ```ts
-const { confirm } = useConfirmDialog()
-const ok = await confirm({
-  title: 'Excluir?',
-  description: 'Não dá para desfazer.',
-  confirmLabel: 'Excluir',
-  destructive: true,
+const { confirm, confirmHardDelete } = useConfirmDialog()
+
+// Hard delete (sem restore):
+const ok = await confirmHardDelete({
+  title: 'Excluir ticket de plantão',
+  context: 'Plantão de 2026-12-13 · R$ 2.600,72',
 })
 if (!ok) return
 await action.run(...)
+
+// Confirmação genérica (cancelar, reabrir, etc.):
+const ok2 = await confirm({
+  title: 'Cancelar ticket',
+  description: 'O ticket ficará cancelado e não poderá mais ser alterado.',
+  confirmLabel: 'Cancelar ticket',
+  destructive: true,
+})
 ```
+
+Hard delete: sempre `confirmHardDelete` (ou `confirm` com texto de permanente + `destructive: true`) **antes** do `action.run`.
 
 ## File Viewer
 

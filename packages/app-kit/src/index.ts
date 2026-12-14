@@ -1,7 +1,10 @@
 export { ActionDialogProvider, useActionDialog } from "./actions/action-dialog";
 export type { ActionState } from "./actions/action-dialog";
 export { useConfirmDialog } from "./actions/confirm-dialog";
-export type { ConfirmOptions } from "./actions/confirm-dialog";
+export type {
+  ConfirmOptions,
+  HardDeleteConfirmOptions,
+} from "./actions/confirm-dialog";
 
 export { FileViewerProvider } from "./file-viewer/file-viewer-provider";
 export { useFileViewerStore, useOpenFileViewer } from "./file-viewer/store";

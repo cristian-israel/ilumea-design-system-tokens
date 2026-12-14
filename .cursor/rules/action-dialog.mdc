@@ -10,6 +10,6 @@ Quando a tarefa salva, cria, edita, exclui ou outra mutação de negócio, leia 
 - Mutação e validação de formulário: `useActionDialog` (`run` / `fail`). Não use `toast.success` / `toast.error` para isso.
 - Na `task` do `run`: API + refresh da lista + fechar o form da tela.
 - Enquanto `action.busy`, desabilite o submit.
-- Confirmação sim/não: `useConfirmDialog`.
-- Excluir / hard delete: sempre `useConfirmDialog` (`destructive: true`) antes da mutação; se não houver restore, diga que é permanente e não pode ser desfeita.
+- Confirmação sim/não: `useConfirmDialog` (Alert manager).
+- Excluir / hard delete: `confirmHardDelete({ title, context })` antes da mutação (permanente / sem desfazer).
 - Toast só para erro de carga, clipboard, login/logout e playground leve.

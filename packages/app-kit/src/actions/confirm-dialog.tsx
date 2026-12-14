@@ -8,6 +8,17 @@ export type ConfirmOptions = {
   destructive?: boolean
 }
 
+/** Hard delete: texto padrão de permanente + botão destructive. Usa o Alert manager (`showAlert`). */
+export type HardDeleteConfirmOptions = {
+  title: string
+  /**
+   * Contexto do registro (ex.: `Plantão de 2026-12-13 · R$ 2.600,72`
+   * ou `registro #6b2026af… em Alertas`).
+   */
+  context: string
+  confirmLabel?: string
+}
+
 const CONFIRM_ID = 'confirm'
 
 function confirmBusy() {
@@ -58,5 +69,17 @@ export function useConfirmDialog() {
     })
   }, [])
 
-  return useMemo(() => ({ confirm }), [confirm])
+  /** Atalho para exclusão permanente (hard delete). */
+  const confirmHardDelete = useCallback(
+    (options: HardDeleteConfirmOptions) =>
+      confirm({
+        title: options.title,
+        description: `${options.context}. Esta exclusão é permanente e não pode ser desfeita.`,
+        confirmLabel: options.confirmLabel ?? 'Excluir definitivamente',
+        destructive: true,
+      }),
+    [confirm],
+  )
+
+  return useMemo(() => ({ confirm, confirmHardDelete }), [confirm, confirmHardDelete])
 }

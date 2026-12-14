@@ -84,7 +84,7 @@ const sampleOsAssuntoLongDesc = {
 
 export function FeedbackSections() {
   const action = useActionDialog()
-  const { confirm } = useConfirmDialog()
+  const { confirm, confirmHardDelete } = useConfirmDialog()
   const openFiles = useOpenFileViewer()
   const { triggerScenario } = usePlaygroundBoot()
   const { permissions, togglePermission, grantAll, resetDefault } = usePlaygroundPermissions()
@@ -186,25 +186,46 @@ export function FeedbackSections() {
         </div>
       </ComponentSection>
 
-      <ComponentSection title="ConfirmDialog" description="Confirmação sim/não antes da mutação.">
-        <Button
-          variant="destructive"
-          disabled={action.busy}
-          onClick={async () => {
-            const ok = await confirm({
-              title: 'Excluir item?',
-              description: 'Não dá para desfazer.',
-              confirmLabel: 'Excluir',
-              destructive: true,
-            })
-            if (!ok) return
-            await action.run({ pending: 'Excluindo…', success: 'Excluído' }, async () => {
-              await new Promise((resolve) => setTimeout(resolve, 700))
-            })
-          }}
-        >
-          Confirm + Action
-        </Button>
+      <ComponentSection
+        title="ConfirmDialog"
+        description="Alert manager (showAlert). Hard delete: confirmHardDelete."
+      >
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            disabled={action.busy}
+            onClick={async () => {
+              const ok = await confirm({
+                title: 'Cancelar item?',
+                description: 'O item ficará cancelado.',
+                confirmLabel: 'Cancelar item',
+                destructive: true,
+              })
+              if (!ok) return
+              await action.run({ pending: 'Cancelando…', success: 'Cancelado' }, async () => {
+                await new Promise((resolve) => setTimeout(resolve, 500))
+              })
+            }}
+          >
+            Confirm genérico
+          </Button>
+          <Button
+            variant="destructive"
+            disabled={action.busy}
+            onClick={async () => {
+              const ok = await confirmHardDelete({
+                title: 'Excluir item',
+                context: 'Item de demonstração #42',
+              })
+              if (!ok) return
+              await action.run({ pending: 'Excluindo…', success: 'Excluído' }, async () => {
+                await new Promise((resolve) => setTimeout(resolve, 700))
+              })
+            }}
+          >
+            Hard delete
+          </Button>
+        </div>
       </ComponentSection>
 
       <ComponentSection
