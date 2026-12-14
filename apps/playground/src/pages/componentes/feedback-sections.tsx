@@ -38,7 +38,10 @@ const sampleSvg = `data:image/svg+xml,${encodeURIComponent(
 const sampleAlertaAssunto = {
   _id: '65f0a1b2c3d4e5f678901234',
   assunto: 'Queda de energia',
-  descricao: 'Cliente sem sinal após tempestade na região.',
+  descricao:
+    'Olá ##nome_cliente##, identificamos queda de sinal após tempestade na região. ' +
+    'Meio de contato: ##meio_de_contato##. Data: ##dia_atual##. ' +
+    'Valor de referência: ##valor_a_pagar##. Equipe NOC em atendimento. '.repeat(6),
   ativo: true,
   usuarios: [12, 34, 56],
   cargos: ['Operador', 'Supervisor'],
@@ -61,6 +64,16 @@ const sampleAlertaAssunto = {
   vazio: null,
 }
 
+/** Poucos campos + 1 texto enorme — pack lights | heavy (columns=auto). */
+const sampleOsAssuntoLongDesc = {
+  _id: '68488f8ebf364b5c635b30c3',
+  assunto: 'INSTALAÇÃO DE INTERNET',
+  id_assunto_ixc: 1,
+  descricao:
+    'Olá ##nome_cliente##, segue o roteiro de instalação. Contato: ##meio_de_contato##. ' +
+    'Hoje: ##dia_atual##. Valor: ##valor_a_pagar##. '.repeat(12),
+}
+
 export function FeedbackSections() {
   const action = useActionDialog()
   const { confirm } = useConfirmDialog()
@@ -73,19 +86,34 @@ export function FeedbackSections() {
     <div className="flex flex-col gap-4">
       <ComponentSection
         title="RecordInspector"
-        description="Detalhe dinâmico de registro (objeto/array aninhado) — substitui dump JSON em modal/sheet."
+        description="Conteúdo puro — pack por peso (light|heavy|complex). Host dá altura; scroll por coluna."
       >
-        <div className="max-h-[28rem] overflow-auto pr-1">
+        <div className="flex h-[28rem] min-h-0 flex-col pr-1">
           <RecordInspector
             data={sampleAlertaAssunto}
             excludeKeys={['__v']}
             excludeInvalids
+            columns="auto"
             mapValues={[
               { key: 'assunto', label: 'Assunto' },
               { key: 'descricao', label: 'Descrição' },
               { key: 'tma_segundos', label: 'TMA (s)' },
               { key: 'revisao_segundos', label: 'Revisão (s)' },
             ]}
+          />
+        </div>
+      </ComponentSection>
+
+      <ComponentSection
+        title="RecordInspector · texto longo"
+        description="4 campos + descrição enorme → coluna 1 lights, coluna 2 heavy."
+      >
+        <div className="flex h-[20rem] min-h-0 flex-col pr-1">
+          <RecordInspector
+            data={sampleOsAssuntoLongDesc}
+            excludeKeys={['__v']}
+            excludeInvalids
+            columns="auto"
           />
         </div>
       </ComponentSection>

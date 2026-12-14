@@ -107,6 +107,11 @@ type UIStore = {
   setOverlayNavigate: (fn: ((path: string) => void) | null) => void
   setActionBusy: (busy: boolean) => void
   openModal: (modal: ModalConfig) => void
+  /** Atualiza props de um modal aberto (ex.: `size` após carregar o conteúdo). */
+  updateModal: (
+    id: string,
+    patch: Partial<Pick<ModalConfig, 'title' | 'description' | 'size' | 'preventDismiss' | 'className' | 'contentClassName'>>,
+  ) => void
   closeModal: (id: string) => void
   closeLastModal: () => void
   closeAllModals: () => void
@@ -150,6 +155,10 @@ export const useUIStore = create<UIStore>((set, get) => ({
       if (state.modals.some((modal) => modal.id === config.id)) return state
       return { modals: [...state.modals, { ...config, open: true }] }
     }),
+  updateModal: (id, patch) =>
+    set((state) => ({
+      modals: state.modals.map((modal) => (modal.id === id ? { ...modal, ...patch } : modal)),
+    })),
   closeModal: (id) => set((state) => ({ modals: state.modals.filter((modal) => modal.id !== id) })),
   closeLastModal: () => set((state) => ({ modals: state.modals.slice(0, -1) })),
   closeAllModals: () => set({ modals: [] }),

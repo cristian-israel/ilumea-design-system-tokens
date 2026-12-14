@@ -23,11 +23,21 @@ import {
   isEmptyComplex,
   isPlainRecord,
 } from './format'
+import {
+  classifyRecordInspectorEntry,
+  DEFAULT_LONG_TEXT_THRESHOLD,
+  resolveRecordInspectorColumns,
+  splitEntriesInHalf,
+  type RecordInspectorEntry,
+  type RecordInspectorPartition,
+} from './layout'
 import type { RecordInspectorMapValue, RecordInspectorProps } from './types'
 
 type NodeProps = RecordInspectorProps & {
   depth: number
   path: string[]
+  /** Colunas efetivas só na raiz (1 | 2). */
+  rootColumns?: 1 | 2
 }
 
 function CopyValueButton({ value }: { value: string }) {
@@ -249,7 +259,7 @@ function FieldRow({
 }: {
   label: string
   children: ReactNode
-  /** Complexo: label vira o próprio gatilho; não usa grid de duas colunas. */
+  /** Complexo: label vira o próprio gatilho; não usa grid chave/valor. */
   stacked?: boolean
 }) {
   if (stacked) {
@@ -272,7 +282,7 @@ function filterEntries(
   excludeSubKeys: string[],
   excludeInvalids: boolean,
   hideEmptyComplex: boolean,
-): [string, unknown][] {
+): RecordInspectorEntry[] {
   if (kind === 'array') {
     let list = processed as unknown[]
     if (excludeInvalids) list = list.filter((item) => item !== null && item !== undefined)
@@ -297,11 +307,126 @@ function filterEntries(
   })
 }
 
+type EntryRenderCtx = {
+  depth: number
+  path: string[]
+  excludeKeys: string[]
+  excludeSubKeys: string[]
+  excludeInvalids: boolean
+  hideEmptyComplex: boolean
+  maxDepth: number
+  mapValues?: RecordInspectorMapValue[]
+  showCopy: boolean
+  longTextThreshold: number
+}
+
+function renderEntryRow(
+  key: string,
+  value: unknown,
+  ctx: EntryRenderCtx,
+): ReactNode {
+  const childPath = [...ctx.path, key]
+  const childMapping = resolveMapping(key, ctx.mapValues)
+  const label = childMapping?.label ?? humanizeKey(key)
+  const rawValue = childMapping?.map ? childMapping.map(value) : value
+  const valueKind = detectInspectKind(rawValue)
+  const isComplex = valueKind === 'object' || valueKind === 'array'
+
+  if (isComplex) {
+    const nestedAllScalars =
+      valueKind === 'array' &&
+      Array.isArray(rawValue) &&
+      rawValue.every((item) => {
+        const itemKind = detectInspectKind(item)
+        return itemKind !== 'object' && itemKind !== 'array'
+      })
+
+    if (nestedAllScalars) {
+      return (
+        <FieldRow key={childPath.join('.')} label={label}>
+          <ScalarChips items={rawValue as unknown[]} showCopy={ctx.showCopy} />
+        </FieldRow>
+      )
+    }
+
+    return (
+      <FieldRow key={childPath.join('.')} label={label} stacked>
+        <NestedBranch
+          label={label}
+          summary={complexSummary(rawValue, valueKind)}
+          defaultOpen={ctx.depth === 0}
+        >
+          <RecordInspectorNode
+            data={rawValue}
+            depth={ctx.depth + 1}
+            path={childPath}
+            rootColumns={1}
+            excludeKeys={ctx.excludeKeys}
+            excludeSubKeys={ctx.excludeSubKeys}
+            excludeInvalids={ctx.excludeInvalids}
+            hideEmptyComplex={ctx.hideEmptyComplex}
+            maxDepth={ctx.maxDepth}
+            mapValues={ctx.mapValues}
+            showCopy={ctx.showCopy}
+            longTextThreshold={ctx.longTextThreshold}
+          />
+        </NestedBranch>
+      </FieldRow>
+    )
+  }
+
+  return (
+    <FieldRow key={childPath.join('.')} label={label}>
+      <RecordInspectorNode
+        data={rawValue}
+        depth={ctx.depth + 1}
+        path={childPath}
+        rootColumns={1}
+        excludeKeys={ctx.excludeKeys}
+        excludeSubKeys={ctx.excludeSubKeys}
+        excludeInvalids={ctx.excludeInvalids}
+        hideEmptyComplex={ctx.hideEmptyComplex}
+        maxDepth={ctx.maxDepth}
+        mapValues={ctx.mapValues}
+        showCopy={ctx.showCopy}
+        longTextThreshold={ctx.longTextThreshold}
+      />
+    </FieldRow>
+  )
+}
+
+function EntriesList({
+  entries,
+  ctx,
+  className,
+  scrollable,
+}: {
+  entries: RecordInspectorEntry[]
+  ctx: EntryRenderCtx
+  className?: string
+  scrollable?: boolean
+}) {
+  if (entries.length === 0) return null
+
+  return (
+    <dl
+      className={cn(
+        'min-w-0 divide-y divide-border/40',
+        scrollable && 'min-h-0 overflow-y-auto',
+        className,
+      )}
+    >
+      {entries.map(([key, value]) => renderEntryRow(key, value, ctx))}
+    </dl>
+  )
+}
+
 function RecordInspectorNode({
   data,
   className,
   depth,
   path,
+  rootColumns = 1,
   excludeKeys = [],
   excludeSubKeys = [],
   excludeInvalids = false,
@@ -309,6 +434,7 @@ function RecordInspectorNode({
   maxDepth = 6,
   mapValues,
   showCopy = true,
+  longTextThreshold = DEFAULT_LONG_TEXT_THRESHOLD,
 }: NodeProps) {
   const currentKey = path[path.length - 1]
   const mapping = useMemo(
@@ -366,81 +492,83 @@ function RecordInspectorNode({
     )
   }
 
+  const ctx: EntryRenderCtx = {
+    depth,
+    path,
+    excludeKeys,
+    excludeSubKeys,
+    excludeInvalids,
+    hideEmptyComplex,
+    maxDepth,
+    mapValues,
+    showCopy,
+    longTextThreshold,
+  }
+
+  const multiColumn = depth === 0 && rootColumns === 2
+
+  if (!multiColumn) {
+    return (
+      <EntriesList entries={entries} ctx={ctx} className={className} />
+    )
+  }
+
+  // Classifica pelo valor após mapValues (sem gravar o map — render aplica de novo).
+  const partition: RecordInspectorPartition = {
+    lights: [],
+    heavies: [],
+    complexes: [],
+  }
+  for (const entry of entries) {
+    const [key, value] = entry
+    const childMapping = resolveMapping(key, mapValues)
+    const forWeight = childMapping?.map ? childMapping.map(value) : value
+    const weight = classifyRecordInspectorEntry(forWeight, longTextThreshold)
+    if (weight === 'heavy') partition.heavies.push(entry)
+    else if (weight === 'complex') partition.complexes.push(entry)
+    else partition.lights.push(entry)
+  }
+  const { lights, heavies, complexes } = partition
+
+  let colA: RecordInspectorEntry[] = []
+  let colB: RecordInspectorEntry[] = []
+
+  if (lights.length > 0 && heavies.length > 0) {
+    colA = lights
+    colB = heavies
+  } else if (lights.length > 0) {
+    ;[colA, colB] = splitEntriesInHalf(lights)
+  } else if (heavies.length > 0) {
+    // Só heavies: empilha numa coluna (sem pack vazio).
+    return (
+      <div className={cn('flex h-full min-h-0 w-full flex-col', className)}>
+        <EntriesList entries={heavies} ctx={ctx} scrollable className="min-h-0 flex-1" />
+        {complexes.length > 0 ? (
+          <EntriesList entries={complexes} ctx={ctx} className="shrink-0" />
+        ) : null}
+      </div>
+    )
+  } else {
+    // Só complexes — largura inteira, sem 2 colunas.
+    return <EntriesList entries={complexes} ctx={ctx} className={className} />
+  }
+
   return (
-    <dl className={cn('min-w-0 divide-y divide-border/40', className)}>
-      {entries.map(([key, value]) => {
-        const childPath = [...path, key]
-        const childMapping = resolveMapping(key, mapValues)
-        const label = childMapping?.label ?? humanizeKey(key)
-        const rawValue = childMapping?.map ? childMapping.map(value) : value
-        const valueKind = detectInspectKind(rawValue)
-        const isComplex = valueKind === 'object' || valueKind === 'array'
-
-        if (isComplex) {
-          const nestedAllScalars =
-            valueKind === 'array' &&
-            Array.isArray(rawValue) &&
-            rawValue.every((item) => {
-              const itemKind = detectInspectKind(item)
-              return itemKind !== 'object' && itemKind !== 'array'
-            })
-
-          if (nestedAllScalars) {
-            return (
-              <FieldRow key={childPath.join('.')} label={label}>
-                <ScalarChips items={rawValue as unknown[]} showCopy={showCopy} />
-              </FieldRow>
-            )
-          }
-
-          return (
-            <FieldRow key={childPath.join('.')} label={label} stacked>
-              <NestedBranch
-                label={label}
-                summary={complexSummary(rawValue, valueKind)}
-                defaultOpen={depth === 0}
-              >
-                <RecordInspectorNode
-                  data={rawValue}
-                  depth={depth + 1}
-                  path={childPath}
-                  excludeKeys={excludeKeys}
-                  excludeSubKeys={excludeSubKeys}
-                  excludeInvalids={excludeInvalids}
-                  hideEmptyComplex={hideEmptyComplex}
-                  maxDepth={maxDepth}
-                  mapValues={mapValues}
-                  showCopy={showCopy}
-                />
-              </NestedBranch>
-            </FieldRow>
-          )
-        }
-
-        return (
-          <FieldRow key={childPath.join('.')} label={label}>
-            <RecordInspectorNode
-              data={rawValue}
-              depth={depth + 1}
-              path={childPath}
-              excludeKeys={excludeKeys}
-              excludeSubKeys={excludeSubKeys}
-              excludeInvalids={excludeInvalids}
-              hideEmptyComplex={hideEmptyComplex}
-              maxDepth={maxDepth}
-              mapValues={mapValues}
-              showCopy={showCopy}
-            />
-          </FieldRow>
-        )
-      })}
-    </dl>
+    <div className={cn('flex h-full min-h-0 w-full flex-col', className)}>
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-x-6 sm:grid-cols-2">
+        <EntriesList entries={colA} ctx={ctx} scrollable />
+        <EntriesList entries={colB} ctx={ctx} scrollable />
+      </div>
+      {complexes.length > 0 ? (
+        <EntriesList entries={complexes} ctx={ctx} className="shrink-0 border-t border-border/40" />
+      ) : null}
+    </div>
   )
 }
 
 /**
  * Viewer dinâmico de registro (objeto/array/primitivos aninhados).
- * Sem fetch — o host passa `data`. Para detalhe em modal/sheet.
+ * Conteúdo puro — sem fetch e sem overlay. Use em modal, sheet, página ou painel.
  */
 export function RecordInspector({
   data,
@@ -452,13 +580,29 @@ export function RecordInspector({
   maxDepth = 6,
   mapValues,
   showCopy = true,
+  columns = 'auto',
+  columnThreshold = 8,
+  longTextThreshold = DEFAULT_LONG_TEXT_THRESHOLD,
 }: RecordInspectorProps) {
+  const rootColumns = resolveRecordInspectorColumns(data, columns, {
+    excludeKeys,
+    excludeSubKeys,
+    excludeInvalids,
+    hideEmptyComplex,
+    columnThreshold,
+    longTextThreshold,
+  })
+
   return (
     <RecordInspectorNode
       data={data}
-      className={cn('w-full min-w-0 overflow-x-hidden', className)}
+      className={cn(
+        'h-full min-h-0 w-full min-w-0 overflow-x-hidden',
+        className,
+      )}
       depth={0}
       path={[]}
+      rootColumns={rootColumns}
       excludeKeys={excludeKeys}
       excludeSubKeys={excludeSubKeys}
       excludeInvalids={excludeInvalids}
@@ -466,6 +610,7 @@ export function RecordInspector({
       maxDepth={maxDepth}
       mapValues={mapValues}
       showCopy={showCopy}
+      longTextThreshold={longTextThreshold}
     />
   )
 }

@@ -350,7 +350,17 @@ export type { CopyBadgeProps } from "./clipboard/copy-badge";
 export { copyTextToClipboard } from "./lib/clipboard";
 
 export { RecordInspector } from "./record-inspector/record-inspector";
+export {
+  classifyRecordInspectorEntry,
+  countRecordInspectorRootFields,
+  partitionRecordInspectorEntries,
+  resolveRecordInspectorColumns,
+  suggestRecordInspectorOverlaySize,
+} from "./record-inspector/layout";
 export type {
+  RecordInspectorColumns,
+  RecordInspectorEntryWeight,
+  RecordInspectorLayoutOptions,
   RecordInspectorMapValue,
   RecordInspectorProps,
 } from "./record-inspector/types";
