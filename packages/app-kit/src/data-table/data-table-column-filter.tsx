@@ -90,17 +90,25 @@ function facetCount(map: Map<unknown, number>, value: string): number {
   return total
 }
 
+/**
+ * Anexa `count` via facets. Quando o mapa faceted existe, opções com count 0
+ * saem da lista (exceto as já selecionadas, para poder desmarcar).
+ */
 function withFacetCounts(
   options: ColumnFilterOption[],
   tableColumn: Column<unknown, unknown>,
+  selected: string[],
 ): ColumnFilterOption[] {
   try {
     const faceted = tableColumn.getFacetedUniqueValues()
     if (!faceted || faceted.size === 0) return options
-    return options.map((option) => ({
-      ...option,
-      count: option.count ?? facetCount(faceted, option.value),
-    }))
+    const selectedSet = new Set(selected)
+    return options
+      .map((option) => ({
+        ...option,
+        count: option.count ?? facetCount(faceted, option.value),
+      }))
+      .filter((option) => (option.count ?? 0) > 0 || selectedSet.has(option.value))
   } catch {
     return options
   }
@@ -123,6 +131,7 @@ function MultiselectFilter<T>({
   const optionsWithCounts = withFacetCounts(
     options,
     tableColumn as Column<unknown, unknown>,
+    selected,
   )
 
   if (options.length === 0) {

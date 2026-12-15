@@ -42,6 +42,7 @@ Persistência: `columnFilters` no storage `ds:table:…:v1`. Valores antigos só
 
 - [x] Filtro global da toolbar (já existia; mantido)
 - [x] Faceted filter com contagem — `getFacetedUniqueValues` + `count` no MultiSelect das opções
+- [x] Faceted: ocultar opções com `count === 0` (mantém as já selecionadas para desmarcar)
 
 ## Fora / próximo
 
