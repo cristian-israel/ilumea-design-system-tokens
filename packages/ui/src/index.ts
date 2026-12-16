@@ -236,6 +236,23 @@ export {
   SheetHeader,
   SheetTitle,
 } from './components/sheet'
+export {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  emptyMediaVariants,
+  EmptyTitle,
+} from './components/empty'
+export type {
+  EmptyContentProps,
+  EmptyDescriptionProps,
+  EmptyHeaderProps,
+  EmptyMediaProps,
+  EmptyProps,
+  EmptyTitleProps,
+} from './components/empty'
 export { EmptyState, EmptyStateAction } from './components/empty-state'
 export { PageLoading, TableLoading } from './components/loading'
 export { Skeleton } from './components/skeleton'

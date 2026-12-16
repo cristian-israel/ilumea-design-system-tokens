@@ -15,6 +15,7 @@ Peças tipadas exportadas pelo `packages/ui/src/index.ts`. Variantes e estados: 
 | Label | `LabelProps` |
 | FieldError | `FieldErrorProps` |
 | Card… | `CardProps`, `CardHeaderProps`, `CardTitleProps`, `CardDescriptionProps`, `CardContentProps` |
+| Empty… | `EmptyProps`, `EmptyHeaderProps`, `EmptyMediaProps`, `EmptyTitleProps`, `EmptyDescriptionProps`, `EmptyContentProps` (+ `emptyMediaVariants`: `default` \| `icon` \| `warning` \| `destructive`) |
 | Checkbox | `CheckboxProps` |
 | Switch | `SwitchProps` |
 | SingleSelect | `SingleSelectProps`, `SingleSelectOption` |

@@ -15,15 +15,21 @@ import {
   AttachmentTitle,
   Badge,
   Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
   EmptyState,
   EmptyStateAction,
+  EmptyTitle,
   PageLoading,
   Switch,
   TableLoading,
   toast,
   type AttachmentState,
 } from '@cristian-israel/ilumea_ui'
-import { FileText, FileWarning, Inbox, X } from 'lucide-react'
+import { FileText, FileWarning, Inbox, SearchX, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
@@ -356,8 +362,26 @@ export function FeedbackSections() {
         </div>
       </ComponentSection>
 
-      <ComponentSection title="EmptyState / Loading" description="Estados vazios e esqueletos de página/tabela.">
+      <ComponentSection title="Empty / EmptyState / Loading" description="Primitivo composto Empty (shadcn), EmptyState compacto e esqueletos de página/tabela.">
         <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-lg border border-border bg-card md:col-span-2">
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <SearchX />
+                </EmptyMedia>
+                <EmptyTitle>Registro não localizado</EmptyTitle>
+                <EmptyDescription>
+                  Nenhum item corresponde ao identificador consultado. Confira o código ou realize uma nova busca.
+                </EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
+                <Button type="button" size="sm" variant="outline">
+                  Nova consulta
+                </Button>
+              </EmptyContent>
+            </Empty>
+          </div>
           <div className="rounded-lg border border-border">
             <EmptyState
               icon={<Inbox className="size-6" />}
