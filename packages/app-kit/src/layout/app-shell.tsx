@@ -162,6 +162,7 @@ export function AppShell({
         <div className="fixed inset-0 flex overflow-hidden overscroll-none bg-background text-foreground">
         {!hideSidebar ? (
           <aside
+            data-ilumea-sidebar=""
             data-collapsed={!sidebarOpen ? 'true' : undefined}
             className={cn(
               'hidden min-h-0 shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-foreground transition-[width] duration-[var(--duration-base)] ease-[var(--ease-out)] md:flex',
@@ -194,7 +195,12 @@ export function AppShell({
 
         {!hideSidebar && !hasMobileNav ? (
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-            <SheetContent side="left" size="sm" className="flex flex-col bg-sidebar p-0 text-sidebar-foreground">
+            <SheetContent
+              side="left"
+              size="sm"
+              data-ilumea-sidebar=""
+              className="flex flex-col bg-sidebar p-0 text-sidebar-foreground"
+            >
               <SheetHeader className="sr-only">
                 <SheetTitle>Menu</SheetTitle>
               </SheetHeader>

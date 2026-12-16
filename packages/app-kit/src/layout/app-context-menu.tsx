@@ -106,12 +106,21 @@ function useNavigationHistory(currentPath: string, onNavigate: (href: string) =>
 
 const menuIconClassName = iconClassName.sm
 
+/** Marca o painel da sidebar (desktop + sheet mobile) para o menu de contexto. */
+export const ILUMEA_SIDEBAR_ATTR = 'data-ilumea-sidebar'
+
+function isContextFromSidebar(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false
+  return Boolean(target.closest(`[${ILUMEA_SIDEBAR_ATTR}]`))
+}
+
 type MenuState = {
   x: number
   y: number
   selectedText: string
   targetHref: string | null
   tabsNav: TabsNavigation | null
+  fromSidebar: boolean
 }
 
 function MenuButton({
@@ -240,6 +249,7 @@ export function AppContextMenu({
         selectedText: text,
         targetHref: resolveContextNavHref(event.target),
         tabsNav: resolveTabsNavigation(tabsRoot),
+        fromSidebar: isContextFromSidebar(event.target),
       })
     }
 
@@ -371,10 +381,10 @@ export function AppContextMenu({
                 <Link2 className={menuIconClassName} aria-hidden />
                 {menu.targetHref ? 'Copiar link' : 'Copiar link da página'}
               </MenuButton>
-              {onCollapseRoutes || onToggleSidebar ? (
+              {(menu.fromSidebar && onCollapseRoutes) || onToggleSidebar ? (
                 <>
                   <MenuSeparator />
-                  {onCollapseRoutes ? (
+                  {menu.fromSidebar && onCollapseRoutes ? (
                     <MenuButton onSelect={() => runAndClose(onCollapseRoutes)}>
                       <ChevronsDownUp className={menuIconClassName} aria-hidden />
                       Recolher rotas
