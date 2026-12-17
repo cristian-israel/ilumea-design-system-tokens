@@ -235,6 +235,10 @@ export type DataTableProps<T extends object> = {
    */
   preencherAltura?: boolean
   enableSelection?: boolean
+  /** IDs selecionados controlados opcionalmente quando `enableSelection` é `true`. */
+  selectedIds?: string[]
+  /** Notificado sempre que a seleção de linhas muda (`enableSelection: true`). */
+  onSelectionChange?: (selectedIds: string[], selectedRows: T[]) => void
   idKey?: string
   storage?: TableStorage
   /** Seção Baixar. `true` oferece JSON, CSV e Excel das linhas filtradas. */

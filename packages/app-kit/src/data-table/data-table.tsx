@@ -153,6 +153,8 @@ export function DataTable<T extends object>({
   emptyState,
   preencherAltura = true,
   enableSelection,
+  selectedIds,
+  onSelectionChange,
   idKey = 'id',
   storage,
   download,
@@ -218,7 +220,33 @@ export function DataTable<T extends object>({
   )
   const [pageIndex, setPageIndex] = useState(0)
   const [pageSize, setPageSize] = useState<number>(pageSizeMode === 'dynamic' ? 10 : pageSizeMode)
-  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+  const [internalRowSelection, setInternalRowSelection] = useState<RowSelectionState>({})
+  const onSelectionChangeRef = useRef(onSelectionChange)
+  onSelectionChangeRef.current = onSelectionChange
+
+  const rowSelection = useMemo<RowSelectionState>(() => {
+    if (selectedIds === undefined) return internalRowSelection
+    const next: RowSelectionState = {}
+    for (const id of selectedIds) next[id] = true
+    return next
+  }, [selectedIds, internalRowSelection])
+
+  const handleRowSelectionChange = (
+    updater: RowSelectionState | ((old: RowSelectionState) => RowSelectionState),
+  ) => {
+    const next = typeof updater === 'function' ? updater(rowSelection) : updater
+    if (selectedIds === undefined) {
+      setInternalRowSelection(next)
+    }
+    if (onSelectionChangeRef.current) {
+      const ids = Object.keys(next).filter((k) => next[k])
+      const idSet = new Set(ids)
+      const selectedRows = data.filter((row, idx) =>
+        idSet.has(String((row as Record<string, unknown>)[idKey] ?? idx)),
+      )
+      onSelectionChangeRef.current(ids, selectedRows)
+    }
+  }
   const [contextTarget, setContextTarget] = useState<RowContextTarget<T> | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const onStateChangeRef = useRef(onStateChange)
@@ -404,7 +432,7 @@ export function DataTable<T extends object>({
     onColumnVisibilityChange: setColumnVisibility,
     onGlobalFilterChange: setGlobalFilter,
     onColumnFiltersChange: setColumnFilters,
-    onRowSelectionChange: setRowSelection,
+    onRowSelectionChange: handleRowSelectionChange,
     onPaginationChange: (updater) => {
       const next = typeof updater === 'function' ? updater({ pageIndex, pageSize }) : updater
       setPageIndex(next.pageIndex)
@@ -500,7 +528,7 @@ export function DataTable<T extends object>({
     setColumnFilters([])
     setSorting([])
     setColumnVisibility({})
-    setRowSelection({})
+    handleRowSelectionChange({})
     setPageIndex(0)
   }
 
