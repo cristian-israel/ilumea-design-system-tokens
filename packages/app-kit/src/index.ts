@@ -17,6 +17,12 @@ export type {
 export type { OpenFileViewerFeedbackOptions } from "./file-viewer/use-open-file-viewer-feedback";
 
 export { DataTable } from "./data-table/data-table";
+export { KanbanBoard } from "./kanban/kanban-board";
+export type {
+  KanbanBoardProps,
+  KanbanColumnConfig,
+  KanbanColumnTone,
+} from "./kanban/types";
 export { browserStorage, memoryStorage } from "./data-table/storage";
 export type {
   ColumnBadgeConfig,
