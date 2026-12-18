@@ -23,6 +23,7 @@ import {
   type SelectFilterSearchField,
 } from './select-options'
 import { SelectOptionsTruncatedHint } from './select-options-truncated-hint'
+import { TruncatedText } from './truncated-text'
 
 export type MultiSelectOptionBadge = {
   label: string
@@ -226,7 +227,7 @@ export function MultiSelect<V extends string | number = string>({
                           {option.badge.label}
                         </Badge>
                       ) : null}
-                      <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                      <TruncatedText text={option.label} className="min-w-0 flex-1" />
                       {option.count != null ? (
                         <span className="text-caption text-muted-foreground tabular-nums">
                           {option.count}
@@ -268,7 +269,7 @@ export function MultiSelect<V extends string | number = string>({
                 {methodBadge ? (
                   <span className="font-mono text-caption">{methodBadge.label}</span>
                 ) : null}
-                <span className="truncate">{option?.label ?? String(item)}</span>
+                <TruncatedText text={option?.label ?? String(item)} />
                 <span aria-hidden>×</span>
               </Badge>
             )

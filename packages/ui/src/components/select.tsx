@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '../lib/cn'
 import { iconClassName } from '../lib/icon'
+import { TruncatedText } from './truncated-text'
 
 export function Select(props: ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root {...props} />
@@ -91,7 +92,13 @@ export function SelectItem({ className, children, ...props }: ComponentProps<typ
           <Check className={iconClassName.sm} aria-hidden />
         </SelectPrimitive.ItemIndicator>
       </span>
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemText>
+        {typeof children === 'string' ? (
+          <TruncatedText text={children} className="block min-w-0" />
+        ) : (
+          children
+        )}
+      </SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
   )
 }

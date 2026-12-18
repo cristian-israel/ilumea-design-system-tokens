@@ -23,6 +23,7 @@ import {
   type SelectFilterSearchField,
 } from './select-options'
 import { SelectOptionsTruncatedHint } from './select-options-truncated-hint'
+import { TruncatedText } from './truncated-text'
 
 export type SingleSelectOptionBadge = {
   label: string
@@ -152,7 +153,11 @@ export function SingleSelect<V extends string | number = string>({
             )}
           >
             <span className="flex min-w-0 items-center gap-2">
-              <span className="min-w-0 truncate">{selectedLabel ?? placeholder}</span>
+              {selectedLabel ? (
+                <TruncatedText text={selectedLabel} className="min-w-0" />
+              ) : (
+                <span className="min-w-0 truncate">{placeholder}</span>
+              )}
               {selectedOption?.badge ? (
                 <Badge
                   variant={selectedOption.badge.variant ?? 'secondary'}
@@ -189,7 +194,7 @@ export function SingleSelect<V extends string | number = string>({
                     ].filter(Boolean)}
                     onSelect={() => selectValue(option.value)}
                   >
-                    <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                    <TruncatedText text={option.label} className="min-w-0 flex-1" />
                     {option.badge ? (
                       <Badge
                         variant={option.badge.variant ?? 'secondary'}
