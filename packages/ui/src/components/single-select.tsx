@@ -4,6 +4,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useDebouncedValue } from '../hooks/use-debounced-value'
 import { cn } from '../lib/cn'
 import { iconClassName } from '../lib/icon'
+import { Badge, type BadgeProps } from './badge'
 import { Button } from './button'
 import {
   Command,
@@ -23,9 +24,16 @@ import {
 } from './select-options'
 import { SelectOptionsTruncatedHint } from './select-options-truncated-hint'
 
+export type SingleSelectOptionBadge = {
+  label: string
+  variant?: NonNullable<BadgeProps['variant']>
+}
+
 export type SingleSelectOption<V extends string | number = string> = {
   label: string
   value: V
+  /** Etiqueta curta opcional exibida ao lado do rótulo (ex.: status "Inativo"). */
+  badge?: SingleSelectOptionBadge
 }
 
 export type SingleSelectProps<V extends string | number = string> = {
@@ -117,8 +125,8 @@ export function SingleSelect<V extends string | number = string>({
     [onChange],
   )
 
-  const selectedLabel =
-    value != null && optionsMap.has(value) ? optionsMap.get(value)?.label : null
+  const selectedOption = value != null ? optionsMap.get(value) : undefined
+  const selectedLabel = selectedOption?.label ?? null
 
   return (
     <div className={cn('w-full min-w-0', className)}>
@@ -143,7 +151,17 @@ export function SingleSelect<V extends string | number = string>({
               !selectedLabel && 'text-muted-foreground',
             )}
           >
-            <span className="min-w-0 truncate">{selectedLabel ?? placeholder}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="min-w-0 truncate">{selectedLabel ?? placeholder}</span>
+              {selectedOption?.badge ? (
+                <Badge
+                  variant={selectedOption.badge.variant ?? 'secondary'}
+                  className="pointer-events-none shrink-0 font-normal"
+                >
+                  {selectedOption.badge.label}
+                </Badge>
+              ) : null}
+            </span>
             <ChevronsUpDown className={cn(iconClassName.sm, 'shrink-0 opacity-50')} aria-hidden />
           </Button>
         </PopoverTrigger>
@@ -163,14 +181,27 @@ export function SingleSelect<V extends string | number = string>({
                 {displayedOptions.map((option) => (
                   <CommandItem
                     key={String(option.value)}
-                    value={String(option[filterSearchOptions])}
+                    value={String(option.value)}
+                    keywords={[
+                      option.label,
+                      String(option.value),
+                      option.badge?.label ?? '',
+                    ].filter(Boolean)}
                     onSelect={() => selectValue(option.value)}
                   >
-                    <span className="truncate">{option.label}</span>
+                    <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                    {option.badge ? (
+                      <Badge
+                        variant={option.badge.variant ?? 'secondary'}
+                        className="pointer-events-none shrink-0 font-normal"
+                      >
+                        {option.badge.label}
+                      </Badge>
+                    ) : null}
                     <Check
                       className={cn(
                         iconClassName.sm,
-                        'ml-auto shrink-0',
+                        'shrink-0',
                         value === option.value ? 'opacity-100' : 'opacity-0',
                       )}
                       aria-hidden

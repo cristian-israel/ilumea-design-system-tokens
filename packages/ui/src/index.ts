@@ -209,7 +209,11 @@ export {
   SelectValue,
 } from './components/select'
 export { SingleSelect } from './components/single-select'
-export type { SingleSelectOption, SingleSelectProps } from './components/single-select'
+export type {
+  SingleSelectOption,
+  SingleSelectOptionBadge,
+  SingleSelectProps,
+} from './components/single-select'
 export { MultiSelect } from './components/multi-select'
 export type {
   MultiSelectOption,
